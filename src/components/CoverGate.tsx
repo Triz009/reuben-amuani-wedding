@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface CoverGateProps {
-  isOpen: boolean;
-  onOpen: () => void;
+  onCurtainStart: () => void;
+  onCurtainComplete: () => void;
 }
 
 function FiligreeScrollwork({ flip = false }: { flip?: boolean }) {
@@ -67,15 +67,12 @@ function MobileVelvetDrape({ side }: { side: 'left' | 'right' }) {
             <stop offset="100%" stopColor="#184233" />
           </linearGradient>
         </defs>
-        {/* Tied-back emerald velvet drape silhouette */}
         <path
           d="M0 0 H74 C60 90 52 165 34 228 C52 285 62 345 72 400 H0 Z"
           fill={`url(#drape-${side})`}
         />
-        {/* Subtle vertical fabric fold highlights */}
         <path d="M18 0 C16 95 16 175 18 228 C20 295 22 350 24 400" stroke="#1E523F" strokeOpacity="0.45" strokeWidth="3" fill="none" />
         <path d="M40 0 C34 90 30 165 26 228 C34 290 42 350 48 400" stroke="#05110C" strokeOpacity="0.45" strokeWidth="3" fill="none" />
-        {/* Gold cord & tassel tieback */}
         <path d="M0 226 Q20 232 36 226" stroke="#D8AF5A" strokeWidth="3.5" strokeLinecap="round" fill="none" />
         <circle cx="33" cy="233" r="3.5" fill="#D8AF5A" />
         <path d="M30 236 L36 236 L39 262 L27 262 Z" fill="#C5A059" />
@@ -84,11 +81,18 @@ function MobileVelvetDrape({ side }: { side: 'left' | 'right' }) {
   );
 }
 
-export function CoverGate({ isOpen, onOpen }: CoverGateProps) {
-  const [isOpening, setIsOpening] = useState(false);
+export function CoverGate({ onCurtainStart, onCurtainComplete }: CoverGateProps) {
   const [unmounted, setUnmounted] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const leftRef = useRef<HTMLDivElement | null>(null);
+  const rightRef = useRef<HTMLDivElement | null>(null);
+  const centerRef = useRef<HTMLDivElement | null>(null);
+  const triggeredRef = useRef(false);
 
   useEffect(() => {
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+
     const img = new Image();
     img.src = './cover-arch-landscape.jpg';
     if (typeof img.decode === 'function') {
@@ -96,32 +100,35 @@ export function CoverGate({ isOpen, onOpen }: CoverGateProps) {
         // Ignore decode errors
       });
     }
-  }, []);
 
-  useEffect(() => {
-    if (!isOpen) {
-      document.documentElement.style.overflow = 'hidden';
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.documentElement.style.overflow = '';
-      document.body.style.overflow = '';
-    }
     return () => {
       document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
     };
-  }, [isOpen]);
+  }, []);
 
   const handleOpenClick = () => {
-    if (isOpening || isOpen) return;
-    setIsOpening(true);
-    // Delay audio fade-in & hero entrance by 150ms so curtain frame 1 never stutters
+    if (triggeredRef.current) return;
+    triggeredRef.current = true;
+
+    // Unlock scroll & pause snow RAF immediately via refs/callbacks without full-app React re-render
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+
+    if (rootRef.current) rootRef.current.style.pointerEvents = 'none';
+    if (centerRef.current) centerRef.current.style.display = 'none';
+
+    // Single-frame pure GPU transform trigger on pre-promoted compositor layers
+    if (leftRef.current) leftRef.current.style.transform = 'translate3d(-101%, 0, 0)';
+    if (rightRef.current) rightRef.current.style.transform = 'translate3d(101%, 0, 0)';
+
+    onCurtainStart();
+
     window.setTimeout(() => {
-      onOpen();
-    }, 150);
-    window.setTimeout(() => {
+      onCurtainComplete();
       setUnmounted(true);
-    }, 2900);
+    }, 2650);
   };
 
   if (unmounted) return null;
@@ -136,19 +143,20 @@ export function CoverGate({ isOpen, onOpen }: CoverGateProps) {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden ${
-        isOpening ? 'pointer-events-none' : ''
-      }`}
+      ref={rootRef}
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
       role="dialog"
       aria-modal="true"
       aria-label="Wedding Invitation Cover"
     >
-      {/* Left Split Artwork Panel (overlaps center by 1px so zero seam line when closed) */}
+      {/* Left Split Artwork Panel (pre-promoted GPU compositor layer) */}
       <div
+        ref={leftRef}
         style={{
           willChange: 'transform',
-          transform: isOpening ? 'translate3d(-102%, 0, 0)' : 'translate3d(0, 0, 0)',
-          transition: 'transform 2.8s cubic-bezier(0.25, 1, 0.5, 1)',
+          backfaceVisibility: 'hidden',
+          transform: 'translate3d(0, 0, 0)',
+          transition: 'transform 2.6s cubic-bezier(0.22, 1, 0.36, 1)',
         }}
         className="absolute inset-y-0 left-0 m-0 w-[calc(50%+1px)] overflow-hidden border-none bg-[#0C231B] p-0"
       >
@@ -160,12 +168,14 @@ export function CoverGate({ isOpen, onOpen }: CoverGateProps) {
         <MobileVelvetDrape side="left" />
       </div>
 
-      {/* Right Split Artwork Panel (zero seam line when closed) */}
+      {/* Right Split Artwork Panel (pre-promoted GPU compositor layer) */}
       <div
+        ref={rightRef}
         style={{
           willChange: 'transform',
-          transform: isOpening ? 'translate3d(102%, 0, 0)' : 'translate3d(0, 0, 0)',
-          transition: 'transform 2.8s cubic-bezier(0.25, 1, 0.5, 1)',
+          backfaceVisibility: 'hidden',
+          transform: 'translate3d(0, 0, 0)',
+          transition: 'transform 2.6s cubic-bezier(0.22, 1, 0.36, 1)',
         }}
         className="absolute inset-y-0 right-0 m-0 w-[calc(50%+1px)] overflow-hidden border-none bg-[#0C231B] p-0"
       >
@@ -178,52 +188,52 @@ export function CoverGate({ isOpen, onOpen }: CoverGateProps) {
       </div>
 
       {/* Center Typography Inside the Sunlit Cream-Marble Arch */}
-      {!isOpening && (
-        <div className="relative z-30 flex h-full w-full flex-col items-center justify-between overflow-visible px-4 pt-16 pb-8 text-center sm:pt-24 sm:pb-10">
-          <div className="my-auto flex flex-col items-center overflow-visible pt-6 sm:pt-10">
-            <FiligreeScrollwork />
+      <div
+        ref={centerRef}
+        className="relative z-30 flex h-full w-full flex-col items-center justify-between overflow-visible px-4 pt-16 pb-8 text-center sm:pt-24 sm:pb-10"
+      >
+        <div className="my-auto flex flex-col items-center overflow-visible pt-6 sm:pt-10">
+          <FiligreeScrollwork />
 
-            <h1 className="mt-2 flex flex-col items-center overflow-visible select-none">
-              <span
-                style={goldScriptStyle}
-                className="overflow-visible px-5 pt-4 pb-1 text-5xl leading-[1.35] sm:text-6xl"
-              >
-                Reubena
-              </span>
-              <span
-                style={{
-                  backgroundImage: 'linear-gradient(135deg, #9E722B 0%, #D8AF5A 50%, #8F6522 100%)',
-                  WebkitBackgroundClip: 'text',
-                  backgroundClip: 'text',
-                  color: 'transparent',
-                }}
-                className="-my-1 font-serif text-xl font-medium tracking-[0.22em] sm:text-2xl"
-              >
-                — &amp; —
-              </span>
-              <span
-                style={goldScriptStyle}
-                className="overflow-visible px-5 pt-3 pb-2 text-5xl leading-[1.35] sm:text-6xl"
-              >
-                Amuani
-              </span>
-            </h1>
+          <h1 className="mt-2 flex flex-col items-center overflow-visible select-none">
+            <span
+              style={goldScriptStyle}
+              className="overflow-visible px-5 pt-4 pb-1 text-5xl leading-[1.35] sm:text-6xl"
+            >
+              Reubena
+            </span>
+            <span
+              style={{
+                backgroundImage: 'linear-gradient(135deg, #9E722B 0%, #D8AF5A 50%, #8F6522 100%)',
+                WebkitBackgroundClip: 'text',
+                backgroundClip: 'text',
+                color: 'transparent',
+              }}
+              className="-my-1 font-serif text-xl font-medium tracking-[0.22em] sm:text-2xl"
+            >
+              — &amp; —
+            </span>
+            <span
+              style={goldScriptStyle}
+              className="overflow-visible px-5 pt-3 pb-2 text-5xl leading-[1.35] sm:text-6xl"
+            >
+              Amuani
+            </span>
+          </h1>
 
-            <div className="mt-1">
-              <FiligreeScrollwork flip />
-            </div>
+          <div className="mt-1">
+            <FiligreeScrollwork flip />
           </div>
-
-          {/* Champagne-Gold & Deep-Emerald Pill Button: "Hmet Rawh" */}
-          <button
-            type="button"
-            onClick={handleOpenClick}
-            className="inline-flex cursor-pointer items-center justify-center rounded-full border border-[#D8AF5A] bg-[#0C231B]/95 px-10 py-3.5 text-xs font-bold tracking-[0.24em] text-[#F3E2A9] uppercase shadow-[0_10px_26px_rgba(12,35,27,0.38)] transition-transform duration-200 hover:scale-[1.04] hover:bg-[#133529] active:scale-[0.97]"
-          >
-            Hmet Rawh
-          </button>
         </div>
-      )}
+
+        <button
+          type="button"
+          onClick={handleOpenClick}
+          className="inline-flex cursor-pointer items-center justify-center rounded-full border border-[#D8AF5A] bg-[#0C231B]/95 px-10 py-3.5 text-xs font-bold tracking-[0.24em] text-[#F3E2A9] uppercase shadow-[0_10px_26px_rgba(12,35,27,0.38)] transition-transform duration-200 hover:scale-[1.04] hover:bg-[#133529] active:scale-[0.97]"
+        >
+          Hmet Rawh
+        </button>
+      </div>
     </div>
   );
 }

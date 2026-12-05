@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 interface SnowCanvasProps {
-  paused: boolean;
-  variant?: 'emerald' | 'ivory';
+  pausedRef?: React.RefObject<boolean>;
 }
 
 interface Snowflake {
@@ -102,13 +101,8 @@ function createSnowflakeSprite(
   return off;
 }
 
-export function SnowCanvas({ paused, variant = 'ivory' }: SnowCanvasProps) {
+export function SnowCanvas({ pausedRef }: SnowCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const pausedRef = useRef(paused);
-
-  useEffect(() => {
-    pausedRef.current = paused;
-  }, [paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -178,8 +172,7 @@ export function SnowCanvas({ paused, variant = 'ivory' }: SnowCanvasProps) {
       const dt = Math.min((now - lastTime) / 16.667, 2.5);
       lastTime = now;
 
-      if (pausedRef.current) {
-        ctx.clearRect(0, 0, width, height);
+      if (pausedRef?.current) {
         animationFrameId = requestAnimationFrame(render);
         return;
       }
@@ -218,15 +211,13 @@ export function SnowCanvas({ paused, variant = 'ivory' }: SnowCanvasProps) {
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', resize);
     };
-  }, [variant]);
+  }, [pausedRef]);
 
   return (
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 z-40 transition-opacity duration-500 ${
-        paused ? 'opacity-0' : 'opacity-100'
-      }`}
+      className="pointer-events-none fixed inset-0 z-40"
     />
   );
 }

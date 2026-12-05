@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowUp,
@@ -16,7 +16,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { CoverGate } from './components/CoverGate';
-import { MusicPlayer } from './components/MusicPlayer';
+import { MusicPlayer, type MusicPlayerHandle } from './components/MusicPlayer';
 import { PhotoOrderList } from './components/PhotoOrderList';
 import { ProgrammeTabs } from './components/ProgrammeTabs';
 import { SnowCanvas } from './components/SnowCanvas';
@@ -194,139 +194,221 @@ function downloadInvitationCardPng() {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  // Warm champagne-ivory parchment gradient
-  const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, '#FFFDF9');
-  bg.addColorStop(0.5, '#FAF3E4');
-  bg.addColorStop(1, '#F1E5CE');
-  ctx.fillStyle = bg;
+  // 1. Rich Royal Emerald Velvet Outer Frame (#0B241C -> #13382C)
+  const emeraldGrad = ctx.createLinearGradient(0, 0, w, h);
+  emeraldGrad.addColorStop(0, '#0B241C');
+  emeraldGrad.addColorStop(0.5, '#13382C');
+  emeraldGrad.addColorStop(1, '#091E17');
+  ctx.fillStyle = emeraldGrad;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle radial gold glow
-  const glow = ctx.createRadialGradient(w / 2, h * 0.35, 60, w / 2, h * 0.35, 580);
-  glow.addColorStop(0, 'rgba(212, 175, 55, 0.14)');
+  // Warm gold ambient glow behind arch
+  const glow = ctx.createRadialGradient(w / 2, h * 0.34, 80, w / 2, h * 0.34, 600);
+  glow.addColorStop(0, 'rgba(212, 175, 55, 0.22)');
   glow.addColorStop(1, 'rgba(212, 175, 55, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, w, h);
 
-  // Double-framed brushed-gold border
-  ctx.strokeStyle = '#C5A059';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(48, 48, w - 96, h - 96);
-  ctx.strokeStyle = 'rgba(197, 160, 89, 0.55)';
-  ctx.lineWidth = 1.8;
-  ctx.strokeRect(68, 68, w - 136, h - 136);
+  // Double metallic gold hairline border
+  ctx.strokeStyle = '#D4AF37';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(36, 36, w - 72, h - 72);
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(52, 52, w - 104, h - 104);
 
-  // Ornate gold corner filigree flourishes
-  const drawCorner = (cx: number, cy: number, sx: number, sy: number) => {
+  // Art-Deco / botanical corner flourishes on emerald frame
+  const drawEmeraldCorner = (cx: number, cy: number, sx: number, sy: number) => {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(sx, sy);
-    ctx.strokeStyle = '#C5A059';
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#D4AF37';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(0, 110);
-    ctx.lineTo(0, 22);
-    ctx.quadraticCurveTo(0, 0, 22, 0);
-    ctx.lineTo(110, 0);
+    ctx.moveTo(0, 85);
+    ctx.lineTo(0, 14);
+    ctx.lineTo(14, 0);
+    ctx.lineTo(85, 0);
     ctx.stroke();
     ctx.fillStyle = '#D4AF37';
     ctx.beginPath();
-    ctx.arc(22, 22, 5, 0, Math.PI * 2);
+    ctx.arc(20, 20, 4.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   };
-  drawCorner(82, 82, 1, 1);
-  drawCorner(w - 82, 82, -1, 1);
-  drawCorner(82, h - 82, 1, -1);
-  drawCorner(w - 82, h - 82, -1, -1);
+  drawEmeraldCorner(64, 64, 1, 1);
+  drawEmeraldCorner(w - 64, 64, -1, 1);
+  drawEmeraldCorner(64, h - 64, 1, -1);
+  drawEmeraldCorner(w - 64, h - 64, -1, -1);
+
+  // 2. Sunlit Ivory-Marble Arch Centerpiece
+  const ax = 110;
+  const ay = 135;
+  const aw = w - 220;
+  const ah = h - 250;
+  const archR = aw / 2;
+  const br = 24;
+
+  const drawArchPath = () => {
+    ctx.beginPath();
+    ctx.moveTo(ax, ay + archR);
+    ctx.arc(ax + archR, ay + archR, archR, Math.PI, 0, false);
+    ctx.lineTo(ax + aw, ay + ah - br);
+    ctx.quadraticCurveTo(ax + aw, ay + ah, ax + aw - br, ay + ah);
+    ctx.lineTo(ax + br, ay + ah);
+    ctx.quadraticCurveTo(ax, ay + ah, ax, ay + ah - br);
+    ctx.closePath();
+  };
+
+  drawArchPath();
+  const ivoryGrad = ctx.createLinearGradient(0, ay, 0, ay + ah);
+  ivoryGrad.addColorStop(0, '#FFFDF9');
+  ivoryGrad.addColorStop(0.55, '#FAF3E4');
+  ivoryGrad.addColorStop(1, '#F2E7D0');
+  ctx.fillStyle = ivoryGrad;
+  ctx.fill();
+
+  ctx.strokeStyle = '#D4AF37';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  // Botanical floral clusters (white roses, jasmine, gold-tipped leaves) at top curve & bottom corners
+  const drawRoseCluster = (rx: number, ry: number, scale = 1) => {
+    ctx.save();
+    ctx.translate(rx, ry);
+    ctx.scale(scale, scale);
+    // Gold-tipped leaves
+    ctx.fillStyle = '#194233';
+    ctx.strokeStyle = '#D4AF37';
+    ctx.lineWidth = 1.5;
+    [
+      [-34, 8, -0.5],
+      [34, 8, 0.5],
+      [0, -34, 0],
+    ].forEach(([lx, ly, rot]) => {
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 22, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    });
+    // White rose petals
+    [
+      [-18, 6, 18],
+      [18, 6, 18],
+      [0, -4, 24],
+    ].forEach(([px, py, pr]) => {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#C5A059';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(px, py, pr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+    ctx.fillStyle = '#D4AF37';
+    ctx.beginPath();
+    ctx.arc(0, -4, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+
+  drawRoseCluster(w / 2, ay + 6, 1.15);
+  drawRoseCluster(ax + 34, ay + ah - 22, 0.95);
+  drawRoseCluster(ax + aw - 34, ay + ah - 22, 0.95);
 
   ctx.textAlign = 'center';
 
-  // Kicker
-  ctx.fillStyle = '#9C762C';
-  ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('BY THE GRACE OF GOD · INNEIH SAWMNA', w / 2, 195);
-
-  // Emerald & Gold Monogram Crest
+  // Top metallic-gold monogram medallion
   ctx.fillStyle = '#0F241D';
   ctx.beginPath();
-  ctx.arc(w / 2, 325, 74, 0, Math.PI * 2);
+  ctx.arc(w / 2, 295, 62, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = '#D4AF37';
   ctx.lineWidth = 3;
   ctx.stroke();
 
   ctx.fillStyle = '#F3E2A9';
-  ctx.font = 'italic 600 54px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('R & A', w / 2, 344);
+  ctx.font = 'italic 600 46px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('R & A', w / 2, 311);
 
-  // Groom & Bride Full Names
+  ctx.fillStyle = '#9C762C';
+  ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('BY THE GRACE OF GOD · INNEIH SAWMNA', w / 2, 410);
+
+  // Names
   ctx.fillStyle = '#0F241D';
-  ctx.font = '600 74px "Cormorant Garamond", Georgia, serif';
+  ctx.font = '600 66px "Cormorant Garamond", Georgia, serif';
   ctx.fillText(WEDDING_INFO.groomFull, w / 2, 515);
 
   ctx.fillStyle = '#C5A059';
-  ctx.font = 'italic 500 56px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('&', w / 2, 595);
+  ctx.font = 'italic 500 50px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('&', w / 2, 582);
 
   ctx.fillStyle = '#0F241D';
-  ctx.font = '600 74px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText(WEDDING_INFO.brideFull, w / 2, 680);
+  ctx.font = '600 66px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText(WEDDING_INFO.brideFull, w / 2, 655);
 
-  // Gold divider
-  ctx.strokeStyle = 'rgba(197, 160, 89, 0.7)';
+  // Ornate divider
+  ctx.strokeStyle = 'rgba(197, 160, 89, 0.75)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(w / 2 - 140, 748);
-  ctx.lineTo(w / 2 + 140, 748);
+  ctx.moveTo(w / 2 - 140, 712);
+  ctx.lineTo(w / 2 + 140, 712);
   ctx.stroke();
 
-  // Date & Time
+  // Date & Venue
   ctx.fillStyle = '#0F241D';
-  ctx.font = '600 32px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('Thawhlehni, 22 December 2026 · 01:00 PM', w / 2, 835);
+  ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('THAWHLEHNI, 22 DECEMBER 2026 · 01:00 PM', w / 2, 780);
 
-  // Venue
   ctx.fillStyle = '#1C1B18';
-  ctx.font = '600 40px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText(WEDDING_INFO.venueName, w / 2, 915);
+  ctx.font = '600 34px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText(WEDDING_INFO.venueName, w / 2, 850);
   ctx.fillStyle = '#5C5549';
-  ctx.font = '500 28px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(WEDDING_INFO.venueCity, w / 2, 965);
+  ctx.font = '500 24px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(WEDDING_INFO.venueCity, w / 2, 895);
 
-  // Gratitude Box
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-  ctx.fillRect(150, 1060, w - 300, 390);
-  ctx.strokeStyle = 'rgba(197, 160, 89, 0.45)';
+  // Lawmthu Sawina Box
+  const bx = 175;
+  const by = 965;
+  const bw = w - 350;
+  const bh = 470;
+  ctx.fillStyle = 'rgba(255, 253, 249, 0.85)';
+  ctx.fillRect(bx, by, bw, bh);
+  ctx.strokeStyle = 'rgba(197, 160, 89, 0.6)';
   ctx.lineWidth = 2;
-  ctx.strokeRect(150, 1060, w - 300, 390);
+  ctx.strokeRect(bx, by, bw, bh);
 
   ctx.fillStyle = '#9C762C';
-  ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(WEDDING_INFO.gratitudeHeading, w / 2, 1130);
+  ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(WEDDING_INFO.gratitudeHeading, w / 2, by + 64);
 
-  // Wrap gratitude body text
+  const gratitudeText =
+    'Vawiina kan fate inneihna min lawmpuia, hun hlu tak senga min tawmpui tu zawng zawng te chungah lawmthu kan sawi a, in lama mo lawmna ruai kan buatsaihte min kilsak theuh turin kan sawm che u.';
   ctx.fillStyle = '#1C1B18';
-  ctx.font = 'italic 30px "Cormorant Garamond", Georgia, serif';
-  const words = `"${WEDDING_INFO.gratitudeBody}"`.split(' ');
+  ctx.font = 'italic 28px "Cormorant Garamond", Georgia, serif';
+  const words = `"${gratitudeText}"`.split(' ');
   let line = '';
-  let y = 1195;
+  let ty = by + 128;
   for (const word of words) {
     const test = line ? `${line} ${word}` : word;
-    if (ctx.measureText(test).width > w - 380) {
-      ctx.fillText(line, w / 2, y);
+    if (ctx.measureText(test).width > bw - 80) {
+      ctx.fillText(line, w / 2, ty);
       line = word;
-      y += 44;
+      ty += 42;
     } else {
       line = test;
     }
   }
-  if (line) ctx.fillText(line, w / 2, y);
+  if (line) ctx.fillText(line, w / 2, ty);
 
   ctx.fillStyle = '#0F241D';
-  ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(WEDDING_INFO.gratitudeSignature, w / 2, 1405);
+  ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(WEDDING_INFO.gratitudeSignature, w / 2, by + bh - 48);
 
   const link = document.createElement('a');
   link.download = 'Reubena-Amuani-Invitation-Card.png';
@@ -336,46 +418,79 @@ function downloadInvitationCardPng() {
   document.body.removeChild(link);
 }
 
+function CardFloralAccent({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 90 60" fill="none" className={`pointer-events-none ${className}`} aria-hidden="true">
+      <ellipse cx="22" cy="34" rx="14" ry="6" transform="rotate(-24 22 34)" fill="#184031" stroke="#D4AF37" strokeWidth="0.9" />
+      <ellipse cx="68" cy="34" rx="14" ry="6" transform="rotate(24 68 34)" fill="#184031" stroke="#D4AF37" strokeWidth="0.9" />
+      <circle cx="32" cy="30" r="10" fill="#FFFFFF" stroke="#C5A059" strokeWidth="0.8" />
+      <circle cx="58" cy="30" r="10" fill="#FFFFFF" stroke="#C5A059" strokeWidth="0.8" />
+      <circle cx="45" cy="24" r="13" fill="#FFFDF9" stroke="#D4AF37" strokeWidth="0.9" />
+      <circle cx="45" cy="24" r="2.5" fill="#D4AF37" />
+    </svg>
+  );
+}
+
 function PrintedCardArtwork() {
   return (
-    <div className="champagne-silk-section relative mx-auto w-full max-w-md overflow-hidden rounded-2xl border-2 border-[#D4AF37]/85 p-7 text-center shadow-[0_22px_55px_rgba(0,0,0,0.34)] sm:p-9">
-      <div className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#C5A059]/45" />
-      <CardCornerOrnament className="absolute top-3 left-3" />
-      <CardCornerOrnament className="absolute top-3 right-3 rotate-90" />
-      <CardCornerOrnament className="absolute bottom-3 left-3 -rotate-90" />
-      <CardCornerOrnament className="absolute right-3 bottom-3 rotate-180" />
+    <div className="relative mx-auto w-full max-w-md overflow-hidden rounded-3xl border-2 border-[#D4AF37]/80 bg-gradient-to-b from-[#0B241C] via-[#13382C] to-[#091E17] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.45)] sm:p-6">
+      {/* Double metallic gold hairline border */}
+      <div className="pointer-events-none absolute inset-2 rounded-2xl border border-[#D4AF37]/50" />
+      <CardCornerOrnament className="absolute top-3 left-3 text-[#D4AF37]" />
+      <CardCornerOrnament className="absolute top-3 right-3 rotate-90 text-[#D4AF37]" />
+      <CardCornerOrnament className="absolute bottom-3 left-3 -rotate-90 text-[#D4AF37]" />
+      <CardCornerOrnament className="absolute right-3 bottom-3 rotate-180 text-[#D4AF37]" />
 
-      <div className="relative z-10 py-3">
-        <p className="text-[10px] font-semibold tracking-[0.32em] text-[#9C762C] uppercase">
-          BY THE GRACE OF GOD · INNEIH SAWMNA
-        </p>
-        <div className="my-4 inline-flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#D4AF37]/80 bg-[#0F241D] font-serif text-xl italic text-[#F3E2A9] shadow-sm">
+      {/* Sunlit Ivory-Marble Arch Centerpiece */}
+      <div
+        className="relative z-10 overflow-hidden bg-gradient-to-b from-[#FFFDF9] via-[#FAF3E4] to-[#F2E7D0] px-5 pt-10 pb-8 text-center sm:px-7"
+        style={{
+          borderRadius: '9999px 9999px 16px 16px',
+          border: '2px solid #D4AF37',
+        }}
+      >
+        <CardFloralAccent className="mx-auto -mt-6 mb-1 h-11 w-20" />
+
+        <div className="mx-auto my-2 inline-flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#D4AF37]/85 bg-[#0F241D] font-serif text-lg italic text-[#F3E2A9] shadow-sm">
           {WEDDING_INFO.monogram}
         </div>
-        <h3 className="font-serif text-3xl font-semibold text-[#0F241D] sm:text-4xl">
+
+        <p className="mt-2 text-[9px] font-bold tracking-[0.28em] text-[#9C762C] uppercase sm:text-[10px]">
+          BY THE GRACE OF GOD · INNEIH SAWMNA
+        </p>
+
+        <h3 className="mt-3 font-serif text-2xl font-semibold text-[#0F241D] sm:text-3xl">
           {WEDDING_INFO.groomFull}
-          <span className="my-1 block font-serif text-xl italic font-normal text-[#C5A059]">&amp;</span>
+          <span className="my-0.5 block font-serif text-lg italic font-normal text-[#C5A059]">&amp;</span>
           {WEDDING_INFO.brideFull}
         </h3>
-        <div className="my-4">
+
+        <div className="my-3">
           <BotanicalDivider />
         </div>
-        <p className="text-xs font-semibold tracking-wider text-[#0F241D] uppercase">
-          Thawhlehni, 22 December 2026 · 01:00 PM
+
+        <p className="text-[11px] font-bold tracking-wider text-[#0F241D] uppercase">
+          THAWHLEHNI, 22 DECEMBER 2026 · 01:00 PM
         </p>
-        <p className="mt-2 font-serif text-lg font-semibold text-[#1C1B18]">
+        <p className="mt-1.5 font-serif text-base font-semibold text-[#1C1B18] sm:text-lg">
           {WEDDING_INFO.venueName}
         </p>
-        <p className="mt-0.5 text-xs text-[#5C5549]">{WEDDING_INFO.venueCity}</p>
-        <div className="mt-5 rounded-xl border border-[#C5A059]/35 bg-[#FFFDF9]/85 px-4 py-3.5 text-[11px] leading-relaxed text-[#5C5549]">
-          <p className="font-semibold tracking-wider text-[#0F241D] uppercase">
+        <p className="mt-0.5 text-[11px] text-[#5C5549]">{WEDDING_INFO.venueCity}</p>
+
+        <div className="mt-4 rounded-xl border border-[#C5A059]/45 bg-[#FFFDF9]/90 px-4 py-3 text-[11px] leading-relaxed text-[#5C5549]">
+          <p className="font-bold tracking-wider text-[#0F241D] uppercase">
             {WEDDING_INFO.gratitudeHeading}
           </p>
-          <p className="mt-1 italic">&ldquo;{WEDDING_INFO.gratitudeBody}&rdquo;</p>
+          <p className="mt-1 italic">
+            &ldquo;Vawiina kan fate inneihna min lawmpuia, hun hlu tak senga min tawmpui tu zawng zawng te chungah lawmthu kan sawi a, in lama mo lawmna ruai kan buatsaihte min kilsak theuh turin kan sawm che u.&rdquo;
+          </p>
           <p className="mt-1.5 font-semibold text-[#0F241D]">
             {WEDDING_INFO.gratitudeSignature}
           </p>
         </div>
+
+        <CardFloralAccent className="absolute -bottom-2 -left-3 h-10 w-16 opacity-90" />
+        <CardFloralAccent className="absolute -right-3 -bottom-2 h-10 w-16 -scale-x-100 opacity-90" />
       </div>
     </div>
   );
@@ -385,7 +500,7 @@ const NAV_LINKS = [
   { href: '#sawmna', label: 'Sawmna' },
   { href: '#programme', label: 'Programme' },
   { href: '#moments', label: 'Moments' },
-  { href: '#thlalak-order', label: 'Thlalak Order' },
+  { href: '#thlalak-order', label: 'Thlalak Dan Tur' },
   { href: '#card', label: 'Card' },
 ];
 
@@ -418,7 +533,8 @@ const GALLERY_PORTRAITS = [
 
 export function App() {
   const [isGateOpen, setIsGateOpen] = useState(false);
-  const [snowPaused, setSnowPaused] = useState(false);
+  const snowPausedRef = useRef(false);
+  const musicRef = useRef<MusicPlayerHandle | null>(null);
   const [showNavDock, setShowNavDock] = useState(false);
   const [coupleImgFailed, setCoupleImgFailed] = useState(false);
   const [countdown, setCountdown] = useState<CountdownState>(getCountdown);
@@ -454,8 +570,15 @@ export function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const handleOpenInvitation = () => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  const handleCurtainStart = () => {
+    snowPausedRef.current = true;
+    window.setTimeout(() => {
+      musicRef.current?.startWithFade();
+    }, 160);
+  };
+
+  const handleCurtainComplete = () => {
+    snowPausedRef.current = false;
     setIsGateOpen(true);
   };
 
@@ -496,19 +619,17 @@ export function App() {
 
   return (
     <div className="relative min-h-screen bg-[#FAF6EE] text-[#1C1B18]">
-      {/* Pre-Rendered Offscreen-Sprite 60fps Crystalline Snowfall */}
-      <SnowCanvas paused={snowPaused} variant={isGateOpen ? 'ivory' : 'emerald'} />
+      {/* Always-Falling Offscreen-Sprite 60fps Crystalline Snowfall (paused only during 2.6s curtain glide) */}
+      <SnowCanvas pausedRef={snowPausedRef} />
 
-      {/* Grand Floral Cover & 3.4s Pleated Theatre-Curtain Opening */}
-      <CoverGate isOpen={isGateOpen} onOpen={handleOpenInvitation} />
-
-      {/* Floating Top-Right Ave Maria Piano & Snow Controls */}
-      <MusicPlayer
-        visible={isGateOpen}
-        shouldAutoPlay={isGateOpen}
-        snowPaused={snowPaused}
-        onToggleSnow={() => setSnowPaused((p) => !p)}
+      {/* Royal Cover & 2.6s 60fps Curtain Opening */}
+      <CoverGate
+        onCurtainStart={handleCurtainStart}
+        onCurtainComplete={handleCurtainComplete}
       />
+
+      {/* Minimal Top-Right Play/Pause Icon Button */}
+      <MusicPlayer ref={musicRef} visible={isGateOpen} />
 
       {/* Celebratory Blessing Shower Overlay */}
       <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden="true">
