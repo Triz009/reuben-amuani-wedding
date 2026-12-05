@@ -209,97 +209,108 @@ async function downloadInvitationCardPng() {
 
   ctx.drawImage(bgImg, 0, 0, w, h);
 
-  // Top-Left Ivory Curve Typography (strictly within left 6%..58%)
-  ctx.textAlign = 'left';
-  const lx = 66;
+  // Top-Left Ivory Circle Typography (centered at centerX = 315, starting y = 390)
+  const tlCenterX = 315;
+  ctx.textAlign = 'center';
 
   ctx.fillStyle = '#4A4E45';
   ctx.font = '600 22px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('TOGETHER WITH THEIR FAMILIES', lx, 255);
+  ctx.fillText('TOGETHER WITH THEIR', tlCenterX, 390);
+  ctx.fillText('FAMILIES', tlCenterX, 420);
 
-  // "R" + "EUBEN LALDINTHARA"
-  ctx.fillStyle = '#A68341';
-  ctx.font = '400 84px "Great Vibes", cursive';
-  ctx.fillText('R', lx - 4, 378);
+  // Centered "R" + "EUBEN LALDINTHARA"
+  ctx.font = '400 72px "Great Vibes", cursive';
   const rW = ctx.measureText('R').width;
+  ctx.font = '600 32px "Cormorant Garamond", Georgia, serif';
+  const reubenRestW = ctx.measureText('EUBEN LALDINTHARA').width;
+  const reubenStartX = tlCenterX - (rW + reubenRestW - 4) / 2;
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#A68341';
+  ctx.font = '400 72px "Great Vibes", cursive';
+  ctx.fillText('R', reubenStartX, 520);
   ctx.fillStyle = '#2F332E';
-  ctx.font = '600 37px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('EUBEN LALDINTHARA', lx + rW - 4, 372);
+  ctx.font = '600 32px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('EUBEN LALDINTHARA', reubenStartX + rW - 4, 515);
 
   // Brushed-gold "&"
+  ctx.textAlign = 'center';
   ctx.fillStyle = '#A68341';
-  ctx.font = 'italic 600 38px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('&', lx + 155, 434);
+  ctx.font = 'italic 600 44px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('&', tlCenterX, 584);
 
-  // "K" + ". LALMUANAWMI"
-  ctx.fillStyle = '#A68341';
-  ctx.font = '400 84px "Great Vibes", cursive';
-  ctx.fillText('K', lx - 2, 528);
+  // Centered "K" + ". LALMUANAWMI"
+  ctx.font = '400 72px "Great Vibes", cursive';
   const kW = ctx.measureText('K').width;
-  ctx.fillStyle = '#2F332E';
-  ctx.font = '600 37px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('. LALMUANAWMI', lx + kW - 4, 522);
+  ctx.font = '600 32px "Cormorant Garamond", Georgia, serif';
+  const amuaniRestW = ctx.measureText('. LALMUANAWMI').width;
+  const amuaniStartX = tlCenterX - (kW + amuaniRestW - 4) / 2;
 
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#A68341';
+  ctx.font = '400 72px "Great Vibes", cursive';
+  ctx.fillText('K', amuaniStartX, 668);
+  ctx.fillStyle = '#2F332E';
+  ctx.font = '600 32px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('. LALMUANAWMI', amuaniStartX + kW - 4, 663);
+
+  ctx.textAlign = 'center';
   ctx.fillStyle = '#4A4E45';
   ctx.font = '600 21px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('INVITE YOU TO THEIR', lx, 602);
-  ctx.fillText('WEDDING CELEBRATION', lx, 632);
+  ctx.fillText('INVITE YOU TO THEIR', tlCenterX, 742);
+  ctx.fillText('WEDDING CELEBRATION', tlCenterX, 772);
 
-  // Bottom-Right Ivory Curve Typography (strictly centered within x: 48%..96%)
+  // Bottom-Right Ivory Circle Typography (centerX = 815, maxWidth = 420, starting y = 980)
+  const brCenterX = 815;
+  const brMaxW = 420;
   ctx.textAlign = 'center';
-  const rcx = 778;
 
   // Calendar-Clock Outline Icon (#A68341)
   ctx.strokeStyle = '#A68341';
-  ctx.lineWidth = 2.8;
+  ctx.lineWidth = 3;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.strokeRect(rcx - 20, 1140, 40, 36);
+  ctx.strokeRect(brCenterX - 24, 988, 48, 44);
   ctx.beginPath();
-  ctx.moveTo(rcx - 20, 1153);
-  ctx.lineTo(rcx + 20, 1153);
-  ctx.moveTo(rcx - 10, 1133);
-  ctx.lineTo(rcx - 10, 1144);
-  ctx.moveTo(rcx + 10, 1133);
-  ctx.lineTo(rcx + 10, 1144);
+  ctx.moveTo(brCenterX - 24, 1004);
+  ctx.lineTo(brCenterX + 24, 1004);
+  ctx.moveTo(brCenterX - 12, 980);
+  ctx.lineTo(brCenterX - 12, 992);
+  ctx.moveTo(brCenterX + 12, 980);
+  ctx.lineTo(brCenterX + 12, 992);
   ctx.stroke();
 
-  ctx.fillStyle = '#2F332E';
-  ctx.font = '600 26px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('THAWHLEHNI,', rcx, 1222);
+  ctx.fillStyle = '#3E4239';
+  ctx.font = '600 28px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('THAWHLEHNI,', brCenterX, 1086, brMaxW);
+  ctx.fillText('22ND DECEMBER 2026', brCenterX, 1126, brMaxW);
 
-  ctx.fillStyle = '#A68341';
-  ctx.font = '700 32px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('22ND DECEMBER 2026', rcx, 1264);
-
-  ctx.fillStyle = '#4A4E45';
+  ctx.fillStyle = '#5C6156';
   ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText("AT ONE O'CLOCK IN THE AFTERNOON", rcx, 1300);
+  ctx.fillText("AT ONE O'CLOCK IN", brCenterX, 1168, brMaxW);
+  ctx.fillText('THE AFTERNOON', brCenterX, 1194, brMaxW);
 
   // Map-Pin Outline Icon (#A68341)
   ctx.strokeStyle = '#A68341';
-  ctx.lineWidth = 2.8;
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.arc(rcx, 1392, 14, Math.PI, 0, false);
-  ctx.lineTo(rcx, 1426);
+  ctx.arc(brCenterX, 1296, 16, Math.PI, 0, false);
+  ctx.lineTo(brCenterX, 1334);
   ctx.closePath();
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(rcx, 1392, 4.5, 0, Math.PI * 2);
+  ctx.arc(brCenterX, 1296, 5.5, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.fillStyle = '#A68341';
-  ctx.font = '700 32px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('ARMED VENG SOUTH', rcx, 1480);
+  ctx.fillStyle = '#3E4239';
+  ctx.font = '600 28px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('ARMED VENG SOUTH', brCenterX, 1392, brMaxW);
 
-  ctx.fillStyle = '#2F332E';
-  ctx.font = '600 19px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('PRESBYTERIAN KOHHRAN', rcx, 1516);
-  ctx.fillText('CENTENARY HALL', rcx, 1542);
-
-  ctx.fillStyle = '#4A4E45';
+  ctx.fillStyle = '#5C6156';
   ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('AIZAWL, MIZORAM', rcx, 1578);
+  ctx.fillText('PRESBYTERIAN KOHHRAN', brCenterX, 1430, brMaxW);
+  ctx.fillText('CENTENARY HALL', brCenterX, 1456, brMaxW);
+  ctx.fillText('AIZAWL, MIZORAM', brCenterX, 1492, brMaxW);
 
   const link = document.createElement('a');
   link.download = 'Reubena-Amuani-Invitation-Card.png';
@@ -318,29 +329,29 @@ function PrintedCardArtwork() {
         className="pointer-events-none h-full w-full object-cover"
       />
 
-      {/* Top-Left Ivory Curve Typography (strictly inside upper-left curve) */}
-      <div className="absolute top-[12%] left-[6%] z-10 max-w-[58%] text-left">
-        <p className="font-serif text-[11px] font-semibold tracking-[0.14em] text-[#4A4E45] uppercase sm:text-[13px]">
+      {/* Top-Left Ivory Circle Safe Zone (x: 4%..55%, y: 19%..56%) */}
+      <div className="absolute top-[19%] left-[4%] z-10 flex w-[51%] flex-col items-center text-center">
+        <p className="font-serif text-[9px] leading-relaxed font-semibold tracking-[0.18em] text-[#4A4E45] uppercase sm:text-[10.5px]">
           TOGETHER WITH THEIR FAMILIES
         </p>
 
-        <div className="mt-2 text-[#2F332E]">
-          <p className="font-serif text-[13px] font-semibold tracking-wide uppercase sm:text-[15.5px]">
+        <div className="mt-2.5 flex flex-col items-center text-[#2F332E]">
+          <p className="whitespace-nowrap font-serif text-[11px] font-semibold tracking-[0.06em] uppercase sm:text-[13px]">
             <span
               style={{ fontFamily: '"Great Vibes", cursive' }}
-              className="mr-0.5 text-[26px] font-normal normal-case text-[#A68341] sm:text-[31px]"
+              className="mr-0.5 text-[24px] font-normal normal-case text-[#A68341] sm:text-[28px]"
             >
               R
             </span>
             EUBEN LALDINTHARA
           </p>
-          <p className="pl-12 font-serif text-base italic font-semibold text-[#A68341] sm:pl-16 sm:text-lg">
+          <p className="my-1 font-serif text-[18px] italic font-semibold text-[#A68341] sm:text-[22px]">
             &amp;
           </p>
-          <p className="font-serif text-[13px] font-semibold tracking-wide uppercase sm:text-[15.5px]">
+          <p className="whitespace-nowrap font-serif text-[11px] font-semibold tracking-[0.06em] uppercase sm:text-[13px]">
             <span
               style={{ fontFamily: '"Great Vibes", cursive' }}
-              className="mr-0.5 text-[26px] font-normal normal-case text-[#A68341] sm:text-[31px]"
+              className="mr-0.5 text-[24px] font-normal normal-case text-[#A68341] sm:text-[28px]"
             >
               K
             </span>
@@ -348,32 +359,32 @@ function PrintedCardArtwork() {
           </p>
         </div>
 
-        <p className="mt-2 max-w-[175px] font-serif text-[9px] font-semibold leading-snug tracking-[0.14em] text-[#4A4E45] uppercase sm:max-w-[205px] sm:text-[10.5px]">
+        <p className="mt-3 font-serif text-[8.5px] leading-relaxed font-semibold tracking-[0.16em] text-[#4A4E45] uppercase sm:text-[10px]">
           INVITE YOU TO THEIR WEDDING CELEBRATION
         </p>
       </div>
 
-      {/* Bottom-Right Ivory Curve Typography & Gold Outline Icons (strictly inside lower-right panel) */}
-      <div className="absolute right-[4%] bottom-[8%] left-[48%] z-10 flex flex-col items-center text-center">
-        <CalendarClock className="mb-1 h-4 w-4 text-[#A68341] sm:h-5 sm:w-5" />
-        <p className="font-serif text-[11px] font-semibold tracking-wider text-[#2F332E] uppercase sm:text-[13px]">
+      {/* Bottom-Right Ivory Circle Safe Zone (x: 54%..97%, y: 49%..93%) */}
+      <div className="absolute top-[49%] right-[3%] bottom-[7%] left-[54%] z-10 flex flex-col items-center justify-center text-center">
+        <CalendarClock className="mb-2 h-6 w-6 text-[#A68341]" />
+        <p className="font-serif text-[10px] font-semibold tracking-[0.14em] text-[#3E4239] uppercase sm:text-[11.5px]">
           THAWHLEHNI,
         </p>
-        <p className="font-serif text-[12px] font-bold tracking-wider text-[#A68341] uppercase sm:text-[14px]">
+        <p className="mt-0.5 font-serif text-[10px] font-semibold tracking-[0.10em] text-[#3E4239] uppercase sm:text-[11.5px]">
           22ND DECEMBER 2026
         </p>
-        <p className="mt-0.5 text-[8.5px] font-medium leading-tight tracking-[0.1em] text-[#4A4E45] uppercase sm:text-[10px]">
+        <p className="mt-1 text-[7.5px] leading-snug tracking-[0.12em] text-[#5C6156] uppercase sm:text-[8.5px]">
           AT ONE O&apos;CLOCK IN THE AFTERNOON
         </p>
 
-        <MapPin className="mt-3 mb-1 h-4 w-4 text-[#A68341] sm:h-5 sm:w-5" />
-        <p className="font-serif text-[12px] font-bold tracking-wider text-[#A68341] uppercase sm:text-[14px]">
+        <MapPin className="mt-5 mb-2 h-6 w-6 text-[#A68341]" />
+        <p className="font-serif text-[10px] font-semibold tracking-[0.12em] text-[#3E4239] uppercase sm:text-[11.5px]">
           ARMED VENG SOUTH
         </p>
-        <p className="text-[8.5px] font-semibold leading-tight tracking-[0.08em] text-[#2F332E] uppercase sm:text-[10px]">
+        <p className="mt-0.5 text-[7.5px] leading-snug tracking-[0.10em] text-[#5C6156] uppercase sm:text-[8.5px]">
           PRESBYTERIAN KOHHRAN CENTENARY HALL
         </p>
-        <p className="mt-0.5 text-[8.5px] font-medium tracking-[0.12em] text-[#4A4E45] uppercase sm:text-[10px]">
+        <p className="mt-0.5 text-[7.5px] tracking-[0.14em] text-[#5C6156] uppercase sm:text-[8.5px]">
           AIZAWL, MIZORAM
         </p>
       </div>
