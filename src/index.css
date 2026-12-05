@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --color-emerald-velvet: #0F241D;
+  --color-emerald-deep: #091712;
+  --color-ivory-silk: #FAF7F2;
+  --color-ivory-warm: #F3ECE0;
+  --color-champagne-gold: #D4AF37;
+  --color-brushed-gold: #C5A059;
+  --color-espresso: #1C1B18;
+  --color-espresso-muted: #5C5549;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #FAF7F2;
+    color: #1C1B18;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+  }
+}
+
+/* Shimmering champagne-gold button & accents */
+@keyframes gold-shimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+.btn-gold-shimmer {
+  background: linear-gradient(
+    110deg,
+    #B68F40 0%,
+    #D4AF37 25%,
+    #F3E2A9 48%,
+    #D4AF37 70%,
+    #B68F40 100%
+  );
+  background-size: 220% 100%;
+  animation: gold-shimmer 4.5s ease-in-out infinite;
+}
+
+/* 3D card perspective helpers */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Subtle paper grain overlay */
+.ivory-silk-bg {
+  background-color: #FAF7F2;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212, 175, 55, 0.14), transparent 70%),
+    radial-gradient(circle at 85% 25%, rgba(197, 160, 89, 0.09), transparent 45%),
+    radial-gradient(circle at 15% 65%, rgba(197, 160, 89, 0.08), transparent 50%),
+    radial-gradient(ellipse 70% 45% at 50% 100%, rgba(15, 36, 29, 0.05), transparent 70%);
+}
