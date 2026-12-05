@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowUp,
+  CalendarClock,
   CalendarPlus,
   ChevronLeft,
   ChevronRight,
@@ -187,228 +188,198 @@ function BotanicalDivider({ light = false }: { light?: boolean }) {
 
 function downloadInvitationCardPng() {
   const w = 1200;
-  const h = 1680;
+  const h = 1800;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  // 1. Rich Royal Emerald Velvet Outer Frame (#0B241C -> #13382C)
-  const emeraldGrad = ctx.createLinearGradient(0, 0, w, h);
-  emeraldGrad.addColorStop(0, '#0B241C');
-  emeraldGrad.addColorStop(0.5, '#13382C');
-  emeraldGrad.addColorStop(1, '#091E17');
-  ctx.fillStyle = emeraldGrad;
+  // 1. Soft Muted Sage-Mist Background (#D8DDD6 -> #C8CFC6)
+  const sageGrad = ctx.createLinearGradient(0, 0, w, h);
+  sageGrad.addColorStop(0, '#D8DDD6');
+  sageGrad.addColorStop(0.5, '#CFD6CE');
+  sageGrad.addColorStop(1, '#C8CFC6');
+  ctx.fillStyle = sageGrad;
   ctx.fillRect(0, 0, w, h);
 
-  // Warm gold ambient glow behind arch
-  const glow = ctx.createRadialGradient(w / 2, h * 0.34, 80, w / 2, h * 0.34, 600);
-  glow.addColorStop(0, 'rgba(212, 175, 55, 0.22)');
-  glow.addColorStop(1, 'rgba(212, 175, 55, 0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, w, h);
-
-  // Double metallic gold hairline border
-  ctx.strokeStyle = '#D4AF37';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(36, 36, w - 72, h - 72);
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(52, 52, w - 104, h - 104);
-
-  // Art-Deco / botanical corner flourishes on emerald frame
-  const drawEmeraldCorner = (cx: number, cy: number, sx: number, sy: number) => {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(sx, sy);
-    ctx.strokeStyle = '#D4AF37';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, 85);
-    ctx.lineTo(0, 14);
-    ctx.lineTo(14, 0);
-    ctx.lineTo(85, 0);
-    ctx.stroke();
-    ctx.fillStyle = '#D4AF37';
-    ctx.beginPath();
-    ctx.arc(20, 20, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  };
-  drawEmeraldCorner(64, 64, 1, 1);
-  drawEmeraldCorner(w - 64, 64, -1, 1);
-  drawEmeraldCorner(64, h - 64, 1, -1);
-  drawEmeraldCorner(w - 64, h - 64, -1, -1);
-
-  // 2. Sunlit Ivory-Marble Arch Centerpiece
-  const ax = 110;
-  const ay = 135;
-  const aw = w - 220;
-  const ah = h - 250;
-  const archR = aw / 2;
-  const br = 24;
-
-  const drawArchPath = () => {
-    ctx.beginPath();
-    ctx.moveTo(ax, ay + archR);
-    ctx.arc(ax + archR, ay + archR, archR, Math.PI, 0, false);
-    ctx.lineTo(ax + aw, ay + ah - br);
-    ctx.quadraticCurveTo(ax + aw, ay + ah, ax + aw - br, ay + ah);
-    ctx.lineTo(ax + br, ay + ah);
-    ctx.quadraticCurveTo(ax, ay + ah, ax, ay + ah - br);
-    ctx.closePath();
-  };
-
-  drawArchPath();
-  const ivoryGrad = ctx.createLinearGradient(0, ay, 0, ay + ah);
-  ivoryGrad.addColorStop(0, '#FFFDF9');
-  ivoryGrad.addColorStop(0.55, '#FAF3E4');
-  ivoryGrad.addColorStop(1, '#F2E7D0');
-  ctx.fillStyle = ivoryGrad;
+  // 2. Top-Left Overlapping Sweeping Ivory-Cream Curve (#F5F3EE)
+  ctx.save();
+  ctx.shadowColor = 'rgba(42, 48, 42, 0.14)';
+  ctx.shadowBlur = 32;
+  ctx.shadowOffsetX = 4;
+  ctx.shadowOffsetY = 10;
+  ctx.fillStyle = '#F5F3EE';
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(w * 0.88, 0);
+  ctx.bezierCurveTo(w * 0.94, h * 0.24, w * 0.54, h * 0.48, 0, h * 0.56);
+  ctx.closePath();
   ctx.fill();
+  ctx.restore();
 
-  ctx.strokeStyle = '#D4AF37';
-  ctx.lineWidth = 4;
-  ctx.stroke();
-
-  // Botanical floral clusters (white roses, jasmine, gold-tipped leaves) at top curve & bottom corners
-  const drawRoseCluster = (rx: number, ry: number, scale = 1) => {
+  // 3. Watercolor Botanical Foliage & Blush Bell Flowers along the curved seam
+  const drawSageLeaf = (lx: number, ly: number, rx: number, ry: number, rot: number, alpha = 0.82) => {
     ctx.save();
-    ctx.translate(rx, ry);
-    ctx.scale(scale, scale);
-    // Gold-tipped leaves
-    ctx.fillStyle = '#194233';
-    ctx.strokeStyle = '#D4AF37';
+    ctx.translate(lx, ly);
+    ctx.rotate(rot);
+    ctx.fillStyle = `rgba(116, 138, 114, ${alpha})`;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(84, 104, 82, 0.45)';
     ctx.lineWidth = 1.5;
-    [
-      [-34, 8, -0.5],
-      [34, 8, 0.5],
-      [0, -34, 0],
-    ].forEach(([lx, ly, rot]) => {
-      ctx.save();
-      ctx.translate(lx, ly);
-      ctx.rotate(rot);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 22, 10, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    });
-    // White rose petals
-    [
-      [-18, 6, 18],
-      [18, 6, 18],
-      [0, -4, 24],
-    ].forEach(([px, py, pr]) => {
-      ctx.fillStyle = '#FFFFFF';
-      ctx.strokeStyle = '#C5A059';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(px, py, pr, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    });
-    ctx.fillStyle = '#D4AF37';
     ctx.beginPath();
-    ctx.arc(0, -4, 4, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(-rx * 0.8, 0);
+    ctx.lineTo(rx * 0.8, 0);
+    ctx.stroke();
     ctx.restore();
   };
 
-  drawRoseCluster(w / 2, ay + 6, 1.15);
-  drawRoseCluster(ax + 34, ay + ah - 22, 0.95);
-  drawRoseCluster(ax + aw - 34, ay + ah - 22, 0.95);
+  const drawBlushBell = (bx: number, by: number, scale: number, rot: number) => {
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(rot);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = 'rgba(239, 214, 210, 0.92)';
+    ctx.strokeStyle = 'rgba(196, 158, 152, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -18);
+    ctx.bezierCurveTo(-18, -8, -22, 16, -12, 24);
+    ctx.lineTo(0, 18);
+    ctx.lineTo(12, 24);
+    ctx.bezierCurveTo(22, 16, 18, -8, 0, -18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  };
 
-  ctx.textAlign = 'center';
-
-  // Top metallic-gold monogram medallion
-  ctx.fillStyle = '#0F241D';
-  ctx.beginPath();
-  ctx.arc(w / 2, 295, 62, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#D4AF37';
+  // Olive stems along the diagonal seam
+  ctx.strokeStyle = 'rgba(104, 124, 102, 0.65)';
   ctx.lineWidth = 3;
-  ctx.stroke();
-
-  ctx.fillStyle = '#F3E2A9';
-  ctx.font = 'italic 600 46px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('R & A', w / 2, 311);
-
-  ctx.fillStyle = '#9C762C';
-  ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('BY THE GRACE OF GOD · INNEIH SAWMNA', w / 2, 410);
-
-  // Names
-  ctx.fillStyle = '#0F241D';
-  ctx.font = '600 66px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText(WEDDING_INFO.groomFull, w / 2, 515);
-
-  ctx.fillStyle = '#C5A059';
-  ctx.font = 'italic 500 50px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('&', w / 2, 582);
-
-  ctx.fillStyle = '#0F241D';
-  ctx.font = '600 66px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText(WEDDING_INFO.brideFull, w / 2, 655);
-
-  // Ornate divider
-  ctx.strokeStyle = 'rgba(197, 160, 89, 0.75)';
-  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(w / 2 - 140, 712);
-  ctx.lineTo(w / 2 + 140, 712);
+  ctx.moveTo(w * 0.86, h * 0.14);
+  ctx.bezierCurveTo(w * 0.68, h * 0.34, w * 0.38, h * 0.52, w * 0.14, h * 0.72);
   ctx.stroke();
 
-  // Date & Venue
-  ctx.fillStyle = '#0F241D';
-  ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('THAWHLEHNI, 22 DECEMBER 2026 · 01:00 PM', w / 2, 780);
+  // Foliage clusters
+  drawSageLeaf(w * 0.82, h * 0.18, 46, 18, -0.6, 0.8);
+  drawSageLeaf(w * 0.74, h * 0.25, 52, 20, 0.4, 0.75);
+  drawSageLeaf(w * 0.65, h * 0.31, 44, 17, -0.45, 0.85);
+  drawSageLeaf(w * 0.54, h * 0.38, 56, 22, 0.35, 0.72);
+  drawSageLeaf(w * 0.42, h * 0.46, 48, 18, -0.5, 0.84);
+  drawSageLeaf(w * 0.3, h * 0.53, 52, 20, 0.42, 0.78);
+  drawSageLeaf(w * 0.2, h * 0.6, 46, 18, -0.35, 0.82);
+  drawSageLeaf(w * 0.26, h * 0.68, 50, 19, 0.55, 0.76);
+  drawSageLeaf(w * 0.38, h * 0.74, 44, 17, -0.25, 0.72);
 
-  ctx.fillStyle = '#1C1B18';
-  ctx.font = '600 34px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText(WEDDING_INFO.venueName, w / 2, 850);
-  ctx.fillStyle = '#5C5549';
+  // Blush-pink & ivory bell flowers
+  drawBlushBell(w * 0.79, h * 0.22, 1.1, 0.35);
+  drawBlushBell(w * 0.68, h * 0.3, 1.25, -0.25);
+  drawBlushBell(w * 0.5, h * 0.42, 1.3, 0.3);
+  drawBlushBell(w * 0.34, h * 0.51, 1.15, -0.3);
+  drawBlushBell(w * 0.22, h * 0.64, 1.25, 0.25);
+  drawBlushBell(w * 0.35, h * 0.71, 1.05, -0.2);
+
+  // 4. Bottom-Right Overlapping Sweeping Ivory-Cream Curve (#F5F3EE)
+  ctx.save();
+  ctx.shadowColor = 'rgba(42, 48, 42, 0.14)';
+  ctx.shadowBlur = 32;
+  ctx.shadowOffsetX = -4;
+  ctx.shadowOffsetY = -8;
+  ctx.fillStyle = '#F5F3EE';
+  ctx.beginPath();
+  ctx.moveTo(w, h);
+  ctx.lineTo(w * 0.14, h);
+  ctx.bezierCurveTo(w * 0.08, h * 0.76, w * 0.48, h * 0.52, w, h * 0.44);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // 5. Top-Left Ivory Curve Typography
+  ctx.textAlign = 'left';
+  const lx = 95;
+  ctx.fillStyle = '#5B5E58';
+  ctx.font = '600 24px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('TOGETHER WITH THEIR FAMILIES', lx, 165);
+
+  // Oversized Gold Calligraphic "R" + "euben Laldinthara"
+  ctx.fillStyle = '#9C7A3C';
+  ctx.font = 'italic 400 132px "Great Vibes", cursive';
+  ctx.fillText('R', lx - 6, 315);
+  const rWidth = ctx.measureText('R').width;
+  ctx.fillStyle = '#2F332E';
+  ctx.font = '500 58px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('euben Laldinthara', lx + rWidth - 10, 308);
+
+  // Italic script "and"
+  ctx.fillStyle = '#7A7D75';
+  ctx.font = 'italic 400 44px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('and', lx + 170, 385);
+
+  // Oversized Gold Calligraphic "K" + ". Lalmuanawmi"
+  ctx.fillStyle = '#9C7A3C';
+  ctx.font = 'italic 400 132px "Great Vibes", cursive';
+  ctx.fillText('K', lx - 4, 505);
+  const kWidth = ctx.measureText('K').width;
+  ctx.fillStyle = '#2F332E';
+  ctx.font = '500 58px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('. Lalmuanawmi', lx + kWidth - 8, 498);
+
+  ctx.fillStyle = '#5B5E58';
+  ctx.font = '600 22px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('INVITE YOU TO THEIR WEDDING CELEBRATION', lx, 588);
+
+  // 6. Bottom-Right Ivory Curve Typography + Gold Icons
+  ctx.textAlign = 'right';
+  const rx = w - 95;
+
+  // Brushed-gold Calendar-Clock Icon
+  ctx.strokeStyle = '#9C7A3C';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(rx - 44, 1110, 44, 40);
+  ctx.beginPath();
+  ctx.moveTo(rx - 44, 1124);
+  ctx.lineTo(rx, 1124);
+  ctx.moveTo(rx - 32, 1102);
+  ctx.lineTo(rx - 32, 1114);
+  ctx.moveTo(rx - 12, 1102);
+  ctx.lineTo(rx - 12, 1114);
+  ctx.stroke();
+
+  ctx.fillStyle = '#2F332E';
+  ctx.font = '600 32px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('THAWHLEHNI,', rx, 1205);
+  ctx.fillStyle = '#9C7A3C';
+  ctx.font = '700 40px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('22ND DECEMBER 2026', rx, 1256);
+  ctx.fillStyle = '#5B5E58';
   ctx.font = '500 24px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(WEDDING_INFO.venueCity, w / 2, 895);
+  ctx.fillText("AT ONE O'CLOCK IN THE AFTERNOON", rx, 1300);
 
-  // Lawmthu Sawina Box
-  const bx = 175;
-  const by = 965;
-  const bw = w - 350;
-  const bh = 470;
-  ctx.fillStyle = 'rgba(255, 253, 249, 0.85)';
-  ctx.fillRect(bx, by, bw, bh);
-  ctx.strokeStyle = 'rgba(197, 160, 89, 0.6)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(bx, by, bw, bh);
+  // Brushed-gold Map-Pin Icon
+  ctx.strokeStyle = '#9C7A3C';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(rx - 22, 1412, 16, Math.PI, 0, false);
+  ctx.lineTo(rx - 22, 1450);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(rx - 22, 1412, 5, 0, Math.PI * 2);
+  ctx.stroke();
 
-  ctx.fillStyle = '#9C762C';
-  ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(WEDDING_INFO.gratitudeHeading, w / 2, by + 64);
-
-  const gratitudeText =
-    'Vawiina kan fate inneihna min lawmpuia, hun hlu tak senga min tawmpui tu zawng zawng te chungah lawmthu kan sawi a, in lama mo lawmna ruai kan buatsaihte min kilsak theuh turin kan sawm che u.';
-  ctx.fillStyle = '#1C1B18';
-  ctx.font = 'italic 28px "Cormorant Garamond", Georgia, serif';
-  const words = `"${gratitudeText}"`.split(' ');
-  let line = '';
-  let ty = by + 128;
-  for (const word of words) {
-    const test = line ? `${line} ${word}` : word;
-    if (ctx.measureText(test).width > bw - 80) {
-      ctx.fillText(line, w / 2, ty);
-      line = word;
-      ty += 42;
-    } else {
-      line = test;
-    }
-  }
-  if (line) ctx.fillText(line, w / 2, ty);
-
-  ctx.fillStyle = '#0F241D';
-  ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(WEDDING_INFO.gratitudeSignature, w / 2, by + bh - 48);
+  ctx.fillStyle = '#9C7A3C';
+  ctx.font = '700 36px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('ARMED VENG SOUTH', rx, 1510);
+  ctx.fillStyle = '#2F332E';
+  ctx.font = '600 24px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('PRESBYTERIAN KOHHRAN CENTENARY HALL', rx, 1554);
+  ctx.fillStyle = '#5B5E58';
+  ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('AIZAWL, MIZORAM', rx, 1594);
 
   const link = document.createElement('a');
   link.download = 'Reubena-Amuani-Invitation-Card.png';
@@ -418,79 +389,167 @@ function downloadInvitationCardPng() {
   document.body.removeChild(link);
 }
 
-function CardFloralAccent({ className = '' }: { className?: string }) {
+function WatercolorBotanicalSpray() {
   return (
-    <svg viewBox="0 0 90 60" fill="none" className={`pointer-events-none ${className}`} aria-hidden="true">
-      <ellipse cx="22" cy="34" rx="14" ry="6" transform="rotate(-24 22 34)" fill="#184031" stroke="#D4AF37" strokeWidth="0.9" />
-      <ellipse cx="68" cy="34" rx="14" ry="6" transform="rotate(24 68 34)" fill="#184031" stroke="#D4AF37" strokeWidth="0.9" />
-      <circle cx="32" cy="30" r="10" fill="#FFFFFF" stroke="#C5A059" strokeWidth="0.8" />
-      <circle cx="58" cy="30" r="10" fill="#FFFFFF" stroke="#C5A059" strokeWidth="0.8" />
-      <circle cx="45" cy="24" r="13" fill="#FFFDF9" stroke="#D4AF37" strokeWidth="0.9" />
-      <circle cx="45" cy="24" r="2.5" fill="#D4AF37" />
+    <svg
+      viewBox="0 0 400 560"
+      fill="none"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="sageLeafGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#869D84" stopOpacity="0.85" />
+          <stop offset="100%" stopColor="#5C735B" stopOpacity="0.75" />
+        </linearGradient>
+        <linearGradient id="blushBellGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F4DFDC" />
+          <stop offset="100%" stopColor="#DFBEB9" />
+        </linearGradient>
+      </defs>
+
+      {/* Curved Olive Stem */}
+      <path
+        d="M348 84C276 196 164 288 58 408"
+        stroke="#6B7F69"
+        strokeOpacity="0.65"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M220 236C184 294 148 352 146 432"
+        stroke="#6B7F69"
+        strokeOpacity="0.55"
+        strokeWidth="1.2"
+      />
+
+      {/* Sage-Green Leaves */}
+      <ellipse cx="326" cy="116" rx="22" ry="9" transform="rotate(-35 326 116)" fill="url(#sageLeafGrad)" />
+      <ellipse cx="294" cy="152" rx="25" ry="10" transform="rotate(24 294 152)" fill="url(#sageLeafGrad)" />
+      <ellipse cx="252" cy="192" rx="23" ry="9" transform="rotate(-28 252 192)" fill="url(#sageLeafGrad)" />
+      <ellipse cx="212" cy="236" rx="26" ry="10" transform="rotate(20 212 236)" fill="url(#sageLeafGrad)" />
+      <ellipse cx="164" cy="276" rx="24" ry="9" transform="rotate(-30 164 276)" fill="url(#sageLeafGrad)" />
+      <ellipse cx="118" cy="320" rx="26" ry="10" transform="rotate(26 118 320)" fill="url(#sageLeafGrad)" />
+      <ellipse cx="78" cy="362" rx="22" ry="9" transform="rotate(-22 78 362)" fill="url(#sageLeafGrad)" />
+      <ellipse cx="106" cy="404" rx="24" ry="9" transform="rotate(34 106 404)" fill="url(#sageLeafGrad)" />
+      <ellipse cx="152" cy="432" rx="22" ry="8" transform="rotate(-16 152 432)" fill="url(#sageLeafGrad)" />
+
+      {/* Delicate Blush-Pink / Ivory Bell Flowers */}
+      {[
+        { x: 310, y: 136, r: 18, s: 0.9 },
+        { x: 266, y: 182, r: -14, s: 1.05 },
+        { x: 196, y: 256, r: 16, s: 1.1 },
+        { x: 136, y: 304, r: -18, s: 0.95 },
+        { x: 88, y: 382, r: 15, s: 1.05 },
+        { x: 142, y: 416, r: -12, s: 0.9 },
+      ].map((b, i) => (
+        <g key={i} transform={`translate(${b.x}, ${b.y}) rotate(${b.r}) scale(${b.s})`}>
+          <path
+            d="M0 -11 C-10 -4 -12 10 -6 14 L0 11 L6 14 C12 10 10 -4 0 -11 Z"
+            fill="url(#blushBellGrad)"
+            stroke="#C7A49E"
+            strokeWidth="0.7"
+          />
+        </g>
+      ))}
     </svg>
   );
 }
 
 function PrintedCardArtwork() {
   return (
-    <div className="relative mx-auto w-full max-w-md overflow-hidden rounded-3xl border-2 border-[#D4AF37]/80 bg-gradient-to-b from-[#0B241C] via-[#13382C] to-[#091E17] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.45)] sm:p-6">
-      {/* Double metallic gold hairline border */}
-      <div className="pointer-events-none absolute inset-2 rounded-2xl border border-[#D4AF37]/50" />
-      <CardCornerOrnament className="absolute top-3 left-3 text-[#D4AF37]" />
-      <CardCornerOrnament className="absolute top-3 right-3 rotate-90 text-[#D4AF37]" />
-      <CardCornerOrnament className="absolute bottom-3 left-3 -rotate-90 text-[#D4AF37]" />
-      <CardCornerOrnament className="absolute right-3 bottom-3 rotate-180 text-[#D4AF37]" />
-
-      {/* Sunlit Ivory-Marble Arch Centerpiece */}
-      <div
-        className="relative z-10 overflow-hidden bg-gradient-to-b from-[#FFFDF9] via-[#FAF3E4] to-[#F2E7D0] px-5 pt-10 pb-8 text-center sm:px-7"
-        style={{
-          borderRadius: '9999px 9999px 16px 16px',
-          border: '2px solid #D4AF37',
-        }}
+    <div
+      className="relative mx-auto aspect-[2/3] w-full max-w-md overflow-hidden rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.42)]"
+      style={{
+        background: 'linear-gradient(155deg, #D8DDD6 0%, #CFD6CE 50%, #C8CFC6 100%)',
+      }}
+    >
+      {/* Top-Left Overlapping Ivory-Cream Curve */}
+      <svg
+        viewBox="0 0 400 600"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 h-full w-full drop-shadow-[0_8px_18px_rgba(42,48,42,0.12)]"
+        aria-hidden="true"
       >
-        <CardFloralAccent className="mx-auto -mt-6 mb-1 h-11 w-20" />
+        <path
+          d="M0 0 H352 C376 144 216 288 0 336 Z"
+          fill="#F5F3EE"
+        />
+      </svg>
 
-        <div className="mx-auto my-2 inline-flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#D4AF37]/85 bg-[#0F241D] font-serif text-lg italic text-[#F3E2A9] shadow-sm">
-          {WEDDING_INFO.monogram}
-        </div>
+      {/* Watercolor Botanical Foliage & Blush Bells Along the Seam */}
+      <WatercolorBotanicalSpray />
 
-        <p className="mt-2 text-[9px] font-bold tracking-[0.28em] text-[#9C762C] uppercase sm:text-[10px]">
-          BY THE GRACE OF GOD · INNEIH SAWMNA
+      {/* Bottom-Right Overlapping Ivory-Cream Curve */}
+      <svg
+        viewBox="0 0 400 600"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 h-full w-full drop-shadow-[0_-6px_18px_rgba(42,48,42,0.12)]"
+        aria-hidden="true"
+      >
+        <path
+          d="M400 600 H56 C32 456 192 312 400 264 Z"
+          fill="#F5F3EE"
+        />
+      </svg>
+
+      {/* Top-Left Editorial Typography */}
+      <div className="relative z-10 px-6 pt-8 text-left sm:px-8 sm:pt-10">
+        <p className="font-serif text-[10px] font-semibold tracking-[0.22em] text-[#5B5E58] uppercase sm:text-[11px]">
+          TOGETHER WITH THEIR FAMILIES
         </p>
 
-        <h3 className="mt-3 font-serif text-2xl font-semibold text-[#0F241D] sm:text-3xl">
-          {WEDDING_INFO.groomFull}
-          <span className="my-0.5 block font-serif text-lg italic font-normal text-[#C5A059]">&amp;</span>
-          {WEDDING_INFO.brideFull}
-        </h3>
-
-        <div className="my-3">
-          <BotanicalDivider />
-        </div>
-
-        <p className="text-[11px] font-bold tracking-wider text-[#0F241D] uppercase">
-          THAWHLEHNI, 22 DECEMBER 2026 · 01:00 PM
-        </p>
-        <p className="mt-1.5 font-serif text-base font-semibold text-[#1C1B18] sm:text-lg">
-          {WEDDING_INFO.venueName}
-        </p>
-        <p className="mt-0.5 text-[11px] text-[#5C5549]">{WEDDING_INFO.venueCity}</p>
-
-        <div className="mt-4 rounded-xl border border-[#C5A059]/45 bg-[#FFFDF9]/90 px-4 py-3 text-[11px] leading-relaxed text-[#5C5549]">
-          <p className="font-bold tracking-wider text-[#0F241D] uppercase">
-            {WEDDING_INFO.gratitudeHeading}
+        <div className="mt-3 text-[#2F332E]">
+          <p className="font-serif text-xl font-medium sm:text-2xl">
+            <span
+              style={{ fontFamily: '"Great Vibes", cursive' }}
+              className="mr-0.5 text-4xl text-[#9C7A3C] sm:text-5xl"
+            >
+              R
+            </span>
+            euben Laldinthara
           </p>
-          <p className="mt-1 italic">
-            &ldquo;Vawiina kan fate inneihna min lawmpuia, hun hlu tak senga min tawmpui tu zawng zawng te chungah lawmthu kan sawi a, in lama mo lawmna ruai kan buatsaihte min kilsak theuh turin kan sawm che u.&rdquo;
+          <p className="pl-16 font-serif text-lg italic text-[#7A7D75] sm:pl-20 sm:text-xl">
+            and
           </p>
-          <p className="mt-1.5 font-semibold text-[#0F241D]">
-            {WEDDING_INFO.gratitudeSignature}
+          <p className="font-serif text-xl font-medium sm:text-2xl">
+            <span
+              style={{ fontFamily: '"Great Vibes", cursive' }}
+              className="mr-0.5 text-4xl text-[#9C7A3C] sm:text-5xl"
+            >
+              K
+            </span>
+            . Lalmuanawmi
           </p>
         </div>
 
-        <CardFloralAccent className="absolute -bottom-2 -left-3 h-10 w-16 opacity-90" />
-        <CardFloralAccent className="absolute -right-3 -bottom-2 h-10 w-16 -scale-x-100 opacity-90" />
+        <p className="mt-3 max-w-[230px] font-serif text-[10px] font-semibold tracking-[0.18em] text-[#5B5E58] uppercase sm:text-[11px]">
+          INVITE YOU TO THEIR WEDDING CELEBRATION
+        </p>
+      </div>
+
+      {/* Bottom-Right Ceremony Details & Gold Icons */}
+      <div className="absolute right-6 bottom-7 z-10 flex flex-col items-end text-right sm:right-8 sm:bottom-9">
+        <CalendarClock className="mb-1.5 h-5 w-5 text-[#9C7A3C]" />
+        <p className="font-serif text-sm font-semibold tracking-wider text-[#2F332E] uppercase sm:text-base">
+          THAWHLEHNI,
+        </p>
+        <p className="font-serif text-base font-bold tracking-wider text-[#9C7A3C] uppercase sm:text-lg">
+          22ND DECEMBER 2026
+        </p>
+        <p className="mt-0.5 text-[9px] font-medium tracking-[0.16em] text-[#5B5E58] uppercase sm:text-[10px]">
+          AT ONE O&apos;CLOCK IN THE AFTERNOON
+        </p>
+
+        <MapPin className="mt-4 mb-1.5 h-5 w-5 text-[#9C7A3C]" />
+        <p className="font-serif text-base font-bold tracking-wider text-[#9C7A3C] uppercase sm:text-lg">
+          ARMED VENG SOUTH
+        </p>
+        <p className="text-[9px] font-semibold tracking-[0.12em] text-[#2F332E] uppercase sm:text-[10px]">
+          PRESBYTERIAN KOHHRAN CENTENARY HALL
+        </p>
+        <p className="mt-0.5 text-[9px] font-medium tracking-[0.16em] text-[#5B5E58] uppercase sm:text-[10px]">
+          AIZAWL, MIZORAM
+        </p>
       </div>
     </div>
   );
@@ -877,6 +936,10 @@ export function App() {
                     href={WEDDING_INFO.mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={(e) => {
+                      const win = window.open(WEDDING_INFO.mapsUrl, '_blank', 'noopener,noreferrer');
+                      if (win) e.preventDefault();
+                    }}
                     className="inline-flex items-center justify-center gap-2 rounded-full border border-[#0F241D] bg-[#0F241D] px-6 py-2.5 text-xs font-semibold tracking-wider text-[#FAF7F2] uppercase transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
                   >
                     <MapPin className="h-3.5 w-3.5 text-[#D4AF37]" />
