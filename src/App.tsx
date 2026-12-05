@@ -57,15 +57,15 @@ function downloadWeddingIcs() {
   const icsContent = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Reuben and Amuani//Inneih Sawmna//EN',
+    'PRODID:-//Reubena and Amuani//Inneih Sawmna//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    'UID:reuben-amuani-20261222@inneihsawmna.local',
+    'UID:reubena-amuani-20261222@inneihsawmna.local',
     'DTSTAMP:20261205T000000Z',
     'DTSTART:20261222T073000Z',
     'DTEND:20261222T110000Z',
-    'SUMMARY:Reuben & Amuani — Inneihna (Wedding Ceremony)',
+    'SUMMARY:Reubena & Amuani — Inneihna (Wedding Ceremony)',
     'DESCRIPTION:Inneih Sawmna: Reuben Laldinthara & K. Lalmuanawmi. Inneih Programme at 1:00 PM (Centenary Hall) followed by Mo Lawi & Lawm Programme at 3:30 PM (Pu H. Thanghnuna In).',
     'LOCATION:Armed Veng South Presbyterian Kohhran Centenary Hall, Aizawl, Mizoram',
     'STATUS:CONFIRMED',
@@ -77,7 +77,7 @@ function downloadWeddingIcs() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'Reuben-Amuani-Wedding-22Dec2026.ics';
+  link.download = 'Reubena-Amuani-Wedding-22Dec2026.ics';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -238,25 +238,25 @@ const NAV_LINKS = [
 const GALLERY_PORTRAITS = [
   {
     src: './couple-hero.jpg',
-    alt: 'Reuben & Amuani holding hands with winter bouquet',
+    alt: 'Reubena & Amuani holding hands with winter bouquet',
     caption: 'I · The Promise',
     arched: true,
   },
   {
     src: './couple-2.jpg',
-    alt: 'Reuben & Amuani sharing a candid smile',
+    alt: 'Reubena & Amuani sharing a candid smile',
     caption: 'II · Together',
     arched: false,
   },
   {
     src: './couple-3.jpg',
-    alt: 'Reuben & Amuani seated portrait',
+    alt: 'Reubena & Amuani seated portrait',
     caption: 'III · Forever',
     arched: true,
   },
   {
     src: './couple-4.jpg',
-    alt: 'Reuben & Amuani winter portrait with tulips',
+    alt: 'Reubena & Amuani winter portrait with tulips',
     caption: 'IV · Grace',
     arched: false,
   },
@@ -389,7 +389,7 @@ export function App() {
             exit={{ opacity: 0, y: -12 }}
             className="fixed top-18 left-1/2 z-50 -translate-x-1/2 rounded-full border border-[#D4AF37]/80 bg-[#0F241D] px-5 py-2 text-xs font-medium tracking-wide text-[#F3E2A9] shadow-lg"
           >
-            ✨ Duhthu Samna · Thank you for blessing Reuben &amp; Amuani!
+            ✨ Duhthu Samna · Thank you for blessing Reubena &amp; Amuani!
           </motion.div>
         )}
       </AnimatePresence>
@@ -441,7 +441,7 @@ export function App() {
             </div>
 
             <h1 className="gold-text-shimmer mt-5 pb-1 font-serif text-5xl leading-[1.02] font-semibold tracking-tight sm:text-7xl">
-              Reuben <span className="italic font-normal">&amp;</span> Amuani
+              Reubena <span className="italic font-normal">&amp;</span> Amuani
             </h1>
 
             <p className="mt-2 font-serif text-lg tracking-wide text-[#5C5549] sm:text-2xl">

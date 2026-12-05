@@ -26,7 +26,7 @@ export const WEDDING_INFO = {
   kicker: 'BY THE GRACE OF GOD · INNEIH SAWMNA',
   groomFull: 'Reuben Laldinthara',
   brideFull: 'K. Lalmuanawmi',
-  coupleDisplay: 'Reuben & Amuani',
+  coupleDisplay: 'Reubena & Amuani',
   dateFormatted: '22 · 12 · 2026',
   dateLong: 'Ni 22 December, 2026 (Thawhlehni) · Dar 01:00 PM',
   ceremonyTargetIso: '2026-12-22T13:00:00+05:30',
