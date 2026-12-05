@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "reubena-amuani",
+    "site": "cnc-9d935",
     "public": "dist",
     "ignore": [
       "firebase.json",
