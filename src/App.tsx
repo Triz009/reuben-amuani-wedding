@@ -333,7 +333,12 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const marqueeItems = [...GALLERY_PORTRAITS, ...GALLERY_PORTRAITS];
+  const marqueeItems = [
+    ...GALLERY_PORTRAITS,
+    ...GALLERY_PORTRAITS,
+    ...GALLERY_PORTRAITS,
+    ...GALLERY_PORTRAITS,
+  ];
 
   return (
     <div className="relative min-h-screen bg-[#FAF6EE] text-[#1C1B18]">
@@ -634,9 +639,9 @@ export function App() {
             </p>
           </div>
 
-          {/* Continuous Left-to-Right Horizontal Marquee */}
-          <div className="relative mt-10 w-full overflow-hidden py-4">
-            <div className="animate-marquee-ltr flex items-center gap-5 px-3 sm:gap-8">
+          {/* Continuous Left-to-Right Horizontal Marquee (Flush Left, 100vw) */}
+          <div className="relative left-0 mt-10 w-screen overflow-hidden py-4">
+            <div className="animate-marquee-ltr flex items-center justify-start gap-5 sm:gap-8">
               {marqueeItems.map((photo, idx) => {
                 const realIdx = idx % GALLERY_PORTRAITS.length;
                 const floatClass = idx % 2 === 0 ? 'float-portrait-odd' : 'float-portrait-even';

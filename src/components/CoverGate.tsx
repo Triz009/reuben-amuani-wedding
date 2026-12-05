@@ -51,6 +51,16 @@ export function CoverGate({ isOpen, onOpen }: CoverGateProps) {
   const [unmounted, setUnmounted] = useState(false);
 
   useEffect(() => {
+    const img = new Image();
+    img.src = './cover-arch-landscape.jpg';
+    if (typeof img.decode === 'function') {
+      img.decode().catch(() => {
+        // Ignore decode errors
+      });
+    }
+  }, []);
+
+  useEffect(() => {
     if (!isOpen) {
       document.documentElement.style.overflow = 'hidden';
       document.body.style.overflow = 'hidden';
@@ -105,6 +115,8 @@ export function CoverGate({ isOpen, onOpen }: CoverGateProps) {
           src="./cover-arch-landscape.jpg"
           alt=""
           aria-hidden="true"
+          decoding="sync"
+          loading="eager"
           className="pointer-events-none h-full w-[200%] max-w-none object-cover object-center"
         />
         <div className="pointer-events-none absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-[#D8AF5A]/65 to-transparent" />
@@ -123,21 +135,16 @@ export function CoverGate({ isOpen, onOpen }: CoverGateProps) {
           src="./cover-arch-landscape.jpg"
           alt=""
           aria-hidden="true"
+          decoding="sync"
+          loading="eager"
           className="pointer-events-none -ml-[100%] h-full w-[200%] max-w-none object-cover object-center"
         />
         <div className="pointer-events-none absolute inset-y-0 left-0 w-px bg-gradient-to-b from-transparent via-[#D8AF5A]/65 to-transparent" />
       </div>
 
-      {/* Center Typography Inside the Sunlit Cream-Marble Arch */}
-      <div
-        style={{
-          willChange: 'transform, opacity',
-          opacity: isOpening ? 0 : 1,
-          transform: isOpening ? 'scale(0.96)' : 'scale(1)',
-          transition: 'opacity 0.55s ease-out, transform 0.55s ease-out',
-        }}
-        className="relative z-10 flex h-full w-full flex-col items-center justify-between px-4 pt-20 pb-8 text-center sm:pt-28 sm:pb-10"
-      >
+      {/* Center Typography Inside the Sunlit Cream-Marble Arch (removed immediately on open so only transform animates) */}
+      {!isOpening && (
+        <div className="relative z-10 flex h-full w-full flex-col items-center justify-between px-4 pt-20 pb-8 text-center sm:pt-28 sm:pb-10">
         {/* Spacer to align inside the inner cream-marble arch */}
         <div className="my-auto flex flex-col items-center pt-10 sm:pt-14">
           <FiligreeScrollwork />
@@ -182,6 +189,7 @@ export function CoverGate({ isOpen, onOpen }: CoverGateProps) {
           Open Invitation
         </button>
       </div>
+      )}
     </div>
   );
 }
