@@ -262,8 +262,6 @@ const GALLERY_PORTRAITS = [
   },
 ];
 
-const BLESSINGS_STORAGE_KEY = 'ra-wedding-blessings-count';
-
 export function App() {
   const [isGateOpen, setIsGateOpen] = useState(false);
   const [snowPaused, setSnowPaused] = useState(false);
@@ -273,19 +271,6 @@ export function App() {
   const [cardModalOpen, setCardModalOpen] = useState(false);
   const [cardZoom, setCardZoom] = useState(1);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-
-  const [blessingsCount, setBlessingsCount] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem(BLESSINGS_STORAGE_KEY);
-      if (saved) {
-        const num = Number(saved);
-        if (!Number.isNaN(num) && num >= 0) return num;
-      }
-    } catch {
-      // ignore
-    }
-    return 24;
-  });
   const [blessingParticles, setBlessingParticles] = useState<BlessingParticle[]>([]);
   const [blessingToast, setBlessingToast] = useState(false);
 
@@ -316,18 +301,11 @@ export function App() {
   }, []);
 
   const handleOpenInvitation = () => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     setIsGateOpen(true);
   };
 
   const triggerBlessingBurst = () => {
-    const nextCount = blessingsCount + 1;
-    setBlessingsCount(nextCount);
-    try {
-      localStorage.setItem(BLESSINGS_STORAGE_KEY, String(nextCount));
-    } catch {
-      // ignore
-    }
-
     const baseId = Date.now();
     const kinds: BlessingParticle['kind'][] = ['heart', 'petal', 'spark'];
     const burst: BlessingParticle[] = Array.from({ length: 20 }, (_, idx) => ({
@@ -411,7 +389,7 @@ export function App() {
             exit={{ opacity: 0, y: -12 }}
             className="fixed top-18 left-1/2 z-50 -translate-x-1/2 rounded-full border border-[#D4AF37]/80 bg-[#0F241D] px-5 py-2 text-xs font-medium tracking-wide text-[#F3E2A9] shadow-lg"
           >
-            ✨ Duhthu Samna · Thank you for blessing Reuben &amp; Amuani! ({blessingsCount})
+            ✨ Duhthu Samna · Thank you for blessing Reuben &amp; Amuani!
           </motion.div>
         )}
       </AnimatePresence>
@@ -444,51 +422,38 @@ export function App() {
       </nav>
 
       <main>
-        {/* SECTION 1 (FIRST SECTION): "INNEIH SAWMNA" GREETING, COUPLE HERO PORTRAIT, DATE & VENUE */}
+        {/* SECTION 1 (FIRST VIEW): ORIGINAL HERO "INNEIH SAWMNA" DESIGN */}
         <section
           id="sawmna"
           className="champagne-silk-section relative scroll-mt-8 overflow-hidden px-4 pt-18 pb-16 sm:px-6 sm:pt-24 sm:pb-22"
         >
           <div className="relative z-10 mx-auto max-w-2xl text-center">
-            {/* Grand "Inneih Sawmna" Greeting & Blessing Card */}
-            <div className="relative overflow-hidden rounded-3xl border border-[#C5A059]/60 bg-[#FFFDF9] px-6 py-8 shadow-[0_18px_46px_rgba(15,36,29,0.08)] sm:px-10 sm:py-10">
-              <CardCornerOrnament className="absolute top-2.5 left-2.5" />
-              <CardCornerOrnament className="absolute top-2.5 right-2.5 rotate-90" />
-              <CardCornerOrnament className="absolute bottom-2.5 left-2.5 -rotate-90" />
-              <CardCornerOrnament className="absolute right-2.5 bottom-2.5 rotate-180" />
-
-              <p className="text-[11px] font-semibold tracking-[0.34em] text-[#9C762C] uppercase">
-                BY THE GRACE OF GOD
-              </p>
-              <h1 className="gold-text-shimmer mt-2 font-serif text-4xl font-semibold tracking-[0.12em] uppercase sm:text-5xl">
-                Inneih Sawmna
-              </h1>
-
-              <div className="my-4">
-                <BotanicalDivider />
-              </div>
-
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#C5A059]/45 bg-[#FAF6EE] px-4 py-1">
-                <Sparkles className="h-3 w-3 text-[#C5A059]" />
-                <span className="text-[10px] font-semibold tracking-[0.2em] text-[#0F241D] uppercase sm:text-[11px]">
-                  Two hearts, one journey · Holy Matrimony
-                </span>
-                <Sparkles className="h-3 w-3 text-[#C5A059]" />
-              </div>
-
-              <p className="mt-5 font-serif text-4xl leading-tight font-semibold text-[#0F241D] sm:text-6xl">
-                Reuben <span className="italic font-normal text-[#C5A059]">&amp;</span> Amuani
-              </p>
-              <p className="mt-1.5 font-serif text-base tracking-wide text-[#5C5549] sm:text-xl">
-                {WEDDING_INFO.groomFull} &amp; {WEDDING_INFO.brideFull}
-              </p>
-              <p className="mx-auto mt-4 max-w-md text-xs leading-relaxed text-[#5C5549] sm:text-sm">
-                Pathian khawngaihna zarah kan inneihna ni hlimawm tak min hmanpui tura kan sawm che u hi kan lawm hle a ni.
-              </p>
+            <div className="mb-4">
+              <BotanicalDivider />
             </div>
 
-            {/* Couple Hero Portrait with Rotating Halo */}
-            <div className="relative mx-auto mt-12 flex w-72 items-center justify-center sm:w-84">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#C5A059]/50 bg-[#FFFDF9] px-4 py-1.5 shadow-xs">
+              <Sparkles className="h-3 w-3 text-[#C5A059]" />
+              <span className="text-[10px] font-semibold tracking-[0.22em] text-[#0F241D] uppercase sm:text-[11px]">
+                {WEDDING_INFO.kicker}
+              </span>
+              <Sparkles className="h-3 w-3 text-[#C5A059]" />
+            </div>
+
+            <h1 className="gold-text-shimmer mt-5 pb-1 font-serif text-5xl leading-[1.02] font-semibold tracking-tight sm:text-7xl">
+              Reuben <span className="italic font-normal">&amp;</span> Amuani
+            </h1>
+
+            <p className="mt-2 font-serif text-lg tracking-wide text-[#5C5549] sm:text-2xl">
+              {WEDDING_INFO.groomFull} &amp; {WEDDING_INFO.brideFull}
+            </p>
+
+            <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-[#5C5549] sm:text-sm">
+              Pathian khawngaihna zarah kan inneihna ni hlimawm tak min hmanpui tura kan sawm che u hi kan lawm hle a ni.
+            </p>
+
+            {/* Classic Gold-Halo Framed Couple Portrait */}
+            <div className="relative mx-auto mt-10 flex w-72 items-center justify-center sm:w-84">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-6 h-80 w-80 animate-[spin_60s_linear_infinite] text-[#C5A059]/45 sm:h-92 sm:w-92"
@@ -519,17 +484,14 @@ export function App() {
               </div>
             </div>
 
-            {/* Interactive "Send Wedding Blessings" Button */}
+            {/* Interactive "Send Wedding Blessings" Button (without public counter) */}
             <div className="mt-8 flex flex-col items-center">
               <button
                 type="button"
                 onClick={triggerBlessingBurst}
-                className="btn-gold-shimmer inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#0F241D]/20 px-6 py-3 text-xs font-bold tracking-[0.16em] text-[#0F241D] uppercase shadow-md transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]"
+                className="btn-gold-shimmer inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#0F241D]/20 px-7 py-3 text-xs font-bold tracking-[0.16em] text-[#0F241D] uppercase shadow-md transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]"
               >
                 <span>✨ Send Wedding Blessings</span>
-                <span className="rounded-full bg-[#0F241D] px-2 py-0.5 text-[10px] font-semibold text-[#F3E2A9]">
-                  {blessingsCount}
-                </span>
               </button>
               <p className="mt-2 text-[11px] text-[#5C5549]">
                 Duhthu Samna · Tap to send love &amp; prayers
@@ -655,7 +617,7 @@ export function App() {
         {/* SECTION 3 (DEEP EMERALD / VELVET): FLOATING LEFT-TO-RIGHT HORIZONTAL PHOTO GALLERY */}
         <section
           id="moments"
-          className="emerald-velvet-section scroll-mt-24 overflow-hidden border-b border-[#D4AF37]/30 py-16 text-[#FAF7F2] sm:py-22"
+          className="emerald-velvet-section cv-section scroll-mt-24 overflow-hidden border-b border-[#D4AF37]/30 py-16 text-[#FAF7F2] sm:py-22"
         >
           <div className="mx-auto max-w-2xl px-4 text-center sm:px-6">
             <p className="mb-2 text-[11px] font-semibold tracking-[0.3em] text-[#D4AF37] uppercase">
@@ -723,7 +685,7 @@ export function App() {
         {/* SECTION 5 (DEEP EMERALD VELVET): LAWMTHU SAWINA & DIGITAL INVITATION CARD */}
         <section
           id="card"
-          className="emerald-velvet-section scroll-mt-24 border-t border-[#D4AF37]/30 px-4 py-16 text-[#FAF7F2] sm:px-6 sm:py-22"
+          className="emerald-velvet-section cv-section scroll-mt-24 border-t border-[#D4AF37]/30 px-4 py-16 text-[#FAF7F2] sm:px-6 sm:py-22"
         >
           <div className="mx-auto max-w-2xl space-y-12">
             <div className="relative overflow-hidden rounded-3xl border border-[#D4AF37]/65 bg-gradient-to-b from-[#FFFDF9] to-[#F3E9D4] p-7 text-center text-[#1C1B18] shadow-xl sm:p-10">

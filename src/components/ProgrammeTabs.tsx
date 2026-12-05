@@ -10,7 +10,7 @@ export function ProgrammeTabs() {
   return (
     <section
       id="programme"
-      className="emerald-velvet-section relative scroll-mt-24 border-y border-[#D4AF37]/30 px-4 py-16 text-[#FAF7F2] sm:px-6 sm:py-22"
+      className="emerald-velvet-section cv-section relative scroll-mt-24 border-y border-[#D4AF37]/30 px-4 py-16 text-[#FAF7F2] sm:px-6 sm:py-22"
     >
       <div className="mx-auto max-w-2xl">
         {/* Section Header */}

@@ -1,19 +1,56 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Camera, Search, Star, X } from 'lucide-react';
-import { PHOTO_ORDER_GROUPS, type PhotoCategory } from '../data/weddingData';
+import {
+  ArrowDown,
+  ArrowUp,
+  Camera,
+  Check,
+  Copy,
+  Lock,
+  LogOut,
+  Pencil,
+  Plus,
+  Search,
+  Star,
+  Trash2,
+  Unlock,
+  X,
+} from 'lucide-react';
+import {
+  PHOTO_ORDER_GROUPS,
+  type PhotoCategory,
+  type PhotoOrderGroup,
+} from '../data/weddingData';
 
 type FilterOption = 'All' | PhotoCategory;
 
+// Default Admin PIN for Thlalak Dan Tur management: 221226
+const ADMIN_PIN = '221226';
+const ADMIN_SESSION_KEY = 'ra_admin_unlocked_v1';
+const GROUPS_STORAGE_KEY = 'ra_thlalak_dan_tur_v1';
 const PINNED_STORAGE_KEY = 'ra-wedding-pinned-photo-orders';
 
-const FILTER_OPTIONS: { value: FilterOption; label: string }[] = [
-  { value: 'All', label: `All (${PHOTO_ORDER_GROUPS.length})` },
-  { value: 'Chhungkua', label: 'Chhungkua' },
-  { value: 'AVS', label: 'AVS' },
-  { value: 'Thiante & Welfare', label: 'Thiante & Welfare' },
-];
+const CATEGORIES: PhotoCategory[] = ['Chhungkua', 'AVS', 'Thiante & Welfare'];
+
+function reindexGroups(list: PhotoOrderGroup[]): PhotoOrderGroup[] {
+  return list.map((item, idx) => ({ ...item, order: idx + 1 }));
+}
 
 export function PhotoOrderList() {
+  const [groups, setGroups] = useState<PhotoOrderGroup[]>(() => {
+    try {
+      const saved = localStorage.getItem(GROUPS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return reindexGroups(parsed);
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return PHOTO_ORDER_GROUPS;
+  });
+
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<FilterOption>('All');
   const [pinnedOrders, setPinnedOrders] = useState<number[]>(() => {
@@ -31,6 +68,34 @@ export function PhotoOrderList() {
     return [];
   });
 
+  // Admin state
+  const [isAdmin, setIsAdmin] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [pinModalOpen, setPinModalOpen] = useState(false);
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState(false);
+  const [copiedFeedback, setCopiedFeedback] = useState(false);
+
+  // Add / Edit modal state
+  const [editorMode, setEditorMode] = useState<'add' | 'edit' | null>(null);
+  const [editingOrder, setEditingOrder] = useState<number | null>(null);
+  const [formName, setFormName] = useState('');
+  const [formNumber, setFormNumber] = useState('');
+  const [formCategory, setFormCategory] = useState<PhotoCategory>('Chhungkua');
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(groups));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [groups]);
+
   useEffect(() => {
     try {
       localStorage.setItem(PINNED_STORAGE_KEY, JSON.stringify(pinnedOrders));
@@ -39,17 +104,128 @@ export function PhotoOrderList() {
     }
   }, [pinnedOrders]);
 
+  const filterOptions: { value: FilterOption; label: string }[] = [
+    { value: 'All', label: `All (${groups.length})` },
+    { value: 'Chhungkua', label: 'Chhungkua' },
+    { value: 'AVS', label: 'AVS' },
+    { value: 'Thiante & Welfare', label: 'Thiante & Welfare' },
+  ];
+
   const togglePin = (order: number) => {
     setPinnedOrders((prev) =>
       prev.includes(order) ? prev.filter((item) => item !== order) : [...prev, order]
     );
   };
 
+  const handleUnlockSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pinInput.trim() === ADMIN_PIN) {
+      setIsAdmin(true);
+      try {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
+      } catch {
+        // Ignore
+      }
+      setPinModalOpen(false);
+      setPinInput('');
+      setPinError(false);
+    } else {
+      setPinError(true);
+    }
+  };
+
+  const handleLogoutAdmin = () => {
+    setIsAdmin(false);
+    try {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    } catch {
+      // Ignore
+    }
+  };
+
+  const openAddModal = () => {
+    setEditorMode('add');
+    setEditingOrder(null);
+    setFormName('');
+    setFormNumber(String(groups.length + 1));
+    setFormCategory('Chhungkua');
+  };
+
+  const openEditModal = (group: PhotoOrderGroup) => {
+    setEditorMode('edit');
+    setEditingOrder(group.order);
+    setFormName(group.name);
+    setFormNumber(String(group.order));
+    setFormCategory(group.categories[0] ?? 'Chhungkua');
+  };
+
+  const handleSaveEditor = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedName = formName.trim();
+    if (!trimmedName) return;
+
+    const targetPos = Math.max(
+      1,
+      Math.min(
+        editorMode === 'add' ? groups.length + 1 : groups.length,
+        Number.parseInt(formNumber, 10) || groups.length + 1
+      )
+    );
+
+    if (editorMode === 'add') {
+      const next = [...groups];
+      next.splice(targetPos - 1, 0, {
+        order: targetPos,
+        name: trimmedName,
+        categories: [formCategory],
+      });
+      setGroups(reindexGroups(next));
+    } else if (editorMode === 'edit' && editingOrder !== null) {
+      const idx = groups.findIndex((g) => g.order === editingOrder);
+      if (idx !== -1) {
+        const next = [...groups];
+        const [removed] = next.splice(idx, 1);
+        next.splice(targetPos - 1, 0, {
+          ...removed,
+          name: trimmedName,
+          categories: [formCategory],
+        });
+        setGroups(reindexGroups(next));
+      }
+    }
+
+    setEditorMode(null);
+  };
+
+  const handleMove = (order: number, direction: -1 | 1) => {
+    const idx = groups.findIndex((g) => g.order === order);
+    const targetIdx = idx + direction;
+    if (idx === -1 || targetIdx < 0 || targetIdx >= groups.length) return;
+    const next = [...groups];
+    const [moved] = next.splice(idx, 1);
+    next.splice(targetIdx, 0, moved);
+    setGroups(reindexGroups(next));
+  };
+
+  const handleDelete = (order: number) => {
+    const next = groups.filter((g) => g.order !== order);
+    setGroups(reindexGroups(next));
+    setPinnedOrders((prev) => prev.filter((p) => p !== order));
+  };
+
+  const handleCopyList = () => {
+    const formatted = JSON.stringify(groups, null, 2);
+    navigator.clipboard?.writeText(formatted).then(() => {
+      setCopiedFeedback(true);
+      window.setTimeout(() => setCopiedFeedback(false), 2200);
+    });
+  };
+
   const filteredAndSorted = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     const pinnedSet = new Set(pinnedOrders);
 
-    const matches = PHOTO_ORDER_GROUPS.filter((group) => {
+    const matches = groups.filter((group) => {
       const matchesCategory =
         selectedCategory === 'All' || group.categories.includes(selectedCategory);
       if (!matchesCategory) return false;
@@ -62,21 +238,40 @@ export function PhotoOrderList() {
       );
     });
 
+    // In Admin mode, keep natural order unless pinned
     return [...matches].sort((a, b) => {
       const aPinned = pinnedSet.has(a.order);
       const bPinned = pinnedSet.has(b.order);
       if (aPinned !== bPinned) return aPinned ? -1 : 1;
       return a.order - b.order;
     });
-  }, [query, selectedCategory, pinnedOrders]);
+  }, [groups, query, selectedCategory, pinnedOrders]);
 
   const pinnedSet = useMemo(() => new Set(pinnedOrders), [pinnedOrders]);
 
   return (
-    <section id="thlalak-order" className="champagne-silk-section scroll-mt-24 px-4 py-16 sm:px-6 sm:py-22">
+    <section
+      id="thlalak-order"
+      className="champagne-silk-section cv-section scroll-mt-24 px-4 py-16 sm:px-6 sm:py-22"
+    >
       <div className="mx-auto max-w-3xl">
-        {/* Header */}
-        <div className="mb-8 text-center">
+        {/* Header with subtle Admin Lock icon in top-right */}
+        <div className="relative mb-8 text-center">
+          <button
+            type="button"
+            onClick={() => (isAdmin ? handleLogoutAdmin() : setPinModalOpen(true))}
+            aria-label={isAdmin ? 'Admin mode unlocked' : 'Admin login'}
+            title={isAdmin ? 'Admin unlocked (click to lock)' : 'Admin'}
+            className={`absolute top-0 right-0 inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase transition-colors ${
+              isAdmin
+                ? 'border-[#0D261E] bg-[#0D261E] text-[#F3E2A9]'
+                : 'border-[#C5A059]/40 bg-[#FFFDF9] text-[#5C5549]/70 hover:border-[#C5A059] hover:text-[#0D261E]'
+            }`}
+          >
+            {isAdmin ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+            <span>Admin</span>
+          </button>
+
           <div className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.3em] text-[#9C762C] uppercase">
             <Camera className="h-3.5 w-3.5" />
             <span>Royal Photo Queue Ledger</span>
@@ -89,7 +284,50 @@ export function PhotoOrderList() {
           </p>
         </div>
 
-        {/* Editorial Ledger Container (zero backdrop-blur for 60fps scroll) */}
+        {/* Admin Toolbar (visible only when unlocked) */}
+        {isAdmin && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#0D261E]/30 bg-[#0D261E] px-4 py-3 text-xs text-[#FAF7F2] shadow-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={openAddModal}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#D4AF37] px-3.5 py-1.5 font-bold text-[#0D261E] transition-transform hover:scale-[1.02]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>+ Add Group</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopyList}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#16382D] px-3.5 py-1.5 font-semibold text-[#F3E2A9] hover:bg-[#1E4A3C]"
+              >
+                {copiedFeedback ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-[#D4AF37]" />
+                    <span>Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5 text-[#D4AF37]" />
+                    <span>Copy Updated List</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleLogoutAdmin}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/20 px-3 py-1.5 text-[11px] font-semibold text-[#FAF7F2]/85 hover:bg-white/10"
+            >
+              <LogOut className="h-3 w-3" />
+              <span>Logout Admin</span>
+            </button>
+          </div>
+        )}
+
+        {/* Editorial Ledger Container */}
         <div className="relative rounded-3xl border border-[#C5A059]/55 bg-[#FFFDF9] p-4 shadow-[0_14px_38px_rgba(28,27,24,0.07)] sm:p-7">
           <div className="pointer-events-none absolute inset-2 rounded-2xl border border-[#C5A059]/20" />
 
@@ -118,7 +356,7 @@ export function PhotoOrderList() {
             </div>
 
             <div className="mt-3.5 flex flex-wrap items-center gap-2">
-              {FILTER_OPTIONS.map((option) => {
+              {filterOptions.map((option) => {
                 const active = selectedCategory === option.value;
                 return (
                   <button
@@ -157,17 +395,17 @@ export function PhotoOrderList() {
           {/* Ledger Column Header */}
           <div className="relative z-10 mt-5 flex items-center justify-between border-b border-[#C5A059]/45 pb-2 text-[10px] font-semibold tracking-[0.24em] text-[#9C762C] uppercase">
             <span>No. · Group Name</span>
-            <span>Saved</span>
+            <span>{isAdmin ? 'Admin / Saved' : 'Saved'}</span>
           </div>
 
-          {/* Editorial Two-Column Ledger on Desktop, Crisp Single-Column on Mobile */}
-          <div className="relative z-10 max-h-[480px] overflow-y-auto pr-1">
+          {/* Directory Ledger Rows */}
+          <div className="relative z-10 max-h-[500px] overflow-y-auto pr-1">
             {filteredAndSorted.length === 0 ? (
               <div className="py-12 text-center text-sm text-[#5C5549]">
                 No matching group found for &ldquo;{query}&rdquo;.
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-6">
+              <div className={`grid grid-cols-1 ${isAdmin ? '' : 'sm:grid-cols-2 sm:gap-x-6'}`}>
                 {filteredAndSorted.map((group) => {
                   const isPinned = pinnedSet.has(group.order);
                   const num = String(group.order).padStart(2, '0');
@@ -175,7 +413,7 @@ export function PhotoOrderList() {
                     <div
                       key={group.order}
                       className={`flex items-center justify-between gap-2.5 border-b border-[#C5A059]/25 py-3 transition-colors duration-150 ${
-                        isPinned ? 'bg-[#FAF3E1]/65 px-2 -mx-2 rounded-lg' : 'hover:bg-[#FAF6EE]/70'
+                        isPinned ? 'rounded-lg bg-[#FAF3E1]/65 px-2 -mx-2' : 'hover:bg-[#FAF6EE]/70'
                       }`}
                     >
                       <div className="flex min-w-0 items-baseline gap-3">
@@ -204,25 +442,66 @@ export function PhotoOrderList() {
                         </div>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => togglePin(group.order)}
-                        aria-label={
-                          isPinned
-                            ? `Remove group ${group.order} from saved`
-                            : `Save group ${group.order} to top`
-                        }
-                        title={isPinned ? 'Saved' : 'Save my turn'}
-                        className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-150 ${
-                          isPinned
-                            ? 'bg-[#0D261E] text-[#F3E2A9]'
-                            : 'text-[#5C5549]/45 hover:bg-[#FAF3E1] hover:text-[#C5A059]'
-                        }`}
-                      >
-                        <Star
-                          className={`h-3.5 w-3.5 ${isPinned ? 'fill-[#D4AF37] text-[#D4AF37]' : ''}`}
-                        />
-                      </button>
+                      <div className="flex shrink-0 items-center gap-1">
+                        {isAdmin && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleMove(group.order, -1)}
+                              disabled={group.order === 1}
+                              aria-label={`Move group ${group.order} up`}
+                              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#5C5549] hover:bg-[#FAF3E1] hover:text-[#0D261E] disabled:opacity-30"
+                            >
+                              <ArrowUp className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleMove(group.order, 1)}
+                              disabled={group.order === groups.length}
+                              aria-label={`Move group ${group.order} down`}
+                              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#5C5549] hover:bg-[#FAF3E1] hover:text-[#0D261E] disabled:opacity-30"
+                            >
+                              <ArrowDown className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(group)}
+                              aria-label={`Edit group ${group.order}`}
+                              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#0D261E] hover:bg-[#FAF3E1]"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(group.order)}
+                              aria-label={`Remove group ${group.order}`}
+                              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-red-700 hover:bg-red-50"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => togglePin(group.order)}
+                          aria-label={
+                            isPinned
+                              ? `Remove group ${group.order} from saved`
+                              : `Save group ${group.order} to top`
+                          }
+                          title={isPinned ? 'Saved' : 'Save my turn'}
+                          className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-150 ${
+                            isPinned
+                              ? 'bg-[#0D261E] text-[#F3E2A9]'
+                              : 'text-[#5C5549]/45 hover:bg-[#FAF3E1] hover:text-[#C5A059]'
+                          }`}
+                        >
+                          <Star
+                            className={`h-3.5 w-3.5 ${isPinned ? 'fill-[#D4AF37] text-[#D4AF37]' : ''}`}
+                          />
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
@@ -231,6 +510,136 @@ export function PhotoOrderList() {
           </div>
         </div>
       </div>
+
+      {/* Admin PIN Modal */}
+      {pinModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#05110D]/85 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Admin PIN Verification"
+          onClick={() => setPinModalOpen(false)}
+        >
+          <form
+            onSubmit={handleUnlockSubmit}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xs rounded-2xl border border-[#D4AF37]/70 bg-[#FFFDF9] p-6 text-center shadow-2xl"
+          >
+            <Lock className="mx-auto mb-2 h-5 w-5 text-[#C5A059]" />
+            <h3 className="font-serif text-2xl font-semibold text-[#0D261E]">Admin Access</h3>
+            <p className="mt-1 text-xs text-[#5C5549]">
+              Enter Admin PIN to manage Thlalak Dan Tur
+            </p>
+            <input
+              type="password"
+              inputMode="numeric"
+              value={pinInput}
+              onChange={(e) => {
+                setPinInput(e.target.value);
+                setPinError(false);
+              }}
+              placeholder="Enter PIN"
+              autoFocus
+              className="mt-4 w-full rounded-xl border border-[#C5A059]/60 bg-[#FAF6EE] px-4 py-2.5 text-center text-sm tracking-[0.3em] text-[#0D261E] focus:border-[#C5A059] focus:outline-none"
+            />
+            {pinError && (
+              <p className="mt-2 text-xs font-medium text-red-700">Incorrect PIN. Try again.</p>
+            )}
+            <div className="mt-4 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setPinModalOpen(false)}
+                className="flex-1 cursor-pointer rounded-full border border-[#C5A059]/40 py-2 text-xs font-semibold text-[#5C5549]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="flex-1 cursor-pointer rounded-full bg-[#0D261E] py-2 text-xs font-semibold text-[#F3E2A9]"
+              >
+                Unlock
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Add / Edit Group Modal */}
+      {editorMode !== null && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#05110D]/85 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={editorMode === 'add' ? 'Add Group' : 'Edit Group'}
+          onClick={() => setEditorMode(null)}
+        >
+          <form
+            onSubmit={handleSaveEditor}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl border border-[#D4AF37]/70 bg-[#FFFDF9] p-6 shadow-2xl"
+          >
+            <h3 className="font-serif text-2xl font-semibold text-[#0D261E]">
+              {editorMode === 'add' ? 'Add Photo Group' : 'Edit Photo Group'}
+            </h3>
+
+            <label className="mt-4 block text-xs font-semibold text-[#5C5549] uppercase">
+              Order Number
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={groups.length + 1}
+              value={formNumber}
+              onChange={(e) => setFormNumber(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-[#C5A059]/50 bg-[#FAF6EE] px-3.5 py-2 text-sm text-[#0D261E] focus:border-[#C5A059] focus:outline-none"
+            />
+
+            <label className="mt-3 block text-xs font-semibold text-[#5C5549] uppercase">
+              Group Name
+            </label>
+            <input
+              type="text"
+              required
+              value={formName}
+              onChange={(e) => setFormName(e.target.value)}
+              placeholder="e.g. Pu Thasiama te chhungkua (AVS)"
+              autoFocus
+              className="mt-1 w-full rounded-xl border border-[#C5A059]/50 bg-[#FAF6EE] px-3.5 py-2 text-sm text-[#0D261E] focus:border-[#C5A059] focus:outline-none"
+            />
+
+            <label className="mt-3 block text-xs font-semibold text-[#5C5549] uppercase">
+              Category
+            </label>
+            <select
+              value={formCategory}
+              onChange={(e) => setFormCategory(e.target.value as PhotoCategory)}
+              className="mt-1 w-full rounded-xl border border-[#C5A059]/50 bg-[#FAF6EE] px-3.5 py-2 text-sm text-[#0D261E] focus:border-[#C5A059] focus:outline-none"
+            >
+              {CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+
+            <div className="mt-5 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setEditorMode(null)}
+                className="flex-1 cursor-pointer rounded-full border border-[#C5A059]/40 py-2.5 text-xs font-semibold text-[#5C5549]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="flex-1 cursor-pointer rounded-full bg-[#0D261E] py-2.5 text-xs font-semibold text-[#F3E2A9]"
+              >
+                {editorMode === 'add' ? 'Add Group' : 'Save Changes'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </section>
   );
 }

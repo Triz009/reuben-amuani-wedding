@@ -1,157 +1,215 @@
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 
 interface CoverGateProps {
   isOpen: boolean;
   onOpen: () => void;
 }
 
-function CornerFloralCascade({ className = '' }: { className?: string }) {
+function LushCornerGarland({ className = '' }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 200 200"
+      viewBox="0 0 260 260"
       fill="none"
-      className={`pointer-events-none h-36 w-36 sm:h-48 sm:w-48 ${className}`}
+      className={`pointer-events-none h-44 w-44 sm:h-60 sm:w-60 ${className}`}
       aria-hidden="true"
     >
       <defs>
-        <radialGradient id="roseBloom" cx="40%" cy="35%" r="65%">
+        <radialGradient id="cgRose" cx="38%" cy="32%" r="68%">
           <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="65%" stopColor="#F4EFE6" />
-          <stop offset="100%" stopColor="#D6CCB8" />
+          <stop offset="62%" stopColor="#F6F0E4" />
+          <stop offset="100%" stopColor="#D7CCB7" />
         </radialGradient>
-        <linearGradient id="goldLeaf" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#2A5848" />
-          <stop offset="70%" stopColor="#173A2E" />
+        <linearGradient id="cgLeaf" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#2E614E" />
+          <stop offset="72%" stopColor="#16392C" />
           <stop offset="100%" stopColor="#D4AF37" />
         </linearGradient>
       </defs>
 
-      {/* Gold-tipped Eucalyptus Leaves */}
-      <path d="M18 148C34 106 62 74 114 48" stroke="#D4AF37" strokeOpacity="0.65" strokeWidth="1.2" />
-      <path d="M26 116C12 96 18 74 36 68C40 88 38 104 26 116Z" fill="url(#goldLeaf)" stroke="#D4AF37" strokeOpacity="0.5" strokeWidth="0.7" />
-      <path d="M58 84C42 64 48 40 68 34C72 56 68 72 58 84Z" fill="url(#goldLeaf)" stroke="#D4AF37" strokeOpacity="0.5" strokeWidth="0.7" />
-      <path d="M98 58C86 38 96 18 118 18C118 38 110 50 98 58Z" fill="url(#goldLeaf)" stroke="#D4AF37" strokeOpacity="0.5" strokeWidth="0.7" />
-      <path d="M68 116C84 104 106 108 114 126C96 130 80 126 68 116Z" fill="url(#goldLeaf)" stroke="#D4AF37" strokeOpacity="0.45" strokeWidth="0.7" />
+      {/* Sweeping Gold-Tipped Eucalyptus Foliage */}
+      <path d="M10 198C36 130 82 78 188 30" stroke="#D4AF37" strokeOpacity="0.7" strokeWidth="1.4" />
+      <path d="M22 146C6 122 12 94 36 88C42 112 36 132 22 146Z" fill="url(#cgLeaf)" stroke="#D4AF37" strokeOpacity="0.6" strokeWidth="0.8" />
+      <path d="M62 104C44 80 50 52 76 46C80 70 74 90 62 104Z" fill="url(#cgLeaf)" stroke="#D4AF37" strokeOpacity="0.6" strokeWidth="0.8" />
+      <path d="M112 68C96 44 106 20 134 18C136 42 126 58 112 68Z" fill="url(#cgLeaf)" stroke="#D4AF37" strokeOpacity="0.6" strokeWidth="0.8" />
+      <path d="M164 40C156 18 172 4 198 10C190 28 178 36 164 40Z" fill="url(#cgLeaf)" stroke="#D4AF37" strokeOpacity="0.6" strokeWidth="0.8" />
+      <path d="M78 134C98 118 124 122 132 144C110 148 92 144 78 134Z" fill="url(#cgLeaf)" stroke="#D4AF37" strokeOpacity="0.55" strokeWidth="0.8" />
+      <path d="M36 184C54 172 78 178 82 198C62 200 46 194 36 184Z" fill="url(#cgLeaf)" stroke="#D4AF37" strokeOpacity="0.55" strokeWidth="0.8" />
 
-      {/* Layered White Peony / Rose Blossoms */}
-      <g transform="translate(46, 52)">
-        <circle cx="0" cy="0" r="22" fill="url(#roseBloom)" stroke="#D4AF37" strokeOpacity="0.35" strokeWidth="0.8" />
-        <path d="M-12 -4C-8 -16 8 -16 12 -4C8 8 -8 8 -12 -4Z" fill="#FFFDF9" stroke="#C5A059" strokeOpacity="0.45" strokeWidth="0.7" />
-        <path d="M-6 -2C-3 -9 3 -9 6 -2C3 4 -3 4 -6 -2Z" fill="#F8F1E3" stroke="#D4AF37" strokeOpacity="0.55" strokeWidth="0.6" />
+      {/* Multi-Petal Garden Roses & Peonies */}
+      <g transform="translate(56, 62)">
+        <circle cx="0" cy="0" r="28" fill="url(#cgRose)" stroke="#D4AF37" strokeOpacity="0.45" strokeWidth="0.9" />
+        <path d="M-18 -6C-12 -22 12 -22 18 -6C12 12 -12 12 -18 -6Z" fill="#FFFFFF" stroke="#C5A059" strokeOpacity="0.55" strokeWidth="0.8" />
+        <path d="M-10 -3C-6 -13 6 -13 10 -3C6 7 -6 7 -10 -3Z" fill="#FAF4E6" stroke="#D4AF37" strokeOpacity="0.6" strokeWidth="0.7" />
+        <circle cx="0" cy="-1" r="4" fill="#D4AF37" fillOpacity="0.7" />
       </g>
 
-      <g transform="translate(88, 34) scale(0.82)">
-        <circle cx="0" cy="0" r="19" fill="url(#roseBloom)" stroke="#D4AF37" strokeOpacity="0.35" strokeWidth="0.8" />
-        <path d="M-10 -3C-6 -13 6 -13 10 -3C6 6 -6 6 -10 -3Z" fill="#FFFDF9" stroke="#C5A059" strokeOpacity="0.45" strokeWidth="0.7" />
+      <g transform="translate(114, 42) scale(0.9)">
+        <circle cx="0" cy="0" r="24" fill="url(#cgRose)" stroke="#D4AF37" strokeOpacity="0.45" strokeWidth="0.9" />
+        <path d="M-15 -5C-9 -18 9 -18 15 -5C9 9 -9 9 -15 -5Z" fill="#FFFFFF" stroke="#C5A059" strokeOpacity="0.5" strokeWidth="0.8" />
+        <circle cx="0" cy="-1" r="3.5" fill="#D4AF37" fillOpacity="0.65" />
       </g>
 
-      <g transform="translate(28, 96) scale(0.75)">
-        <circle cx="0" cy="0" r="18" fill="url(#roseBloom)" stroke="#D4AF37" strokeOpacity="0.35" strokeWidth="0.8" />
-        <path d="M-9 -3C-5 -12 5 -12 9 -3C5 6 -5 6 -9 -3Z" fill="#FFFDF9" stroke="#C5A059" strokeOpacity="0.45" strokeWidth="0.7" />
+      <g transform="translate(36, 122) scale(0.85)">
+        <circle cx="0" cy="0" r="23" fill="url(#cgRose)" stroke="#D4AF37" strokeOpacity="0.45" strokeWidth="0.9" />
+        <path d="M-14 -4C-8 -16 8 -16 14 -4C8 8 -8 8 -14 -4Z" fill="#FFFFFF" stroke="#C5A059" strokeOpacity="0.5" strokeWidth="0.8" />
+        <circle cx="0" cy="-1" r="3" fill="#D4AF37" fillOpacity="0.65" />
       </g>
 
-      {/* Baby's Breath Sprigs */}
-      <circle cx="128" cy="26" r="2.6" fill="#FAF6EE" />
-      <circle cx="136" cy="36" r="2" fill="#F3E2A9" />
-      <circle cx="118" cy="40" r="2.2" fill="#FFFFFF" />
-      <circle cx="24" cy="130" r="2.4" fill="#FAF6EE" />
-      <circle cx="34" cy="140" r="1.8" fill="#F3E2A9" />
+      {/* Jasmine Buds & Baby's Breath */}
+      <path d="M168 62C176 50 190 48 196 58C186 64 176 66 168 62Z" fill="#FFFFFF" stroke="#C5A059" strokeOpacity="0.5" strokeWidth="0.7" />
+      <path d="M48 164C54 152 68 148 74 158C66 164 56 166 48 164Z" fill="#FFFFFF" stroke="#C5A059" strokeOpacity="0.5" strokeWidth="0.7" />
+      <circle cx="152" cy="24" r="3" fill="#FFFFFF" />
+      <circle cx="162" cy="36" r="2.2" fill="#F3E2A9" />
+      <circle cx="144" cy="48" r="2.4" fill="#FAF6EE" />
+      <circle cx="24" cy="168" r="2.8" fill="#FFFFFF" />
+      <circle cx="36" cy="178" r="2.2" fill="#F3E2A9" />
+      <circle cx="94" cy="96" r="2.4" fill="#FFFFFF" />
     </svg>
   );
 }
 
-function SideFloralGarland({ flip = false, className = '' }: { flip?: boolean; className?: string }) {
+function ThickSideFloralCluster({ flip = false, className = '' }: { flip?: boolean; className?: string }) {
   return (
     <svg
-      viewBox="0 0 150 260"
+      viewBox="0 0 180 320"
       fill="none"
-      className={`pointer-events-none h-52 w-32 sm:h-64 sm:w-36 ${flip ? '-scale-x-100' : ''} ${className}`}
+      className={`pointer-events-none h-64 w-36 sm:h-80 sm:w-44 ${flip ? '-scale-x-100' : ''} ${className}`}
       aria-hidden="true"
     >
       <defs>
-        <radialGradient id="petalIvory" cx="38%" cy="32%" r="70%">
+        <radialGradient id="sfPetal" cx="38%" cy="32%" r="70%">
           <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="65%" stopColor="#F5EFE4" />
-          <stop offset="100%" stopColor="#D8CEBC" />
+          <stop offset="65%" stopColor="#F5EFE3" />
+          <stop offset="100%" stopColor="#D6CCBA" />
         </radialGradient>
-        <linearGradient id="eucLeaf" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#2A5848" />
-          <stop offset="78%" stopColor="#16372C" />
+        <linearGradient id="sfLeaf" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#2D604D" />
+          <stop offset="76%" stopColor="#16392C" />
           <stop offset="100%" stopColor="#D4AF37" />
         </linearGradient>
       </defs>
 
-      {/* Cascading Stem & Gold-Tipped Eucalyptus */}
-      <path d="M116 248C86 200 74 148 84 78" stroke="#D4AF37" strokeOpacity="0.65" strokeWidth="1.4" />
-      <path d="M96 196C60 174 40 144 38 104" stroke="#D4AF37" strokeOpacity="0.55" strokeWidth="1.1" />
+      {/* Main Cascading Stems */}
+      <path d="M138 308C98 242 86 166 102 64" stroke="#D4AF37" strokeOpacity="0.7" strokeWidth="1.5" />
+      <path d="M114 246C68 214 44 174 42 120" stroke="#D4AF37" strokeOpacity="0.6" strokeWidth="1.2" />
 
-      <path d="M74 128C54 114 52 90 70 82C78 98 80 114 74 128Z" fill="url(#eucLeaf)" stroke="#D4AF37" strokeOpacity="0.5" strokeWidth="0.7" />
-      <path d="M88 182C66 176 58 156 72 142C86 152 92 168 88 182Z" fill="url(#eucLeaf)" stroke="#D4AF37" strokeOpacity="0.5" strokeWidth="0.7" />
-      <path d="M104 226C86 226 76 210 86 194C102 200 108 214 104 226Z" fill="url(#eucLeaf)" stroke="#D4AF37" strokeOpacity="0.5" strokeWidth="0.7" />
+      {/* Gold-Edged Eucalyptus Foliage */}
+      <path d="M90 96C64 82 60 54 84 44C94 64 96 82 90 96Z" fill="url(#sfLeaf)" stroke="#D4AF37" strokeOpacity="0.55" strokeWidth="0.8" />
+      <path d="M74 148C50 134 48 106 70 96C80 114 80 132 74 148Z" fill="url(#sfLeaf)" stroke="#D4AF37" strokeOpacity="0.55" strokeWidth="0.8" />
+      <path d="M96 204C70 196 62 172 78 156C94 168 100 186 96 204Z" fill="url(#sfLeaf)" stroke="#D4AF37" strokeOpacity="0.55" strokeWidth="0.8" />
+      <path d="M116 266C92 264 82 242 96 226C114 234 120 250 116 266Z" fill="url(#sfLeaf)" stroke="#D4AF37" strokeOpacity="0.55" strokeWidth="0.8" />
+      <path d="M136 164C154 148 156 126 138 116C128 132 128 148 136 164Z" fill="url(#sfLeaf)" stroke="#D4AF37" strokeOpacity="0.5" strokeWidth="0.8" />
 
-      {/* Winter Lily Blossom */}
-      <g transform="translate(80, 92)">
-        <path d="M0 0C-20 -20 -36 -10 -24 10C-14 16 -6 10 0 0Z" fill="url(#petalIvory)" stroke="#C5A059" strokeOpacity="0.45" strokeWidth="0.7" />
-        <path d="M0 0C-8 -30 14 -32 18 -8C12 2 6 4 0 0Z" fill="url(#petalIvory)" stroke="#C5A059" strokeOpacity="0.45" strokeWidth="0.7" />
-        <path d="M0 0C22 -14 34 6 16 18C8 14 2 8 0 0Z" fill="url(#petalIvory)" stroke="#C5A059" strokeOpacity="0.45" strokeWidth="0.7" />
-        <path d="M0 0C16 18 -2 32 -14 16C-10 8 -5 4 0 0Z" fill="url(#petalIvory)" stroke="#C5A059" strokeOpacity="0.45" strokeWidth="0.7" />
-        <circle cx="0" cy="0" r="3.2" fill="#D4AF37" />
+      {/* Top Lily Blossom */}
+      <g transform="translate(96, 86)">
+        <path d="M0 0C-22 -22 -40 -10 -26 12C-16 18 -6 12 0 0Z" fill="url(#sfPetal)" stroke="#C5A059" strokeOpacity="0.5" strokeWidth="0.8" />
+        <path d="M0 0C-8 -32 16 -34 20 -8C14 2 6 4 0 0Z" fill="url(#sfPetal)" stroke="#C5A059" strokeOpacity="0.5" strokeWidth="0.8" />
+        <path d="M0 0C24 -14 36 8 18 20C8 16 2 8 0 0Z" fill="url(#sfPetal)" stroke="#C5A059" strokeOpacity="0.5" strokeWidth="0.8" />
+        <path d="M0 0C16 20 -2 34 -16 18C-10 8 -5 4 0 0Z" fill="url(#sfPetal)" stroke="#C5A059" strokeOpacity="0.5" strokeWidth="0.8" />
+        <circle cx="0" cy="0" r="3.5" fill="#D4AF37" />
       </g>
 
-      {/* Lush White Peony / Rose */}
-      <g transform="translate(96, 166)">
-        <circle cx="0" cy="0" r="24" fill="url(#petalIvory)" stroke="#D4AF37" strokeOpacity="0.4" strokeWidth="0.8" />
-        <path d="M-14 -4C-8 -18 8 -18 14 -4C8 10 -8 10 -14 -4Z" fill="#FFFFFF" stroke="#C5A059" strokeOpacity="0.5" strokeWidth="0.7" />
-        <path d="M-7 -2C-3 -10 3 -10 7 -2C3 5 -3 5 -7 -2Z" fill="#FAF4E6" stroke="#D4AF37" strokeOpacity="0.6" strokeWidth="0.6" />
+      {/* Center Multi-Petal Peony */}
+      <g transform="translate(114, 168)">
+        <circle cx="0" cy="0" r="28" fill="url(#sfPetal)" stroke="#D4AF37" strokeOpacity="0.5" strokeWidth="0.9" />
+        <path d="M-18 -5C-11 -21 11 -21 18 -5C11 12 -11 12 -18 -5Z" fill="#FFFFFF" stroke="#C5A059" strokeOpacity="0.55" strokeWidth="0.8" />
+        <path d="M-9 -2C-4 -12 4 -12 9 -2C4 6 -4 6 -9 -2Z" fill="#FAF4E6" stroke="#D4AF37" strokeOpacity="0.65" strokeWidth="0.7" />
+        <circle cx="0" cy="-1" r="3.5" fill="#D4AF37" />
       </g>
 
-      {/* Lower Rosebud & Baby's Breath */}
-      <g transform="translate(62, 198)">
-        <circle cx="0" cy="0" r="14" fill="url(#petalIvory)" stroke="#D4AF37" strokeOpacity="0.35" strokeWidth="0.7" />
-        <circle cx="0" cy="0" r="6" fill="#FAF4E6" stroke="#C5A059" strokeOpacity="0.45" strokeWidth="0.6" />
+      {/* Secondary Garden Rose */}
+      <g transform="translate(68, 206)">
+        <circle cx="0" cy="0" r="20" fill="url(#sfPetal)" stroke="#D4AF37" strokeOpacity="0.45" strokeWidth="0.8" />
+        <path d="M-12 -3C-7 -14 7 -14 12 -3C7 8 -7 8 -12 -3Z" fill="#FFFFFF" stroke="#C5A059" strokeOpacity="0.5" strokeWidth="0.7" />
+        <circle cx="0" cy="-1" r="2.8" fill="#D4AF37" />
       </g>
-      <circle cx="44" cy="144" r="2.6" fill="#FFFFFF" />
-      <circle cx="34" cy="154" r="2" fill="#F3E2A9" />
-      <circle cx="52" cy="164" r="2.2" fill="#FAF6EE" />
-      <circle cx="84" cy="54" r="2.5" fill="#FFFFFF" />
-      <circle cx="94" cy="62" r="1.9" fill="#F3E2A9" />
+
+      {/* Lower Lily & Rosebud */}
+      <g transform="translate(124, 246)">
+        <circle cx="0" cy="0" r="22" fill="url(#sfPetal)" stroke="#D4AF37" strokeOpacity="0.45" strokeWidth="0.8" />
+        <path d="M-13 -4C-8 -15 8 -15 13 -4C8 8 -8 8 -13 -4Z" fill="#FFFFFF" stroke="#C5A059" strokeOpacity="0.5" strokeWidth="0.7" />
+      </g>
+
+      {/* Jasmine Buds & Baby's Breath */}
+      <path d="M46 106C54 92 68 90 74 102C64 108 54 110 46 106Z" fill="#FFFFFF" stroke="#C5A059" strokeOpacity="0.5" strokeWidth="0.7" />
+      <circle cx="48" cy="148" r="2.8" fill="#FFFFFF" />
+      <circle cx="38" cy="160" r="2.2" fill="#F3E2A9" />
+      <circle cx="56" cy="170" r="2.4" fill="#FAF6EE" />
+      <circle cx="98" cy="46" r="2.8" fill="#FFFFFF" />
+      <circle cx="110" cy="54" r="2.2" fill="#F3E2A9" />
+      <circle cx="82" cy="252" r="2.6" fill="#FFFFFF" />
+      <circle cx="72" cy="264" r="2.1" fill="#F3E2A9" />
     </svg>
   );
 }
 
-function BaseFloralSwag() {
+function OpulentBaseSpray() {
   return (
     <svg
-      viewBox="0 0 260 64"
+      viewBox="0 0 340 84"
       fill="none"
-      className="pointer-events-none mx-auto -mt-6 h-14 w-56 sm:-mt-7 sm:h-16 sm:w-64"
+      className="pointer-events-none mx-auto -mt-8 h-18 w-72 sm:-mt-9 sm:h-20 sm:w-84"
       aria-hidden="true"
     >
-      <path d="M30 34C72 48 188 48 230 34" stroke="#D4AF37" strokeOpacity="0.7" strokeWidth="1.2" />
-      <path d="M76 38C60 28 56 18 72 16C84 22 84 30 76 38Z" fill="#173A2E" stroke="#D4AF37" strokeOpacity="0.55" strokeWidth="0.7" />
-      <path d="M184 38C200 28 204 18 188 16C176 22 176 30 184 38Z" fill="#173A2E" stroke="#D4AF37" strokeOpacity="0.55" strokeWidth="0.7" />
+      <defs>
+        <radialGradient id="bsRose" cx="38%" cy="32%" r="68%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="65%" stopColor="#F6F0E4" />
+          <stop offset="100%" stopColor="#D7CCB7" />
+        </radialGradient>
+      </defs>
 
-      <g transform="translate(130, 34)">
-        <circle cx="-26" cy="2" r="12" fill="#F7F2E7" stroke="#C5A059" strokeOpacity="0.45" strokeWidth="0.7" />
-        <circle cx="26" cy="2" r="12" fill="#F7F2E7" stroke="#C5A059" strokeOpacity="0.45" strokeWidth="0.7" />
-        <circle cx="0" cy="0" r="17" fill="#FFFFFF" stroke="#D4AF37" strokeOpacity="0.55" strokeWidth="0.8" />
-        <path d="M-9 -2C-5 -11 5 -11 9 -2C5 6 -5 6 -9 -2Z" fill="#FAF3E1" stroke="#C5A059" strokeOpacity="0.55" strokeWidth="0.6" />
-        <circle cx="0" cy="0" r="2.8" fill="#D4AF37" />
+      <path d="M22 44C82 62 258 62 318 44" stroke="#D4AF37" strokeOpacity="0.75" strokeWidth="1.4" />
+      {/* Left & Right Eucalyptus */}
+      <path d="M74 48C52 36 48 22 68 18C84 26 84 38 74 48Z" fill="#173A2E" stroke="#D4AF37" strokeOpacity="0.6" strokeWidth="0.8" />
+      <path d="M266 48C288 36 292 22 272 18C256 26 256 38 266 48Z" fill="#173A2E" stroke="#D4AF37" strokeOpacity="0.6" strokeWidth="0.8" />
+      <path d="M110 54C92 44 88 30 106 26C120 34 120 44 110 54Z" fill="#2A5848" stroke="#D4AF37" strokeOpacity="0.55" strokeWidth="0.8" />
+      <path d="M230 54C248 44 252 30 234 26C220 34 220 44 230 54Z" fill="#2A5848" stroke="#D4AF37" strokeOpacity="0.55" strokeWidth="0.8" />
+
+      {/* Outer Roses */}
+      <g transform="translate(96, 44)">
+        <circle cx="0" cy="0" r="16" fill="url(#bsRose)" stroke="#C5A059" strokeOpacity="0.5" strokeWidth="0.8" />
+        <path d="M-9 -2C-5 -10 5 -10 9 -2C5 6 -5 6 -9 -2Z" fill="#FFFFFF" stroke="#D4AF37" strokeOpacity="0.5" strokeWidth="0.6" />
       </g>
-      <circle cx="52" cy="36" r="2.2" fill="#F3E2A9" />
-      <circle cx="208" cy="36" r="2.2" fill="#F3E2A9" />
+      <g transform="translate(244, 44)">
+        <circle cx="0" cy="0" r="16" fill="url(#bsRose)" stroke="#C5A059" strokeOpacity="0.5" strokeWidth="0.8" />
+        <path d="M-9 -2C-5 -10 5 -10 9 -2C5 6 -5 6 -9 -2Z" fill="#FFFFFF" stroke="#D4AF37" strokeOpacity="0.5" strokeWidth="0.6" />
+      </g>
+
+      {/* Mid Peonies */}
+      <g transform="translate(136, 42)">
+        <circle cx="0" cy="0" r="19" fill="url(#bsRose)" stroke="#D4AF37" strokeOpacity="0.5" strokeWidth="0.8" />
+        <path d="M-11 -3C-6 -12 6 -12 11 -3C6 7 -6 7 -11 -3Z" fill="#FFFFFF" stroke="#C5A059" strokeOpacity="0.55" strokeWidth="0.7" />
+      </g>
+      <g transform="translate(204, 42)">
+        <circle cx="0" cy="0" r="19" fill="url(#bsRose)" stroke="#D4AF37" strokeOpacity="0.5" strokeWidth="0.8" />
+        <path d="M-11 -3C-6 -12 6 -12 11 -3C6 7 -6 7 -11 -3Z" fill="#FFFFFF" stroke="#C5A059" strokeOpacity="0.55" strokeWidth="0.7" />
+      </g>
+
+      {/* Center Grand Peony */}
+      <g transform="translate(170, 40)">
+        <circle cx="0" cy="0" r="24" fill="url(#bsRose)" stroke="#D4AF37" strokeOpacity="0.65" strokeWidth="0.9" />
+        <path d="M-15 -4C-9 -17 9 -17 15 -4C9 9 -9 9 -15 -4Z" fill="#FFFFFF" stroke="#C5A059" strokeOpacity="0.6" strokeWidth="0.8" />
+        <path d="M-7 -2C-3 -9 3 -9 7 -2C3 5 -3 5 -7 -2Z" fill="#FAF3E1" stroke="#D4AF37" strokeOpacity="0.7" strokeWidth="0.6" />
+        <circle cx="0" cy="-1" r="3" fill="#D4AF37" />
+      </g>
+
+      {/* Baby's Breath Sprinkles */}
+      <circle cx="48" cy="44" r="2.6" fill="#FFFFFF" />
+      <circle cx="60" cy="52" r="2" fill="#F3E2A9" />
+      <circle cx="292" cy="44" r="2.6" fill="#FFFFFF" />
+      <circle cx="280" cy="52" r="2" fill="#F3E2A9" />
     </svg>
   );
 }
 
-const THEATRE_CURTAIN_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const EMERALD_VELVET_BG =
   'radial-gradient(circle at 50% 42%, #183D31 0%, #0C231B 62%, #05110D 100%)';
 const PLEATED_FOLDS_OVERLAY =
   'repeating-linear-gradient(90deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.02) 18px, rgba(255,255,255,0.03) 34px, rgba(0,0,0,0.24) 54px)';
 
 export function CoverGate({ isOpen, onOpen }: CoverGateProps) {
+  const [isOpening, setIsOpening] = useState(false);
   const [unmounted, setUnmounted] = useState(false);
 
   useEffect(() => {
@@ -168,154 +226,152 @@ export function CoverGate({ isOpen, onOpen }: CoverGateProps) {
     };
   }, [isOpen]);
 
+  const handleOpenClick = () => {
+    if (isOpening || isOpen) return;
+    setIsOpening(true);
+    onOpen();
+    window.setTimeout(() => {
+      setUnmounted(true);
+    }, 3250);
+  };
+
   if (unmounted) return null;
 
   return (
-    <AnimatePresence onExitComplete={() => setUnmounted(true)}>
-      {!isOpen && (
-        <motion.div
-          key="theatre-emerald-cover"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 1, transition: { duration: 3.45 } }}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#05110D]"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Wedding Invitation Cover"
+    <div
+      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden ${
+        isOpening ? 'pointer-events-none' : ''
+      }`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Wedding Invitation Cover"
+    >
+      {/* Left Pleated Velvet Theatre Curtain (Pure CSS 3.2s GPU transform) */}
+      <div
+        style={{
+          willChange: 'transform',
+          transform: isOpening ? 'translate3d(-102%, 0, 0)' : 'translate3d(0, 0, 0)',
+          transition: 'transform 3.2s cubic-bezier(0.22, 1, 0.36, 1)',
+          backgroundImage: `${PLEATED_FOLDS_OVERLAY}, ${EMERALD_VELVET_BG}`,
+        }}
+        className="absolute inset-y-0 left-0 w-1/2 overflow-hidden shadow-[14px_0_42px_rgba(0,0,0,0.65)]"
+      >
+        <div className="pointer-events-none absolute inset-y-3 left-3 right-0 border-y border-l border-[#D4AF37]/40 sm:inset-y-5 sm:left-5" />
+        <LushCornerGarland className="absolute -top-4 -left-4" />
+        <LushCornerGarland className="absolute -bottom-4 -left-4 -rotate-90" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-[3px] bg-gradient-to-b from-transparent via-[#D4AF37]/75 to-transparent" />
+      </div>
+
+      {/* Right Pleated Velvet Theatre Curtain (Pure CSS 3.2s GPU transform) */}
+      <div
+        style={{
+          willChange: 'transform',
+          transform: isOpening ? 'translate3d(102%, 0, 0)' : 'translate3d(0, 0, 0)',
+          transition: 'transform 3.2s cubic-bezier(0.22, 1, 0.36, 1)',
+          backgroundImage: `${PLEATED_FOLDS_OVERLAY}, ${EMERALD_VELVET_BG}`,
+        }}
+        className="absolute inset-y-0 right-0 w-1/2 overflow-hidden shadow-[-14px_0_42px_rgba(0,0,0,0.65)]"
+      >
+        <div className="pointer-events-none absolute inset-y-3 right-3 left-0 border-y border-r border-[#D4AF37]/40 sm:inset-y-5 sm:right-5" />
+        <LushCornerGarland className="absolute -top-4 -right-4 rotate-90" />
+        <LushCornerGarland className="absolute -right-4 -bottom-4 rotate-180" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-transparent via-[#D4AF37]/75 to-transparent" />
+      </div>
+
+      {/* Warm Golden Candlelight Glow */}
+      <div
+        aria-hidden="true"
+        style={{
+          opacity: isOpening ? 0 : 1,
+          transition: 'opacity 0.5s ease-out',
+          background:
+            'radial-gradient(circle, rgba(212,175,55,0.24) 0%, rgba(212,175,55,0.06) 52%, transparent 74%)',
+        }}
+        className="pointer-events-none absolute h-80 w-80 rounded-full sm:h-[28rem] sm:w-[28rem]"
+      />
+
+      {/* Center Grand Floral Arch & Typography */}
+      <div
+        style={{
+          willChange: 'transform, opacity',
+          opacity: isOpening ? 0 : 1,
+          transform: isOpening ? 'scale(0.96)' : 'scale(1)',
+          transition: 'opacity 0.55s ease-out, transform 0.55s ease-out',
+        }}
+        className="relative z-10 mx-auto flex w-full max-w-md flex-col items-center px-6 text-center"
+      >
+        <p className="gold-text-shimmer-light text-[10px] font-semibold tracking-[0.34em] uppercase sm:text-xs">
+          INNEIH SAWMNA · PLEASE JOIN US FOR THE
+        </p>
+
+        {/* Calligraphic "Wedding" + "of" */}
+        <div className="relative z-30 -mb-6 mt-1 flex flex-col items-center sm:-mb-7">
+          <span
+            style={{ fontFamily: '"Great Vibes", cursive' }}
+            className="gold-text-shimmer-light px-3 text-6xl leading-none sm:text-7xl"
+          >
+            Wedding
+          </span>
+          <span className="-mt-1.5 inline-flex items-center justify-center rounded-full border border-[#D4AF37]/85 bg-[#0C231B] px-4 py-0.5 font-serif text-sm italic text-[#F3E2A9] shadow-sm">
+            of
+          </span>
+        </div>
+
+        {/* Grand Frosted-Ivory Arch + Thick Cascading Side Flowers */}
+        <div className="relative mt-1 flex w-64 items-center justify-center sm:w-72">
+          <ThickSideFloralCluster className="absolute -bottom-3 -left-14 z-20 sm:-left-18" />
+          <ThickSideFloralCluster flip className="absolute -right-14 -bottom-3 z-20 sm:-right-18" />
+
+          <div
+            className="relative z-10 flex aspect-[3/3.9] w-full flex-col items-center justify-center px-6 pt-10 pb-10 shadow-[0_22px_50px_rgba(0,0,0,0.42)]"
+            style={{
+              borderRadius: '9999px 9999px 0 0',
+              backgroundColor: 'rgba(250, 246, 238, 0.97)',
+              border: '2px solid #D4AF37',
+            }}
+          >
+            <div
+              className="pointer-events-none absolute inset-2"
+              style={{
+                borderRadius: '9999px 9999px 0 0',
+                border: '1px solid rgba(197, 160, 89, 0.45)',
+              }}
+            />
+
+            <svg viewBox="0 0 80 18" fill="none" className="mb-3 h-4 w-16 text-[#C5A059]" aria-hidden="true">
+              <path d="M6 9H30 M50 9H74" stroke="currentColor" strokeWidth="0.8" strokeOpacity="0.6" />
+              <path d="M40 2C36 6 36 12 40 16C44 12 44 6 40 2Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeWidth="0.8" />
+            </svg>
+
+            <h1 className="relative z-10 flex flex-col items-center font-serif text-[#0C231B]">
+              <span className="text-4xl font-semibold tracking-wide sm:text-5xl">Reuben</span>
+              <span className="my-1.5 text-5xl leading-none font-normal italic text-[#C5A059] sm:text-6xl">
+                &amp;
+              </span>
+              <span className="text-4xl font-semibold tracking-wide sm:text-5xl">Amuani</span>
+            </h1>
+
+            <svg viewBox="0 0 80 18" fill="none" className="mt-3 h-4 w-16 text-[#C5A059]" aria-hidden="true">
+              <path d="M6 9H30 M50 9H74" stroke="currentColor" strokeWidth="0.8" strokeOpacity="0.6" />
+              <circle cx="40" cy="9" r="2.5" fill="currentColor" fillOpacity="0.7" />
+            </svg>
+          </div>
+        </div>
+
+        {/* Opulent Horizontal Base Floral Spray */}
+        <div className="relative z-20">
+          <OpulentBaseSpray />
+        </div>
+
+        {/* Elevated Gold-Trimmed "Open Invitation" Button */}
+        <button
+          type="button"
+          onClick={handleOpenClick}
+          className="btn-gold-shimmer mt-4 inline-flex cursor-pointer items-center justify-center rounded-full border border-[#FFF4CC]/75 px-9 py-3.5 text-xs font-bold tracking-[0.24em] text-[#05110D] uppercase shadow-[0_12px_28px_rgba(0,0,0,0.4)] transition-transform duration-200 hover:scale-[1.04] active:scale-[0.97]"
         >
-          {/* Left Pleated Velvet Theatre Curtain */}
-          <motion.div
-            initial={{ x: '0%' }}
-            exit={{ x: '-103%' }}
-            transition={{ duration: 3.4, ease: THEATRE_CURTAIN_EASE }}
-            style={{
-              willChange: 'transform',
-              backgroundImage: `${PLEATED_FOLDS_OVERLAY}, ${EMERALD_VELVET_BG}`,
-            }}
-            className="absolute inset-y-0 left-0 w-1/2 overflow-hidden shadow-[14px_0_42px_rgba(0,0,0,0.65)]"
-          >
-            <div className="pointer-events-none absolute inset-y-3 left-3 right-0 border-y border-l border-[#D4AF37]/40 sm:inset-y-5 sm:left-5" />
-            <CornerFloralCascade className="absolute -top-3 -left-3" />
-            <CornerFloralCascade className="absolute -bottom-3 -left-3 -rotate-90" />
-            {/* Warm Golden Inner-Edge Shadow */}
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-[3px] bg-gradient-to-b from-transparent via-[#D4AF37]/75 to-transparent shadow-[0_0_20px_rgba(212,175,55,0.6)]" />
-          </motion.div>
-
-          {/* Right Pleated Velvet Theatre Curtain */}
-          <motion.div
-            initial={{ x: '0%' }}
-            exit={{ x: '103%' }}
-            transition={{ duration: 3.4, ease: THEATRE_CURTAIN_EASE }}
-            style={{
-              willChange: 'transform',
-              backgroundImage: `${PLEATED_FOLDS_OVERLAY}, ${EMERALD_VELVET_BG}`,
-            }}
-            className="absolute inset-y-0 right-0 w-1/2 overflow-hidden shadow-[-14px_0_42px_rgba(0,0,0,0.65)]"
-          >
-            <div className="pointer-events-none absolute inset-y-3 right-3 left-0 border-y border-r border-[#D4AF37]/40 sm:inset-y-5 sm:right-5" />
-            <CornerFloralCascade className="absolute -top-3 -right-3 rotate-90" />
-            <CornerFloralCascade className="absolute -right-3 -bottom-3 rotate-180" />
-            {/* Warm Golden Inner-Edge Shadow */}
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-transparent via-[#D4AF37]/75 to-transparent shadow-[0_0_20px_rgba(212,175,55,0.6)]" />
-          </motion.div>
-
-          {/* Warm Golden Candlelight Glow Behind Center Arch */}
-          <motion.div
-            exit={{ opacity: 0, transition: { duration: 0.65 } }}
-            aria-hidden="true"
-            className="pointer-events-none absolute h-80 w-80 rounded-full sm:h-[28rem] sm:w-[28rem]"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(212,175,55,0.24) 0%, rgba(212,175,55,0.06) 52%, transparent 74%)',
-            }}
-          />
-
-          {/* Center Grand Floral Arch & Typography */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.55, ease: 'easeOut' } }}
-            transition={{ duration: 0.8, ease: THEATRE_CURTAIN_EASE }}
-            style={{ willChange: 'transform, opacity' }}
-            className="relative z-10 mx-auto flex w-full max-w-md flex-col items-center px-6 text-center"
-          >
-            <p className="gold-text-shimmer-light text-[10px] font-semibold tracking-[0.34em] uppercase sm:text-xs">
-              INNEIH SAWMNA · PLEASE JOIN US FOR THE
-            </p>
-
-            {/* Oversized Gold-Shimmer Calligraphic "Wedding" + Ornate Filigree Loop around "of" */}
-            <div className="relative z-30 -mb-6 mt-1 flex flex-col items-center sm:-mb-7">
-              <span
-                style={{ fontFamily: '"Great Vibes", cursive' }}
-                className="gold-text-shimmer-light px-3 text-6xl leading-none drop-shadow-[0_3px_12px_rgba(0,0,0,0.45)] sm:text-7xl"
-              >
-                Wedding
-              </span>
-              <span className="-mt-1.5 inline-flex items-center justify-center rounded-full border border-[#D4AF37]/85 bg-[#0C231B] px-4 py-0.5 font-serif text-sm italic text-[#F3E2A9] shadow-sm">
-                of
-              </span>
-            </div>
-
-            {/* Grand Gold-Bordered Frosted-Ivory Arch + Lush Flanking Flowers */}
-            <div className="relative mt-1 flex w-64 items-center justify-center sm:w-72">
-              <SideFloralGarland className="absolute -bottom-2 -left-12 z-20 sm:-left-16" />
-              <SideFloralGarland flip className="absolute -right-12 -bottom-2 z-20 sm:-right-16" />
-
-              <div
-                className="relative z-10 flex aspect-[3/3.9] w-full flex-col items-center justify-center px-6 pt-10 pb-10 shadow-[0_24px_55px_rgba(0,0,0,0.45)]"
-                style={{
-                  borderRadius: '9999px 9999px 0 0',
-                  backgroundColor: 'rgba(250, 246, 238, 0.96)',
-                  border: '2px solid #D4AF37',
-                }}
-              >
-                {/* Inner Hairline Gold Arch */}
-                <div
-                  className="pointer-events-none absolute inset-2"
-                  style={{
-                    borderRadius: '9999px 9999px 0 0',
-                    border: '1px solid rgba(197, 160, 89, 0.45)',
-                  }}
-                />
-
-                {/* Top Floral Crest Ornament */}
-                <svg viewBox="0 0 80 18" fill="none" className="mb-3 h-4 w-16 text-[#C5A059]" aria-hidden="true">
-                  <path d="M6 9H30 M50 9H74" stroke="currentColor" strokeWidth="0.8" strokeOpacity="0.6" />
-                  <path d="M40 2C36 6 36 12 40 16C44 12 44 6 40 2Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeWidth="0.8" />
-                </svg>
-
-                {/* Regal Serif Couple Names (No Dates, Venue, or RSVP clutter) */}
-                <h1 className="relative z-10 flex flex-col items-center font-serif text-[#0C231B]">
-                  <span className="text-4xl font-semibold tracking-wide sm:text-5xl">Reuben</span>
-                  <span className="my-1.5 text-5xl leading-none font-normal italic text-[#C5A059] sm:text-6xl">
-                    &amp;
-                  </span>
-                  <span className="text-4xl font-semibold tracking-wide sm:text-5xl">Amuani</span>
-                </h1>
-
-                {/* Bottom Floral Crest Ornament */}
-                <svg viewBox="0 0 80 18" fill="none" className="mt-3 h-4 w-16 text-[#C5A059]" aria-hidden="true">
-                  <path d="M6 9H30 M50 9H74" stroke="currentColor" strokeWidth="0.8" strokeOpacity="0.6" />
-                  <circle cx="40" cy="9" r="2.5" fill="currentColor" fillOpacity="0.7" />
-                </svg>
-              </div>
-            </div>
-
-            {/* Cascading Base Floral Swag */}
-            <div className="relative z-20">
-              <BaseFloralSwag />
-            </div>
-
-            {/* Elevated Ornate Gold-Trimmed "Open Invitation" Button */}
-            <button
-              type="button"
-              onClick={onOpen}
-              className="btn-gold-shimmer mt-5 inline-flex cursor-pointer items-center justify-center rounded-full border border-[#FFF4CC]/75 px-9 py-3.5 text-xs font-bold tracking-[0.24em] text-[#05110D] uppercase shadow-[0_12px_30px_rgba(0,0,0,0.4)] transition-transform duration-200 hover:scale-[1.04] active:scale-[0.97]"
-            >
-              Open Invitation
-            </button>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          Open Invitation
+        </button>
+      </div>
+    </div>
   );
 }

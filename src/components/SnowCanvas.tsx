@@ -20,8 +20,8 @@ interface Snowflake {
   opacity: number;
 }
 
-const MAX_FLAKES = 38;
-const SPRITE_SIZE = 72; // High-res offscreen sprite canvas size
+const MAX_FLAKES = 32;
+const SPRITE_SIZE = 72;
 
 function createSnowflakeSprite(
   coreColor: string,
@@ -46,7 +46,6 @@ function createSnowflakeSprite(
     octx.strokeStyle = color;
     octx.lineWidth = width;
 
-    // Central crystal hexagon
     const hexR = radius * 0.24;
     octx.beginPath();
     for (let i = 0; i < 6; i++) {
@@ -59,7 +58,6 @@ function createSnowflakeSprite(
     octx.closePath();
     octx.stroke();
 
-    // 6 dendritic arms
     for (let arm = 0; arm < 6; arm++) {
       octx.save();
       octx.rotate((arm * Math.PI) / 3);
@@ -91,7 +89,6 @@ function createSnowflakeSprite(
     }
   };
 
-  // Rim stroke first, then crisp core (pre-baked once on mount — zero per-frame shadowBlur)
   strokeCrystal(rimColor, 4.4);
   strokeCrystal(coreColor, 2.2);
 
@@ -119,7 +116,6 @@ export function SnowCanvas({ paused, variant = 'ivory' }: SnowCanvasProps) {
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
-    // Pre-render 3 crisp high-contrast 6-pointed snowflake sprites once
     const sprites = [
       createSnowflakeSprite('rgba(255, 255, 255, 0.96)', 'rgba(13, 38, 30, 0.34)', false),
       createSnowflakeSprite('rgba(255, 255, 255, 0.94)', 'rgba(197, 160, 89, 0.5)', true),
@@ -130,6 +126,7 @@ export function SnowCanvas({ paused, variant = 'ivory' }: SnowCanvasProps) {
     let width = window.innerWidth;
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let lastTime = performance.now();
 
     const createFlake = (randomY: boolean): Snowflake => {
       const size = 16 + Math.random() * 18;
@@ -150,7 +147,7 @@ export function SnowCanvas({ paused, variant = 'ivory' }: SnowCanvasProps) {
     };
 
     const getTargetCount = (w: number, h: number) =>
-      Math.min(MAX_FLAKES, Math.max(20, Math.floor((w * h) / 32000)));
+      Math.min(MAX_FLAKES, Math.max(18, Math.floor((w * h) / 36000)));
 
     let flakes: Snowflake[] = Array.from({ length: getTargetCount(width, height) }, () =>
       createFlake(true)
@@ -177,7 +174,10 @@ export function SnowCanvas({ paused, variant = 'ivory' }: SnowCanvasProps) {
     resize();
     window.addEventListener('resize', resize, { passive: true });
 
-    const render = () => {
+    const render = (now: number) => {
+      const dt = Math.min((now - lastTime) / 16.667, 2.5);
+      lastTime = now;
+
       if (pausedRef.current) {
         ctx.clearRect(0, 0, width, height);
         animationFrameId = requestAnimationFrame(render);
@@ -188,10 +188,10 @@ export function SnowCanvas({ paused, variant = 'ivory' }: SnowCanvasProps) {
 
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
-        f.swayPhase += f.swaySpeed;
-        f.rotation += f.rotSpeed;
-        f.y += f.speedY;
-        f.x += f.speedX + Math.sin(f.swayPhase) * f.swayAmp;
+        f.swayPhase += f.swaySpeed * dt;
+        f.rotation += f.rotSpeed * dt;
+        f.y += f.speedY * dt;
+        f.x += (f.speedX + Math.sin(f.swayPhase) * f.swayAmp) * dt;
 
         if (f.y > height + 36) {
           f.y = -36;
