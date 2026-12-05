@@ -8,8 +8,7 @@ interface SnowCanvasProps {
 interface Snowflake {
   x: number;
   y: number;
-  size: number; // 6px to 22px for crystals, smaller for bokeh flurries
-  kind: 'crystal' | 'bokeh';
+  size: number; // 14px to 34px
   speedY: number;
   speedX: number;
   swayPhase: number;
@@ -22,48 +21,70 @@ interface Snowflake {
   twinklePhase: number;
 }
 
-function drawDendriticCrystal(
+function drawHexDendriticSnowflake(
   ctx: CanvasRenderingContext2D,
   radius: number,
-  strokeStyle: string,
+  coreColor: string,
+  outlineColor: string,
   lineWidth: number
 ) {
-  ctx.strokeStyle = strokeStyle;
-  ctx.lineWidth = lineWidth;
-  ctx.lineCap = 'round';
+  const drawShape = (stroke: string, width: number) => {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
 
-  for (let arm = 0; arm < 6; arm++) {
-    ctx.save();
-    ctx.rotate((arm * Math.PI) / 3);
-
-    // Main crystalline spine
+    // Central crystal hexagon
+    const hexR = radius * 0.24;
     ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(0, -radius);
+    for (let i = 0; i < 6; i++) {
+      const angle = (i * Math.PI) / 3 - Math.PI / 6;
+      const hx = Math.cos(angle) * hexR;
+      const hy = Math.sin(angle) * hexR;
+      if (i === 0) ctx.moveTo(hx, hy);
+      else ctx.lineTo(hx, hy);
+    }
+    ctx.closePath();
     ctx.stroke();
 
-    // Outer dendritic branches
-    const b1 = radius * 0.45;
-    const b1Len = radius * 0.28;
-    ctx.beginPath();
-    ctx.moveTo(0, -b1);
-    ctx.lineTo(-b1Len * 0.72, -(b1 + b1Len * 0.7));
-    ctx.moveTo(0, -b1);
-    ctx.lineTo(b1Len * 0.72, -(b1 + b1Len * 0.7));
-    ctx.stroke();
+    // 6 branched dendritic arms
+    for (let arm = 0; arm < 6; arm++) {
+      ctx.save();
+      ctx.rotate((arm * Math.PI) / 3);
 
-    // Tip dendritic branches
-    const b2 = radius * 0.74;
-    const b2Len = radius * 0.2;
-    ctx.beginPath();
-    ctx.moveTo(0, -b2);
-    ctx.lineTo(-b2Len * 0.72, -(b2 + b2Len * 0.7));
-    ctx.moveTo(0, -b2);
-    ctx.lineTo(b2Len * 0.72, -(b2 + b2Len * 0.7));
-    ctx.stroke();
+      // Main spine
+      ctx.beginPath();
+      ctx.moveTo(0, -hexR * 0.85);
+      ctx.lineTo(0, -radius);
+      ctx.stroke();
 
-    ctx.restore();
-  }
+      // Inner V-branches
+      const b1 = radius * 0.46;
+      const b1Len = radius * 0.3;
+      ctx.beginPath();
+      ctx.moveTo(0, -b1);
+      ctx.lineTo(-b1Len * 0.74, -(b1 + b1Len * 0.68));
+      ctx.moveTo(0, -b1);
+      ctx.lineTo(b1Len * 0.74, -(b1 + b1Len * 0.68));
+      ctx.stroke();
+
+      // Outer V-branches
+      const b2 = radius * 0.74;
+      const b2Len = radius * 0.21;
+      ctx.beginPath();
+      ctx.moveTo(0, -b2);
+      ctx.lineTo(-b2Len * 0.74, -(b2 + b2Len * 0.68));
+      ctx.moveTo(0, -b2);
+      ctx.lineTo(b2Len * 0.74, -(b2 + b2Len * 0.68));
+      ctx.stroke();
+
+      ctx.restore();
+    }
+  };
+
+  // Dual-layer high-contrast outline + crisp icy core
+  drawShape(outlineColor, lineWidth + 1.3);
+  drawShape(coreColor, lineWidth);
 }
 
 export function SnowCanvas({ paused, variant = 'ivory' }: SnowCanvasProps) {
@@ -91,33 +112,26 @@ export function SnowCanvas({ paused, variant = 'ivory' }: SnowCanvasProps) {
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const createFlake = (randomY: boolean): Snowflake => {
-      const isCrystal = Math.random() < 0.56;
-      const size = isCrystal
-        ? 8 + Math.random() * 14 // 8px - 22px crisp 6-pointed crystals
-        : 6 + Math.random() * 10; // 6px - 16px soft bokeh flurries
-
+      const size = 14 + Math.random() * 20; // 14px to 34px unmistakably crystalline
       return {
         x: Math.random() * width,
-        y: randomY ? Math.random() * height : -28 - Math.random() * 40,
+        y: randomY ? Math.random() * height : -40 - Math.random() * 40,
         size,
-        kind: isCrystal ? 'crystal' : 'bokeh',
-        speedY: isCrystal
-          ? 0.42 + (size / 22) * 0.65 + Math.random() * 0.25
-          : 0.35 + (size / 16) * 0.45 + Math.random() * 0.2,
+        speedY: 0.45 + (size / 34) * 0.7 + Math.random() * 0.25,
         speedX: (Math.random() - 0.5) * 0.28,
         swayPhase: Math.random() * Math.PI * 2,
-        swaySpeed: 0.009 + Math.random() * 0.015,
-        swayAmp: 0.35 + Math.random() * 0.55,
+        swaySpeed: 0.008 + Math.random() * 0.014,
+        swayAmp: 0.4 + Math.random() * 0.65,
         rotation: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.014,
-        opacity: isCrystal ? 0.52 + Math.random() * 0.38 : 0.22 + Math.random() * 0.28,
-        isGold: Math.random() < 0.28,
+        rotSpeed: (Math.random() - 0.5) * 0.013,
+        opacity: 0.62 + Math.random() * 0.32,
+        isGold: Math.random() < 0.25,
         twinklePhase: Math.random() * Math.PI * 2,
       };
     };
 
     const getTargetCount = (w: number, h: number) =>
-      Math.min(68, Math.max(36, Math.floor((w * h) / 21000)));
+      Math.min(46, Math.max(24, Math.floor((w * h) / 28000)));
 
     let flakes: Snowflake[] = Array.from({ length: getTargetCount(width, height) }, () =>
       createFlake(true)
@@ -157,61 +171,48 @@ export function SnowCanvas({ paused, variant = 'ivory' }: SnowCanvasProps) {
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
         f.swayPhase += f.swaySpeed;
-        f.twinklePhase += 0.025;
+        f.twinklePhase += 0.022;
         f.rotation += f.rotSpeed;
         f.y += f.speedY;
         f.x += f.speedX + Math.sin(f.swayPhase) * f.swayAmp;
 
-        if (f.y > height + 26) {
-          f.y = -26;
+        if (f.y > height + 36) {
+          f.y = -36;
           f.x = Math.random() * width;
         }
-        if (f.x > width + 26) f.x = -26;
-        if (f.x < -26) f.x = width + 26;
+        if (f.x > width + 36) f.x = -36;
+        if (f.x < -36) f.x = width + 36;
 
-        const twinkle = 0.78 + 0.22 * Math.sin(f.twinklePhase);
-        const alpha = f.opacity * twinkle;
+        const twinkle = 0.82 + 0.18 * Math.sin(f.twinklePhase);
+        const alpha = Math.min(0.95, f.opacity * twinkle);
 
         ctx.save();
         ctx.translate(f.x, f.y);
+        ctx.rotate(f.rotation);
 
-        // Cool-ice & champagne-gold drop shadow so snow pops on both dark emerald & light ivory
-        ctx.shadowBlur = 4;
+        // Subtle slate-blue & champagne-gold drop shadow
+        ctx.shadowBlur = 5;
         ctx.shadowColor = f.isGold
-          ? 'rgba(197, 160, 89, 0.55)'
-          : 'rgba(180, 195, 210, 0.65)';
+          ? 'rgba(197, 160, 89, 0.45)'
+          : isEmerald
+            ? 'rgba(197, 160, 89, 0.35)'
+            : 'rgba(15, 36, 29, 0.35)';
 
-        if (f.kind === 'crystal') {
-          ctx.rotate(f.rotation);
-          const strokeColor = f.isGold
-            ? isEmerald
-              ? `rgba(243, 226, 169, ${alpha})`
-              : `rgba(186, 148, 72, ${Math.min(1, alpha * 0.95)})`
-            : isEmerald
-              ? `rgba(255, 255, 255, ${alpha})`
-              : `rgba(255, 255, 255, ${Math.min(1, alpha * 1.05)})`;
+        const coreColor = f.isGold
+          ? `rgba(250, 236, 185, ${alpha})`
+          : `rgba(255, 255, 255, ${Math.max(0.85, alpha)})`;
 
-          const radius = f.size * 0.5;
-          const lineWidth = Math.max(0.95, f.size * 0.075);
-          drawDendriticCrystal(ctx, radius, strokeColor, lineWidth);
-        } else {
-          // Soft bokeh snow flurry
-          const r = f.size * 0.5;
-          const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
-          if (f.isGold) {
-            grad.addColorStop(0, `rgba(243, 226, 169, ${alpha})`);
-            grad.addColorStop(0.55, `rgba(212, 175, 55, ${alpha * 0.45})`);
-            grad.addColorStop(1, 'rgba(212, 175, 55, 0)');
-          } else {
-            grad.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
-            grad.addColorStop(0.6, `rgba(232, 240, 248, ${alpha * 0.42})`);
-            grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-          }
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(0, 0, r, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        const outlineColor = isEmerald
+          ? f.isGold
+            ? 'rgba(197, 160, 89, 0.42)'
+            : 'rgba(15, 36, 29, 0.45)'
+          : f.isGold
+            ? 'rgba(156, 118, 44, 0.42)'
+            : 'rgba(108, 128, 148, 0.42)';
+
+        const radius = f.size * 0.5;
+        const lineWidth = Math.max(1.05, f.size * 0.055);
+        drawHexDendriticSnowflake(ctx, radius, coreColor, outlineColor, lineWidth);
 
         ctx.restore();
       }

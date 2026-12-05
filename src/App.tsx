@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowUp,
   CalendarPlus,
@@ -28,6 +28,15 @@ interface CountdownState {
   minutes: number;
   seconds: number;
   isPast: boolean;
+}
+
+interface BlessingParticle {
+  id: number;
+  x: number;
+  drift: number;
+  delay: number;
+  duration: number;
+  kind: 'heart' | 'petal' | 'spark';
 }
 
 function getCountdown(): CountdownState {
@@ -84,23 +93,44 @@ interface FlipCardProps {
 
 function KineticFlipCard({ frontValue, frontLabel, backTitle, backSubtitle }: FlipCardProps) {
   const [flipped, setFlipped] = useState(false);
+  const [burstKey, setBurstKey] = useState(0);
+
+  const handleToggle = () => {
+    setFlipped((prev) => !prev);
+    setBurstKey((k) => k + 1);
+  };
 
   return (
     <button
       type="button"
-      onClick={() => setFlipped((prev) => !prev)}
+      onClick={handleToggle}
       onMouseEnter={() => setFlipped(true)}
       onMouseLeave={() => setFlipped(false)}
       aria-label={`${frontValue} ${frontLabel} — ${backTitle}`}
       className="perspective-1000 group relative h-28 w-24 cursor-pointer focus:outline-none sm:h-36 sm:w-32"
     >
+      {/* Sparkle Burst on Tap */}
+      <AnimatePresence>
+        {burstKey > 0 && (
+          <motion.span
+            key={burstKey}
+            initial={{ scale: 0.4, opacity: 0.9 }}
+            animate={{ scale: 1.55, opacity: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.55, ease: 'easeOut' }}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-20 rounded-2xl border-2 border-[#D4AF37]"
+          />
+        )}
+      </AnimatePresence>
+
       <motion.div
         animate={{ rotateY: flipped ? 180 : 0 }}
         transition={{ type: 'spring', stiffness: 260, damping: 20 }}
         className="preserve-3d relative h-full w-full"
       >
-        {/* Front Face (Champagne Gold Embossed) */}
-        <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-[#D4AF37]/75 bg-gradient-to-b from-[#FFFDF9] via-[#FAF3E1] to-[#EFE1C0] p-3 shadow-[0_14px_32px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.9)]">
+        {/* Front Face */}
+        <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-[#C5A059]/75 bg-gradient-to-b from-[#FFFDF9] via-[#FAF3E1] to-[#EFE1C0] p-3 shadow-[0_14px_30px_rgba(28,27,24,0.1),inset_0_1px_0_rgba(255,255,255,0.9)]">
           <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-[#C5A059]/35" />
           <span className="font-serif text-3xl font-bold tracking-tight text-[#0F241D] sm:text-4xl">
             {frontValue}
@@ -110,10 +140,10 @@ function KineticFlipCard({ frontValue, frontLabel, backTitle, backSubtitle }: Fl
           </span>
         </div>
 
-        {/* Back Face (Royal Emerald & Gold) */}
+        {/* Back Face */}
         <div
           style={{ transform: 'rotateY(180deg)' }}
-          className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-[#D4AF37] bg-gradient-to-b from-[#163329] to-[#0A1813] p-3 text-center shadow-[0_14px_32px_rgba(0,0,0,0.45)]"
+          className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-[#D4AF37] bg-gradient-to-b from-[#163329] to-[#0A1813] p-3 text-center shadow-[0_14px_32px_rgba(15,36,29,0.3)]"
         >
           <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-[#D4AF37]/40" />
           <span className="font-serif text-base italic text-[#F3E2A9] sm:text-lg">{backTitle}</span>
@@ -233,23 +263,20 @@ const MOMENTS_GALLERY = [
     alt: 'Reuben & Amuani holding hands with winter bouquet',
     caption: 'Together Forever',
     style: 'arch' as const,
-    tilt: -1.5,
     offsetClass: '',
   },
   {
     src: './couple-2.jpg',
     alt: 'Reuben & Amuani sharing a candid smile',
     caption: 'Joyful Hearts',
-    style: 'polaroid' as const,
-    tilt: 1.8,
+    style: 'museum' as const,
     offsetClass: 'sm:mt-10',
   },
   {
     src: './couple-3.jpg',
     alt: 'Reuben & Amuani seated portrait',
     caption: 'Grace & Warmth',
-    style: 'polaroid' as const,
-    tilt: -1.6,
+    style: 'museum' as const,
     offsetClass: '',
   },
   {
@@ -257,10 +284,11 @@ const MOMENTS_GALLERY = [
     alt: 'Reuben & Amuani winter portrait with tulips',
     caption: '22 · 12 · 2026',
     style: 'arch' as const,
-    tilt: 1.4,
     offsetClass: 'sm:mt-10',
   },
 ];
+
+const BLESSINGS_STORAGE_KEY = 'ra-wedding-blessings-count';
 
 export function App() {
   const [isGateOpen, setIsGateOpen] = useState(false);
@@ -270,6 +298,29 @@ export function App() {
   const [cardModalOpen, setCardModalOpen] = useState(false);
   const [cardZoom, setCardZoom] = useState(1);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const [blessingsCount, setBlessingsCount] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem(BLESSINGS_STORAGE_KEY);
+      if (saved) {
+        const num = Number(saved);
+        if (!Number.isNaN(num) && num >= 0) return num;
+      }
+    } catch {
+      // ignore
+    }
+    return 24;
+  });
+  const [blessingParticles, setBlessingParticles] = useState<BlessingParticle[]>([]);
+  const [blessingToast, setBlessingToast] = useState(false);
+
+  const momentsRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress: momentsScroll } = useScroll({
+    target: momentsRef,
+    offset: ['start end', 'end start'],
+  });
+  const parallaxOdd = useTransform(momentsScroll, [0, 1], [18, -18]);
+  const parallaxEven = useTransform(momentsScroll, [0, 1], [-12, 22]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -282,16 +333,48 @@ export function App() {
     setIsGateOpen(true);
   };
 
+  const triggerBlessingBurst = () => {
+    const nextCount = blessingsCount + 1;
+    setBlessingsCount(nextCount);
+    try {
+      localStorage.setItem(BLESSINGS_STORAGE_KEY, String(nextCount));
+    } catch {
+      // ignore
+    }
+
+    const baseId = Date.now();
+    const kinds: BlessingParticle['kind'][] = ['heart', 'petal', 'spark'];
+    const burst: BlessingParticle[] = Array.from({ length: 24 }, (_, idx) => ({
+      id: baseId + idx,
+      x: 8 + Math.random() * 84,
+      drift: (Math.random() - 0.5) * 90,
+      delay: Math.random() * 0.45,
+      duration: 2.1 + Math.random() * 1.1,
+      kind: kinds[idx % kinds.length],
+    }));
+
+    setBlessingParticles((prev) => [...prev.slice(-30), ...burst]);
+    setBlessingToast(true);
+
+    window.setTimeout(() => {
+      setBlessingParticles((prev) => prev.filter((p) => p.id < baseId));
+    }, 3400);
+
+    window.setTimeout(() => {
+      setBlessingToast(false);
+    }, 2800);
+  };
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
     <div className="relative min-h-screen bg-[#F8F4EC] text-[#1C1B18]">
-      {/* Continuous GPU-Accelerated Crystalline Snowfall */}
+      {/* Continuous GPU-Accelerated 14-34px Hexagonal Crystalline Snowfall */}
       <SnowCanvas paused={snowPaused} variant={isGateOpen ? 'ivory' : 'emerald'} />
 
-      {/* Full-Screen Velvet Cover Gate */}
+      {/* Full-Screen Royal Cathedral Arch & Wax-Seal Cover Gate */}
       <CoverGate isOpen={isGateOpen} onOpen={handleOpenInvitation} />
 
       {/* Floating Top-Right Canon in D Music & Snow Controls */}
@@ -302,16 +385,59 @@ export function App() {
         onToggleSnow={() => setSnowPaused((p) => !p)}
       />
 
+      {/* Celebratory Blessing Shower Overlay */}
+      <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden="true">
+        <AnimatePresence>
+          {blessingParticles.map((p) => (
+            <motion.span
+              key={p.id}
+              initial={{ y: '100vh', x: `${p.x}vw`, opacity: 0, scale: 0.6, rotate: 0 }}
+              animate={{
+                y: '-12vh',
+                x: `calc(${p.x}vw + ${p.drift}px)`,
+                opacity: [0, 1, 1, 0],
+                scale: [0.7, 1.2, 1],
+                rotate: p.drift * 2,
+              }}
+              transition={{ duration: p.duration, delay: p.delay, ease: 'easeOut' }}
+              className="absolute text-lg drop-shadow-[0_2px_6px_rgba(212,175,55,0.6)] sm:text-2xl"
+            >
+              {p.kind === 'heart' ? (
+                <span className="text-[#D4AF37]">♥</span>
+              ) : p.kind === 'petal' ? (
+                <span className="text-[#F3E2A9]">✿</span>
+              ) : (
+                <span className="text-[#D4AF37]">✦</span>
+              )}
+            </motion.span>
+          ))}
+        </AnimatePresence>
+      </div>
+
+      {/* Celebratory Blessing Toast */}
+      <AnimatePresence>
+        {blessingToast && (
+          <motion.div
+            initial={{ opacity: 0, y: -20, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -16, scale: 0.95 }}
+            className="fixed top-18 left-1/2 z-50 -translate-x-1/2 rounded-full border border-[#D4AF37]/75 bg-[#0F241D]/95 px-5 py-2 text-xs font-medium tracking-wide text-[#F3E2A9] shadow-[0_12px_32px_rgba(0,0,0,0.35)] backdrop-blur-md"
+          >
+            ✨ Duhthu Samna · Thank you for blessing Reuben &amp; Amuani! ({blessingsCount})
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Floating Glassmorphic Navigation Pill Dock */}
       {isGateOpen && (
         <motion.nav
           initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.7, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ delay: 1.1, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           aria-label="Primary navigation"
           className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2"
         >
-          <div className="flex items-center gap-0.5 rounded-full border border-[#D4AF37]/50 bg-[#0F241D]/88 px-2 py-1.5 shadow-[0_12px_34px_rgba(9,23,18,0.35)] backdrop-blur-md sm:gap-1.5 sm:px-3">
+          <div className="flex items-center gap-0.5 rounded-full border border-[#D4AF37]/50 bg-[#0F241D]/90 px-2 py-1.5 shadow-[0_12px_34px_rgba(9,23,18,0.38)] backdrop-blur-md sm:gap-1.5 sm:px-3">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
@@ -326,28 +452,37 @@ export function App() {
       )}
 
       <main>
-        {/* A. GRAND EDITORIAL HERO SECTION (WARM CHAMPAGNE SILK) */}
+        {/* SECTION 1 (CHAMPAGNE SILK + GOLD FOIL): GRAND HERO ARCH + 3D FLIP CARDS + COUNTDOWN */}
         <section
           id="sawmna"
-          className="champagne-silk-section relative scroll-mt-8 overflow-hidden px-4 pt-18 pb-16 sm:px-6 sm:pt-24 sm:pb-20"
+          className="champagne-silk-section relative scroll-mt-8 overflow-hidden px-4 pt-18 pb-16 sm:px-6 sm:pt-24 sm:pb-22"
         >
-          {/* Subtle Top Botanical Border Accent */}
-          <div className="mx-auto max-w-2xl text-center">
+          {/* Floating Golden Light Rays */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 left-1/2 h-[34rem] w-[42rem] -translate-x-1/2 opacity-55"
+            style={{
+              background:
+                'conic-gradient(from 180deg at 50% 25%, transparent 0deg, rgba(212,175,55,0.12) 25deg, transparent 55deg, rgba(243,226,169,0.16) 90deg, transparent 130deg)',
+            }}
+          />
+
+          <div className="relative z-10 mx-auto max-w-2xl text-center">
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={isGateOpen ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.3, duration: 0.7 }}
+              transition={{ delay: 0.55, duration: 0.8 }}
               className="mb-4"
             >
               <BotanicalDivider />
             </motion.div>
 
-            {/* Ornamental Scripture / Blessing Ribbon */}
+            {/* Ornamental Blessing Ribbon */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={isGateOpen ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.38, duration: 0.7 }}
-              className="inline-flex items-center gap-2 rounded-full border border-[#C5A059]/45 bg-white/75 px-4 py-1.5 shadow-xs backdrop-blur-sm"
+              transition={{ delay: 0.7, duration: 0.8 }}
+              className="inline-flex items-center gap-2 rounded-full border border-[#C5A059]/50 bg-white/80 px-4 py-1.5 shadow-xs backdrop-blur-sm"
             >
               <Sparkles className="h-3 w-3 text-[#C5A059]" />
               <span className="text-[10px] font-semibold tracking-[0.22em] text-[#0F241D] uppercase sm:text-[11px]">
@@ -358,9 +493,9 @@ export function App() {
 
             {/* Oversized Metallic Gold-Gradient Display Title */}
             <motion.h1
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={isGateOpen ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.5, duration: 0.8 }}
+              transition={{ delay: 0.85, duration: 0.9 }}
               className="gold-text-shimmer mt-5 pb-1 font-serif text-5xl leading-[1.02] font-semibold tracking-tight sm:text-7xl"
             >
               Reuben <span className="italic font-normal">&amp;</span> Amuani
@@ -369,44 +504,52 @@ export function App() {
             <motion.p
               initial={{ opacity: 0 }}
               animate={isGateOpen ? { opacity: 1 } : {}}
-              transition={{ delay: 0.62, duration: 0.7 }}
+              transition={{ delay: 1.0, duration: 0.8 }}
               className="mt-2 font-serif text-lg tracking-wide text-[#5C5549] sm:text-2xl"
             >
               {WEDDING_INFO.groomFull} &amp; {WEDDING_INFO.brideFull}
             </motion.p>
 
-            {/* Arched Portrait Frame with Animated Rotating Gold-Filigree Halo Ring */}
+            {/* Arched Portrait Frame with Double-Ring Astrolabe & Botanical Halo */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.94 }}
               animate={isGateOpen ? { opacity: 1, scale: 1 } : {}}
-              transition={{ delay: 0.68, duration: 0.85 }}
-              className="relative mx-auto mt-10 flex w-72 items-center justify-center sm:w-80"
+              transition={{ delay: 1.1, duration: 0.95 }}
+              className="relative mx-auto mt-10 flex w-72 items-center justify-center sm:w-84"
             >
-              {/* Rotating Gold Filigree Halo Behind Arch */}
+              {/* Outer Clockwise Astrolabe Ring */}
               <motion.div
                 animate={{ rotate: 360 }}
-                transition={{ repeat: Infinity, duration: 48, ease: 'linear' }}
+                transition={{ repeat: Infinity, duration: 54, ease: 'linear' }}
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-6 h-80 w-80 text-[#C5A059]/45 sm:h-92 sm:w-92"
+                className="pointer-events-none absolute -top-7 h-84 w-84 text-[#C5A059]/45 sm:h-96 sm:w-96"
               >
-                <svg viewBox="0 0 320 320" fill="none" className="h-full w-full">
-                  <circle
-                    cx="160"
-                    cy="160"
-                    r="152"
-                    stroke="currentColor"
-                    strokeWidth="0.9"
-                    strokeDasharray="4 6"
-                  />
-                  <circle cx="160" cy="160" r="142" stroke="currentColor" strokeWidth="0.6" strokeOpacity="0.6" />
+                <svg viewBox="0 0 340 340" fill="none" className="h-full w-full">
+                  <circle cx="170" cy="170" r="162" stroke="currentColor" strokeWidth="1" strokeDasharray="5 7" />
                   <path
-                    d="M160 2L164 10L160 18L156 10L160 2Z M160 302L164 310L160 318L156 310L160 302Z M2 160L10 156L18 160L10 164L2 160Z M302 160L310 156L318 160L310 164L302 160Z"
+                    d="M170 2L174 11L170 20L166 11L170 2Z M170 320L174 329L170 338L166 329L170 320Z M2 170L11 166L20 170L11 174L2 170Z M320 170L329 166L338 170L329 174L320 170Z"
                     fill="currentColor"
                   />
                 </svg>
               </motion.div>
 
-              <div className="relative z-10 w-64 rounded-t-full border-2 border-[#D4AF37]/75 bg-white/70 p-2 shadow-[0_26px_65px_rgba(15,36,29,0.2)] backdrop-blur-xs sm:w-72">
+              {/* Inner Counter-Clockwise Botanical Halo */}
+              <motion.div
+                animate={{ rotate: -360 }}
+                transition={{ repeat: Infinity, duration: 40, ease: 'linear' }}
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-3 h-76 w-76 text-[#D4AF37]/40 sm:h-88 sm:w-88"
+              >
+                <svg viewBox="0 0 300 300" fill="none" className="h-full w-full">
+                  <circle cx="150" cy="150" r="142" stroke="currentColor" strokeWidth="0.75" strokeDasharray="2 5" />
+                  <circle cx="150" cy="8" r="2.5" fill="currentColor" />
+                  <circle cx="150" cy="292" r="2.5" fill="currentColor" />
+                  <circle cx="8" cy="150" r="2.5" fill="currentColor" />
+                  <circle cx="292" cy="150" r="2.5" fill="currentColor" />
+                </svg>
+              </motion.div>
+
+              <div className="relative z-10 w-64 rounded-t-full border-2 border-[#D4AF37]/80 bg-white/75 p-2 shadow-[0_26px_65px_rgba(15,36,29,0.2)] backdrop-blur-xs sm:w-72">
                 <div className="relative aspect-[3/4] overflow-hidden rounded-t-full border border-[#C5A059]/50 bg-[#0F241D]">
                   {!coupleImgFailed ? (
                     <img
@@ -422,60 +565,234 @@ export function App() {
               </div>
             </motion.div>
 
-            {/* Stylized Gold Crest Cards for Wedding Party (An thiante) */}
+            {/* Interactive "Send Wedding Blessings / Duhthu Samna" Celebration Button */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={isGateOpen ? { opacity: 1, y: 0 } : {}}
+              transition={{ delay: 1.25, duration: 0.7 }}
+              className="mt-8 flex flex-col items-center"
+            >
+              <button
+                type="button"
+                onClick={triggerBlessingBurst}
+                className="btn-gold-shimmer inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#FFF4CC]/70 px-6 py-3 text-xs font-bold tracking-[0.16em] text-[#0F241D] uppercase shadow-[0_10px_28px_rgba(212,175,55,0.32)] transition-transform duration-200 hover:scale-[1.04] active:scale-[0.96]"
+              >
+                <span>✨ Send Wedding Blessings</span>
+                <span className="rounded-full bg-[#0F241D] px-2 py-0.5 text-[10px] font-semibold text-[#F3E2A9]">
+                  {blessingsCount}
+                </span>
+              </button>
+              <p className="mt-2 text-[11px] text-[#5C5549]">
+                Duhthu Samna · Tap to send love &amp; prayers
+              </p>
+            </motion.div>
+
+            {/* Interactive 3D Gold-Embossed Flip Cards (22 · DEC · 2026) & Live Countdown */}
+            <div className="mt-12">
+              <p className="mb-2 text-[11px] font-semibold tracking-[0.3em] text-[#C5A059] uppercase">
+                Save The Date
+              </p>
+              <h2 className="font-serif text-3xl font-medium text-[#1C1B18] sm:text-4xl">
+                Thawhlehni · Winter 2026
+              </h2>
+
+              <div className="mt-6 flex items-center justify-center gap-3 sm:gap-5">
+                <KineticFlipCard
+                  frontValue="22"
+                  frontLabel="Ni"
+                  backTitle="Thawhlehni"
+                  backSubtitle="Tuesday"
+                />
+                <KineticFlipCard
+                  frontValue="DEC"
+                  frontLabel="Thla"
+                  backTitle="December"
+                  backSubtitle="Winter"
+                />
+                <KineticFlipCard
+                  frontValue="2026"
+                  frontLabel="Kum"
+                  backTitle="01:00 PM"
+                  backSubtitle="IST"
+                />
+              </div>
+              <p className="mt-2.5 text-[11px] text-[#5C5549]/80">Tap or hover cards to flip</p>
+
+              {/* Live Ticking Countdown */}
+              <div className="mx-auto mt-7 max-w-lg rounded-3xl border border-[#C5A059]/45 bg-white/80 px-4 py-5 shadow-[0_14px_38px_rgba(28,27,24,0.06)] backdrop-blur-md sm:px-8">
+                {countdown.isPast ? (
+                  <p className="font-serif text-2xl italic text-[#0F241D]">
+                    Vawiin hi kan inneih ni a ni e · Today is the Wedding Day
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-4 gap-2 sm:gap-4">
+                    {[
+                      { value: countdown.days, label: 'Days' },
+                      { value: countdown.hours, label: 'Hours' },
+                      { value: countdown.minutes, label: 'Minutes' },
+                      { value: countdown.seconds, label: 'Seconds' },
+                    ].map((unit) => (
+                      <div
+                        key={unit.label}
+                        className="rounded-2xl border border-[#C5A059]/30 bg-gradient-to-b from-[#FFFDF9] to-[#F5EFE2] py-3 shadow-xs"
+                      >
+                        <span className="block font-serif text-2xl font-bold text-[#0F241D] sm:text-3xl">
+                          {String(unit.value).padStart(2, '0')}
+                        </span>
+                        <span className="mt-0.5 block text-[10px] font-semibold tracking-[0.2em] text-[#C5A059] uppercase">
+                          {unit.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 2 (DEEP EMERALD VELVET #0B1F18): "OUR MOMENTS" PARALLAX MUSEUM GALLERY */}
+        <section
+          ref={momentsRef}
+          id="moments"
+          className="emerald-velvet-section scroll-mt-24 border-y border-[#D4AF37]/30 px-4 py-16 text-[#FAF7F2] sm:px-6 sm:py-22"
+        >
+          <div className="mx-auto max-w-2xl">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.6 }}
+              className="mb-10 text-center"
+            >
+              <p className="mb-2 text-[11px] font-semibold tracking-[0.3em] text-[#D4AF37] uppercase">
+                Thlalak · Portrait Collection
+              </p>
+              <h2 className="gold-text-shimmer-light font-serif text-3xl font-semibold tracking-wide sm:text-4xl">
+                Our Moments
+              </h2>
+              <div className="mt-3">
+                <BotanicalDivider light />
+              </div>
+            </motion.div>
+
+            <div className="grid grid-cols-2 gap-4 sm:gap-7">
+              {MOMENTS_GALLERY.map((photo, idx) => (
+                <motion.div
+                  key={photo.src}
+                  style={{ y: idx % 2 === 0 ? parallaxOdd : parallaxEven }}
+                  className={photo.offsetClass}
+                >
+                  <motion.button
+                    type="button"
+                    onClick={() => setLightboxIndex(idx)}
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    whileHover={{ y: -5, scale: 1.02 }}
+                    transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+                    aria-label={`View ${photo.alt} full screen`}
+                    className="group relative w-full cursor-pointer text-left focus:outline-none"
+                  >
+                    {/* Golden Corner Brackets */}
+                    <span className="pointer-events-none absolute -top-1.5 -left-1.5 z-20 h-4 w-4 border-t-2 border-l-2 border-[#D4AF37]" />
+                    <span className="pointer-events-none absolute -top-1.5 -right-1.5 z-20 h-4 w-4 border-t-2 border-r-2 border-[#D4AF37]" />
+                    <span className="pointer-events-none absolute -bottom-1.5 -left-1.5 z-20 h-4 w-4 border-b-2 border-l-2 border-[#D4AF37]" />
+                    <span className="pointer-events-none absolute -right-1.5 -bottom-1.5 z-20 h-4 w-4 border-r-2 border-b-2 border-[#D4AF37]" />
+
+                    <div
+                      className={`border border-[#D4AF37]/60 bg-gradient-to-b from-[#163329] to-[#0B1F18] shadow-[0_18px_45px_rgba(0,0,0,0.45)] transition-shadow duration-300 group-hover:shadow-[0_22px_55px_rgba(212,175,55,0.28)] ${
+                        photo.style === 'arch'
+                          ? 'rounded-t-full rounded-b-2xl p-2 pb-4'
+                          : 'rounded-2xl p-2.5 pb-4'
+                      }`}
+                    >
+                      <div
+                        className={`relative aspect-[3/4] overflow-hidden border border-[#D4AF37]/35 bg-[#091712] ${
+                          photo.style === 'arch' ? 'rounded-t-full rounded-b-xl' : 'rounded-xl'
+                        }`}
+                      >
+                        <img
+                          src={photo.src}
+                          alt={photo.alt}
+                          loading="lazy"
+                          className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                      </div>
+                      <div className="mt-2.5 flex items-center justify-between px-1">
+                        <span className="font-serif text-sm italic font-medium text-[#F3E2A9] sm:text-base">
+                          {photo.caption}
+                        </span>
+                        <Maximize2 className="h-3.5 w-3.5 text-[#D4AF37] opacity-75 transition-opacity group-hover:opacity-100" />
+                      </div>
+                    </div>
+                  </motion.button>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 3 (IVORY & GOLD ROYAL CREST CARDS): AN THIANTE & CEREMONY VENUE */}
+        <section className="champagne-silk-section px-4 py-16 sm:px-6 sm:py-22">
+          <div className="mx-auto max-w-2xl text-center">
+            {/* An Thiante */}
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.6 }}
-              className="mx-auto mt-12 max-w-xl"
             >
-              <p className="mb-3 inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.3em] text-[#C5A059] uppercase">
+              <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.3em] text-[#C5A059] uppercase">
                 <Crown className="h-3.5 w-3.5" />
                 <span>An thiante · Wedding Party</span>
               </p>
+              <h2 className="gold-text-shimmer mb-6 font-serif text-3xl font-semibold sm:text-4xl">
+                With Us at the Altar
+              </h2>
+
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="relative overflow-hidden rounded-2xl border border-[#C5A059]/45 bg-white/80 px-5 py-4 shadow-[0_12px_30px_rgba(28,27,24,0.06)] backdrop-blur-md">
-                  <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-[#C5A059]/20" />
-                  <p className="text-[10px] font-semibold tracking-[0.24em] text-[#C5A059] uppercase">
+                <div className="relative overflow-hidden rounded-2xl border border-[#C5A059]/55 bg-white/85 px-6 py-5 shadow-[0_14px_36px_rgba(28,27,24,0.07)] backdrop-blur-md">
+                  <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-[#C5A059]/25" />
+                  <p className="text-[10px] font-semibold tracking-[0.26em] text-[#C5A059] uppercase">
                     Best Man
                   </p>
-                  <p className="mt-1 font-serif text-xl font-semibold text-[#0F241D]">
+                  <p className="mt-1.5 font-serif text-2xl font-semibold text-[#0F241D]">
                     {WEDDING_INFO.bestMan}
                   </p>
                 </div>
 
-                <div className="relative overflow-hidden rounded-2xl border border-[#C5A059]/45 bg-white/80 px-5 py-4 shadow-[0_12px_30px_rgba(28,27,24,0.06)] backdrop-blur-md">
-                  <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-[#C5A059]/20" />
-                  <p className="text-[10px] font-semibold tracking-[0.24em] text-[#C5A059] uppercase">
+                <div className="relative overflow-hidden rounded-2xl border border-[#C5A059]/55 bg-white/85 px-6 py-5 shadow-[0_14px_36px_rgba(28,27,24,0.07)] backdrop-blur-md">
+                  <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-[#C5A059]/25" />
+                  <p className="text-[10px] font-semibold tracking-[0.26em] text-[#C5A059] uppercase">
                     Maid of Honor
                   </p>
-                  <p className="mt-1 font-serif text-xl font-semibold text-[#0F241D]">
+                  <p className="mt-1.5 font-serif text-2xl font-semibold text-[#0F241D]">
                     {WEDDING_INFO.maidOfHonor}
                   </p>
                 </div>
               </div>
             </motion.div>
 
-            {/* Royal Ceremony Date & Venue Card */}
+            {/* Ceremony Venue Card */}
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.6 }}
-              className="relative mx-auto mt-6 max-w-xl overflow-hidden rounded-3xl border border-[#C5A059]/50 bg-white/82 p-6 shadow-[0_18px_45px_rgba(28,27,24,0.08)] backdrop-blur-md sm:p-8"
+              className="relative mt-8 overflow-hidden rounded-3xl border border-[#C5A059]/55 bg-white/85 p-7 shadow-[0_18px_48px_rgba(28,27,24,0.08)] backdrop-blur-md sm:p-9"
             >
-              <CardCornerOrnament className="absolute top-2 left-2" />
-              <CardCornerOrnament className="absolute top-2 right-2 rotate-90" />
-              <CardCornerOrnament className="absolute bottom-2 left-2 -rotate-90" />
-              <CardCornerOrnament className="absolute right-2 bottom-2 rotate-180" />
+              <CardCornerOrnament className="absolute top-2.5 left-2.5" />
+              <CardCornerOrnament className="absolute top-2.5 right-2.5 rotate-90" />
+              <CardCornerOrnament className="absolute bottom-2.5 left-2.5 -rotate-90" />
+              <CardCornerOrnament className="absolute right-2.5 bottom-2.5 rotate-180" />
 
               <p className="text-xs font-semibold tracking-[0.16em] text-[#0F241D] uppercase sm:text-sm">
                 {WEDDING_INFO.dateLong}
               </p>
-              <h2 className="mt-3 font-serif text-2xl font-semibold leading-snug text-[#1C1B18] sm:text-3xl">
+              <h3 className="mt-3 font-serif text-2xl font-semibold leading-snug text-[#1C1B18] sm:text-3xl">
                 {WEDDING_INFO.venueName}
-              </h2>
+              </h3>
               <p className="mt-1 text-sm text-[#5C5549]">{WEDDING_INFO.venueCity}</p>
 
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
@@ -502,161 +819,13 @@ export function App() {
           </div>
         </section>
 
-        {/* B. KINETIC DATE REVEAL & LIVE WINTER COUNTDOWN (DEEP EMERALD VELVET) */}
-        <section className="emerald-velvet-section border-y border-[#D4AF37]/30 px-4 py-16 text-[#FAF7F2] sm:px-6 sm:py-22">
-          <div className="mx-auto max-w-2xl text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.6 }}
-            >
-              <p className="mb-2 text-[11px] font-semibold tracking-[0.3em] text-[#D4AF37] uppercase">
-                Save The Date
-              </p>
-              <h2 className="gold-text-shimmer-light font-serif text-3xl font-semibold sm:text-4xl">
-                Thawhlehni · Winter 2026
-              </h2>
-              <div className="mt-3">
-                <BotanicalDivider light />
-              </div>
-            </motion.div>
-
-            {/* Three 3D Gold-Embossed Flip Cards */}
-            <div className="mt-7 flex items-center justify-center gap-3 sm:gap-5">
-              <KineticFlipCard
-                frontValue="22"
-                frontLabel="Ni"
-                backTitle="Thawhlehni"
-                backSubtitle="Tuesday"
-              />
-              <KineticFlipCard
-                frontValue="DEC"
-                frontLabel="Thla"
-                backTitle="December"
-                backSubtitle="Winter"
-              />
-              <KineticFlipCard
-                frontValue="2026"
-                frontLabel="Kum"
-                backTitle="01:00 PM"
-                backSubtitle="IST"
-              />
-            </div>
-            <p className="mt-3 text-[11px] text-[#FAF7F2]/60">Tap or hover cards to flip</p>
-
-            {/* Live Countdown */}
-            <div className="mx-auto mt-8 max-w-lg rounded-3xl border border-[#D4AF37]/40 bg-[#0A1813]/75 px-4 py-6 shadow-[0_18px_45px_rgba(0,0,0,0.35)] backdrop-blur-md sm:px-8">
-              {countdown.isPast ? (
-                <p className="font-serif text-2xl italic text-[#F3E2A9]">
-                  Vawiin hi kan inneih ni a ni e · Today is the Wedding Day
-                </p>
-              ) : (
-                <div className="grid grid-cols-4 gap-2 sm:gap-4">
-                  {[
-                    { value: countdown.days, label: 'Days' },
-                    { value: countdown.hours, label: 'Hours' },
-                    { value: countdown.minutes, label: 'Minutes' },
-                    { value: countdown.seconds, label: 'Seconds' },
-                  ].map((unit) => (
-                    <div
-                      key={unit.label}
-                      className="rounded-2xl border border-[#D4AF37]/30 bg-gradient-to-b from-[#153027] to-[#0D201A] py-3 shadow-inner"
-                    >
-                      <span className="block font-serif text-2xl font-bold text-[#F3E2A9] sm:text-3xl">
-                        {String(unit.value).padStart(2, '0')}
-                      </span>
-                      <span className="mt-0.5 block text-[10px] font-semibold tracking-[0.2em] text-[#D4AF37] uppercase">
-                        {unit.label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {/* B2. INTERACTIVE PARALLAX "OUR MOMENTS" SHOWCASE (WARM CHAMPAGNE SILK) */}
-        <section id="moments" className="champagne-silk-section scroll-mt-24 px-4 py-16 sm:px-6 sm:py-22">
-          <div className="mx-auto max-w-2xl">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.6 }}
-              className="mb-10 text-center"
-            >
-              <p className="mb-2 text-[11px] font-semibold tracking-[0.3em] text-[#C5A059] uppercase">
-                Thlalak · Portrait Collection
-              </p>
-              <h2 className="gold-text-shimmer font-serif text-3xl font-semibold tracking-wide sm:text-4xl">
-                Our Moments
-              </h2>
-              <div className="mt-3">
-                <BotanicalDivider />
-              </div>
-            </motion.div>
-
-            <div className="grid grid-cols-2 gap-4 sm:gap-7">
-              {MOMENTS_GALLERY.map((photo, idx) => (
-                <motion.button
-                  key={photo.src}
-                  type="button"
-                  onClick={() => setLightboxIndex(idx)}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  whileHover={{ rotate: photo.tilt, y: -5, scale: 1.02 }}
-                  transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-                  aria-label={`View ${photo.alt} full screen`}
-                  className={`group relative cursor-pointer text-left focus:outline-none ${photo.offsetClass}`}
-                >
-                  {/* Golden Corner Brackets */}
-                  <span className="pointer-events-none absolute -top-1.5 -left-1.5 z-20 h-4 w-4 border-t-2 border-l-2 border-[#D4AF37]" />
-                  <span className="pointer-events-none absolute -top-1.5 -right-1.5 z-20 h-4 w-4 border-t-2 border-r-2 border-[#D4AF37]" />
-                  <span className="pointer-events-none absolute -bottom-1.5 -left-1.5 z-20 h-4 w-4 border-b-2 border-l-2 border-[#D4AF37]" />
-                  <span className="pointer-events-none absolute -right-1.5 -bottom-1.5 z-20 h-4 w-4 border-r-2 border-b-2 border-[#D4AF37]" />
-
-                  <div
-                    className={`border border-[#C5A059]/60 bg-white/95 shadow-[0_16px_40px_rgba(28,27,24,0.1)] transition-shadow duration-300 group-hover:shadow-[0_22px_50px_rgba(197,160,89,0.28)] ${
-                      photo.style === 'arch'
-                        ? 'rounded-t-full rounded-b-2xl p-2 pb-4'
-                        : 'rounded-2xl p-2.5 pb-4'
-                    }`}
-                  >
-                    <div
-                      className={`relative aspect-[3/4] overflow-hidden border border-[#C5A059]/30 bg-[#0F241D]/10 ${
-                        photo.style === 'arch' ? 'rounded-t-full rounded-b-xl' : 'rounded-xl'
-                      }`}
-                    >
-                      <img
-                        src={photo.src}
-                        alt={photo.alt}
-                        loading="lazy"
-                        className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
-                      />
-                    </div>
-                    <div className="mt-2.5 flex items-center justify-between px-1">
-                      <span className="font-serif text-sm italic font-medium text-[#0F241D] sm:text-base">
-                        {photo.caption}
-                      </span>
-                      <Maximize2 className="h-3.5 w-3.5 text-[#C5A059] opacity-70 transition-opacity group-hover:opacity-100" />
-                    </div>
-                  </div>
-                </motion.button>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* C. ORDER OF EVENTS (DEEP EMERALD VELVET) */}
+        {/* SECTION 4 (EMERALD & GOLD): ORDER OF EVENTS */}
         <ProgrammeTabs />
 
-        {/* D. SEARCHABLE "THLALAK DAN TUR" DIRECTORY (WARM CHAMPAGNE SILK) */}
+        {/* SECTION 5 (CHAMPAGNE SILK): INTERACTIVE "THLALAK DAN TUR" CONCIERGE (#01-#44) */}
         <PhotoOrderList />
 
-        {/* E. LAWMTHU SAWINA & DIGITAL INVITATION CARD VIEWER (DEEP EMERALD VELVET) */}
+        {/* SECTION 6 (DEEP EMERALD VELVET): LAWMTHU SAWINA & DIGITAL INVITATION CARD */}
         <section
           id="card"
           className="emerald-velvet-section scroll-mt-24 border-t border-[#D4AF37]/30 px-4 py-16 text-[#FAF7F2] sm:px-6 sm:py-22"
