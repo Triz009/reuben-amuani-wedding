@@ -7,6 +7,7 @@
   --color-emerald-velvet: #0F241D;
   --color-emerald-deep: #091712;
   --color-ivory-silk: #FAF7F2;
+  --color-champagne-silk: #F8F4EC;
   --color-ivory-warm: #F3ECE0;
   --color-champagne-gold: #D4AF37;
   --color-brushed-gold: #C5A059;
@@ -17,7 +18,7 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #FAF7F2;
+    background-color: #F8F4EC;
     color: #1C1B18;
     -webkit-tap-highlight-color: transparent;
   }
@@ -51,6 +52,39 @@
   animation: gold-shimmer 4.5s ease-in-out infinite;
 }
 
+/* Metallic gold-gradient serif display typography with light-sweep shimmer */
+.gold-text-shimmer {
+  background: linear-gradient(
+    115deg,
+    #9C762C 0%,
+    #D4AF37 24%,
+    #F6E7B4 45%,
+    #C5A059 68%,
+    #8E6A24 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gold-shimmer 6s ease-in-out infinite;
+}
+
+.gold-text-shimmer-light {
+  background: linear-gradient(
+    115deg,
+    #C5A059 0%,
+    #F3E2A9 30%,
+    #FFF8DC 50%,
+    #D4AF37 74%,
+    #C5A059 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gold-shimmer 6s ease-in-out infinite;
+}
+
 /* 3D card perspective helpers */
 .perspective-1000 {
   perspective: 1000px;
@@ -65,12 +99,21 @@
   -webkit-backface-visibility: hidden;
 }
 
-/* Subtle paper grain overlay */
-.ivory-silk-bg {
-  background-color: #FAF7F2;
+/* Alternating Luxury Section Surfaces */
+.champagne-silk-section {
+  background-color: #F8F4EC;
   background-image:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212, 175, 55, 0.14), transparent 70%),
-    radial-gradient(circle at 85% 25%, rgba(197, 160, 89, 0.09), transparent 45%),
-    radial-gradient(circle at 15% 65%, rgba(197, 160, 89, 0.08), transparent 50%),
-    radial-gradient(ellipse 70% 45% at 50% 100%, rgba(15, 36, 29, 0.05), transparent 70%);
+    radial-gradient(ellipse 85% 55% at 50% 0%, rgba(212, 175, 55, 0.14), transparent 70%),
+    radial-gradient(circle at 12% 40%, rgba(197, 160, 89, 0.08), transparent 48%),
+    radial-gradient(circle at 88% 75%, rgba(197, 160, 89, 0.08), transparent 48%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath d='M30 0L60 30L30 60L0 30z' stroke='%23C5A059' stroke-opacity='0.045' stroke-width='0.7'/%3E%3Ccircle cx='30' cy='30' r='3' stroke='%23C5A059' stroke-opacity='0.05' stroke-width='0.6'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.emerald-velvet-section {
+  background-color: #0F241D;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(212, 175, 55, 0.15), transparent 68%),
+    radial-gradient(circle at 15% 85%, rgba(212, 175, 55, 0.08), transparent 50%),
+    linear-gradient(180deg, #0D1F19 0%, #0F241D 50%, #0A1813 100%),
+    url("data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cpath d='M28 4L52 28L28 52L4 28Z' stroke='%23D4AF37' stroke-opacity='0.045' stroke-width='0.7'/%3E%3C/g%3E%3C/svg%3E");
 }
