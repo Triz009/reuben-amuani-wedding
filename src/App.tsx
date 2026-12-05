@@ -260,7 +260,7 @@ async function downloadInvitationCardPng() {
   ctx.fillText('INVITE YOU TO THEIR', tlCenterX, 742);
   ctx.fillText('WEDDING CELEBRATION', tlCenterX, 772);
 
-  // Bottom-Right Ivory Circle Typography (centerX = 815, maxWidth = 420, starting y = 980)
+  // Bottom-Right Ivory Circle Typography (centerX = 815, maxWidth = 420, starting y = 880)
   const brCenterX = 815;
   const brMaxW = 420;
   ctx.textAlign = 'center';
@@ -270,47 +270,47 @@ async function downloadInvitationCardPng() {
   ctx.lineWidth = 3;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.strokeRect(brCenterX - 24, 988, 48, 44);
+  ctx.strokeRect(brCenterX - 24, 888, 48, 44);
   ctx.beginPath();
-  ctx.moveTo(brCenterX - 24, 1004);
-  ctx.lineTo(brCenterX + 24, 1004);
-  ctx.moveTo(brCenterX - 12, 980);
-  ctx.lineTo(brCenterX - 12, 992);
-  ctx.moveTo(brCenterX + 12, 980);
-  ctx.lineTo(brCenterX + 12, 992);
+  ctx.moveTo(brCenterX - 24, 904);
+  ctx.lineTo(brCenterX + 24, 904);
+  ctx.moveTo(brCenterX - 12, 880);
+  ctx.lineTo(brCenterX - 12, 892);
+  ctx.moveTo(brCenterX + 12, 880);
+  ctx.lineTo(brCenterX + 12, 892);
   ctx.stroke();
 
   ctx.fillStyle = '#3E4239';
   ctx.font = '600 28px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('THAWHLEHNI,', brCenterX, 1086, brMaxW);
-  ctx.fillText('22ND DECEMBER 2026', brCenterX, 1126, brMaxW);
+  ctx.fillText('THAWHLEHNI,', brCenterX, 986, brMaxW);
+  ctx.fillText('22ND DECEMBER 2026', brCenterX, 1026, brMaxW);
 
   ctx.fillStyle = '#5C6156';
   ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText("AT ONE O'CLOCK IN", brCenterX, 1168, brMaxW);
-  ctx.fillText('THE AFTERNOON', brCenterX, 1194, brMaxW);
+  ctx.fillText("AT ONE O'CLOCK IN", brCenterX, 1068, brMaxW);
+  ctx.fillText('THE AFTERNOON', brCenterX, 1094, brMaxW);
 
   // Map-Pin Outline Icon (#A68341)
   ctx.strokeStyle = '#A68341';
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.arc(brCenterX, 1296, 16, Math.PI, 0, false);
-  ctx.lineTo(brCenterX, 1334);
+  ctx.arc(brCenterX, 1196, 16, Math.PI, 0, false);
+  ctx.lineTo(brCenterX, 1234);
   ctx.closePath();
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(brCenterX, 1296, 5.5, 0, Math.PI * 2);
+  ctx.arc(brCenterX, 1196, 5.5, 0, Math.PI * 2);
   ctx.stroke();
 
   ctx.fillStyle = '#3E4239';
   ctx.font = '600 28px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('ARMED VENG SOUTH', brCenterX, 1392, brMaxW);
+  ctx.fillText('ARMED VENG SOUTH', brCenterX, 1292, brMaxW);
 
   ctx.fillStyle = '#5C6156';
   ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('PRESBYTERIAN KOHHRAN', brCenterX, 1430, brMaxW);
-  ctx.fillText('CENTENARY HALL', brCenterX, 1456, brMaxW);
-  ctx.fillText('AIZAWL, MIZORAM', brCenterX, 1492, brMaxW);
+  ctx.fillText('PRESBYTERIAN KOHHRAN', brCenterX, 1330, brMaxW);
+  ctx.fillText('CENTENARY HALL', brCenterX, 1356, brMaxW);
+  ctx.fillText('AIZAWL, MIZORAM', brCenterX, 1392, brMaxW);
 
   const link = document.createElement('a');
   link.download = 'Reubena-Amuani-Invitation-Card.png';
@@ -364,8 +364,8 @@ function PrintedCardArtwork() {
         </p>
       </div>
 
-      {/* Bottom-Right Ivory Circle Safe Zone (x: 54%..97%, y: 49%..93%) */}
-      <div className="absolute top-[49%] right-[3%] bottom-[7%] left-[54%] z-10 flex flex-col items-center justify-center text-center">
+      {/* Bottom-Right Ivory Circle Safe Zone (raised to top-[43%] bottom-[13%]) */}
+      <div className="absolute top-[43%] right-[3%] bottom-[13%] left-[54%] z-10 flex flex-col items-center justify-center text-center">
         <CalendarClock className="mb-2 h-6 w-6 text-[#A68341]" />
         <p className="font-serif text-[10px] font-semibold tracking-[0.14em] text-[#3E4239] uppercase sm:text-[11.5px]">
           THAWHLEHNI,
@@ -377,16 +377,26 @@ function PrintedCardArtwork() {
           AT ONE O&apos;CLOCK IN THE AFTERNOON
         </p>
 
-        <MapPin className="mt-5 mb-2 h-6 w-6 text-[#A68341]" />
-        <p className="font-serif text-[10px] font-semibold tracking-[0.12em] text-[#3E4239] uppercase sm:text-[11.5px]">
-          ARMED VENG SOUTH
-        </p>
-        <p className="mt-0.5 text-[7.5px] leading-snug tracking-[0.10em] text-[#5C6156] uppercase sm:text-[8.5px]">
-          PRESBYTERIAN KOHHRAN CENTENARY HALL
-        </p>
-        <p className="mt-0.5 text-[7.5px] tracking-[0.14em] text-[#5C6156] uppercase sm:text-[8.5px]">
-          AIZAWL, MIZORAM
-        </p>
+        <a
+          href={WEDDING_INFO.mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          referrerPolicy="no-referrer"
+          title="Open exact location in Google Maps"
+          onClick={(e) => e.stopPropagation()}
+          className="mt-5 flex flex-col items-center transition-transform duration-200 hover:scale-[1.03]"
+        >
+          <MapPin className="mb-2 h-6 w-6 text-[#A68341]" />
+          <p className="font-serif text-[10px] font-semibold tracking-[0.12em] text-[#3E4239] uppercase sm:text-[11.5px]">
+            ARMED VENG SOUTH
+          </p>
+          <p className="mt-0.5 text-[7.5px] leading-snug tracking-[0.10em] text-[#5C6156] uppercase sm:text-[8.5px]">
+            PRESBYTERIAN KOHHRAN CENTENARY HALL
+          </p>
+          <p className="mt-0.5 text-[7.5px] tracking-[0.14em] text-[#5C6156] uppercase sm:text-[8.5px]">
+            AIZAWL, MIZORAM
+          </p>
+        </a>
       </div>
     </div>
   );
@@ -773,6 +783,7 @@ export function App() {
                     href={WEDDING_INFO.mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    referrerPolicy="no-referrer"
                     onClick={(e) => {
                       const win = window.open(WEDDING_INFO.mapsUrl, '_blank', 'noopener,noreferrer');
                       if (win) e.preventDefault();
@@ -945,6 +956,16 @@ export function App() {
                   <Download className="h-3.5 w-3.5" />
                   <span>Download Invitation Card</span>
                 </button>
+
+                <a
+                  href={WEDDING_INFO.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  referrerPolicy="no-referrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/60 bg-[#0A1813] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#F3E2A9] uppercase transition-colors hover:bg-[#153027]"
+                >
+                  <span>📍 Venue Location</span>
+                </a>
               </div>
             </div>
           </div>
