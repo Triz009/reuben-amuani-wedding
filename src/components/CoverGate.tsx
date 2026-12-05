@@ -128,7 +128,7 @@ export function CoverGate({ onCurtainStart, onCurtainComplete }: CoverGateProps)
     window.setTimeout(() => {
       onCurtainComplete();
       setUnmounted(true);
-    }, 2650);
+    }, 4300);
   };
 
   if (unmounted) return null;
@@ -156,7 +156,7 @@ export function CoverGate({ onCurtainStart, onCurtainComplete }: CoverGateProps)
           willChange: 'transform',
           backfaceVisibility: 'hidden',
           transform: 'translate3d(0, 0, 0)',
-          transition: 'transform 2.6s cubic-bezier(0.22, 1, 0.36, 1)',
+          transition: 'transform 4.2s cubic-bezier(0.22, 1, 0.36, 1)',
         }}
         className="absolute inset-y-0 left-0 m-0 w-[calc(50%+1px)] overflow-hidden border-none bg-[#0C231B] p-0"
       >
@@ -175,7 +175,7 @@ export function CoverGate({ onCurtainStart, onCurtainComplete }: CoverGateProps)
           willChange: 'transform',
           backfaceVisibility: 'hidden',
           transform: 'translate3d(0, 0, 0)',
-          transition: 'transform 2.6s cubic-bezier(0.22, 1, 0.36, 1)',
+          transition: 'transform 4.2s cubic-bezier(0.22, 1, 0.36, 1)',
         }}
         className="absolute inset-y-0 right-0 m-0 w-[calc(50%+1px)] overflow-hidden border-none bg-[#0C231B] p-0"
       >
