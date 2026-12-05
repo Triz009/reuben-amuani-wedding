@@ -1,4 +1,4 @@
-export type PhotoCategory = 'Chhungkua' | 'AVS' | 'Thiante & Welfare';
+export type PhotoCategory = string;
 
 export interface ProgrammeItem {
   step: number;

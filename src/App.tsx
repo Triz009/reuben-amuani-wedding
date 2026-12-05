@@ -185,36 +185,190 @@ function BotanicalDivider({ light = false }: { light?: boolean }) {
   );
 }
 
+function downloadInvitationCardPng() {
+  const w = 1200;
+  const h = 1680;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  // Warm champagne-ivory parchment gradient
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#FFFDF9');
+  bg.addColorStop(0.5, '#FAF3E4');
+  bg.addColorStop(1, '#F1E5CE');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle radial gold glow
+  const glow = ctx.createRadialGradient(w / 2, h * 0.35, 60, w / 2, h * 0.35, 580);
+  glow.addColorStop(0, 'rgba(212, 175, 55, 0.14)');
+  glow.addColorStop(1, 'rgba(212, 175, 55, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, w, h);
+
+  // Double-framed brushed-gold border
+  ctx.strokeStyle = '#C5A059';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(48, 48, w - 96, h - 96);
+  ctx.strokeStyle = 'rgba(197, 160, 89, 0.55)';
+  ctx.lineWidth = 1.8;
+  ctx.strokeRect(68, 68, w - 136, h - 136);
+
+  // Ornate gold corner filigree flourishes
+  const drawCorner = (cx: number, cy: number, sx: number, sy: number) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(sx, sy);
+    ctx.strokeStyle = '#C5A059';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 110);
+    ctx.lineTo(0, 22);
+    ctx.quadraticCurveTo(0, 0, 22, 0);
+    ctx.lineTo(110, 0);
+    ctx.stroke();
+    ctx.fillStyle = '#D4AF37';
+    ctx.beginPath();
+    ctx.arc(22, 22, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+  drawCorner(82, 82, 1, 1);
+  drawCorner(w - 82, 82, -1, 1);
+  drawCorner(82, h - 82, 1, -1);
+  drawCorner(w - 82, h - 82, -1, -1);
+
+  ctx.textAlign = 'center';
+
+  // Kicker
+  ctx.fillStyle = '#9C762C';
+  ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('BY THE GRACE OF GOD · INNEIH SAWMNA', w / 2, 195);
+
+  // Emerald & Gold Monogram Crest
+  ctx.fillStyle = '#0F241D';
+  ctx.beginPath();
+  ctx.arc(w / 2, 325, 74, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#D4AF37';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.fillStyle = '#F3E2A9';
+  ctx.font = 'italic 600 54px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('R & A', w / 2, 344);
+
+  // Groom & Bride Full Names
+  ctx.fillStyle = '#0F241D';
+  ctx.font = '600 74px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText(WEDDING_INFO.groomFull, w / 2, 515);
+
+  ctx.fillStyle = '#C5A059';
+  ctx.font = 'italic 500 56px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('&', w / 2, 595);
+
+  ctx.fillStyle = '#0F241D';
+  ctx.font = '600 74px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText(WEDDING_INFO.brideFull, w / 2, 680);
+
+  // Gold divider
+  ctx.strokeStyle = 'rgba(197, 160, 89, 0.7)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(w / 2 - 140, 748);
+  ctx.lineTo(w / 2 + 140, 748);
+  ctx.stroke();
+
+  // Date & Time
+  ctx.fillStyle = '#0F241D';
+  ctx.font = '600 32px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Thawhlehni, 22 December 2026 · 01:00 PM', w / 2, 835);
+
+  // Venue
+  ctx.fillStyle = '#1C1B18';
+  ctx.font = '600 40px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText(WEDDING_INFO.venueName, w / 2, 915);
+  ctx.fillStyle = '#5C5549';
+  ctx.font = '500 28px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(WEDDING_INFO.venueCity, w / 2, 965);
+
+  // Gratitude Box
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+  ctx.fillRect(150, 1060, w - 300, 390);
+  ctx.strokeStyle = 'rgba(197, 160, 89, 0.45)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(150, 1060, w - 300, 390);
+
+  ctx.fillStyle = '#9C762C';
+  ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(WEDDING_INFO.gratitudeHeading, w / 2, 1130);
+
+  // Wrap gratitude body text
+  ctx.fillStyle = '#1C1B18';
+  ctx.font = 'italic 30px "Cormorant Garamond", Georgia, serif';
+  const words = `"${WEDDING_INFO.gratitudeBody}"`.split(' ');
+  let line = '';
+  let y = 1195;
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > w - 380) {
+      ctx.fillText(line, w / 2, y);
+      line = word;
+      y += 44;
+    } else {
+      line = test;
+    }
+  }
+  if (line) ctx.fillText(line, w / 2, y);
+
+  ctx.fillStyle = '#0F241D';
+  ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(WEDDING_INFO.gratitudeSignature, w / 2, 1405);
+
+  const link = document.createElement('a');
+  link.download = 'Reubena-Amuani-Invitation-Card.png';
+  link.href = canvas.toDataURL('image/png');
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
 function PrintedCardArtwork() {
   return (
-    <div className="relative mx-auto w-full max-w-md overflow-hidden rounded-2xl border border-[#D4AF37]/75 bg-gradient-to-b from-[#FFFDF9] via-[#FAF5EA] to-[#F3EAD8] p-6 text-center shadow-[0_18px_40px_rgba(0,0,0,0.28)] sm:p-8">
-      <div className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#C5A059]/40" />
+    <div className="champagne-silk-section relative mx-auto w-full max-w-md overflow-hidden rounded-2xl border-2 border-[#D4AF37]/85 p-7 text-center shadow-[0_22px_55px_rgba(0,0,0,0.34)] sm:p-9">
+      <div className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#C5A059]/45" />
       <CardCornerOrnament className="absolute top-3 left-3" />
       <CardCornerOrnament className="absolute top-3 right-3 rotate-90" />
       <CardCornerOrnament className="absolute bottom-3 left-3 -rotate-90" />
       <CardCornerOrnament className="absolute right-3 bottom-3 rotate-180" />
 
       <div className="relative z-10 py-3">
-        <p className="text-[10px] font-semibold tracking-[0.32em] text-[#C5A059] uppercase">
-          {WEDDING_INFO.kicker}
+        <p className="text-[10px] font-semibold tracking-[0.32em] text-[#9C762C] uppercase">
+          BY THE GRACE OF GOD · INNEIH SAWMNA
         </p>
-        <div className="my-4 inline-flex h-16 w-16 items-center justify-center rounded-full border border-[#D4AF37]/70 bg-[#0F241D] font-serif text-xl italic text-[#F3E2A9]">
+        <div className="my-4 inline-flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#D4AF37]/80 bg-[#0F241D] font-serif text-xl italic text-[#F3E2A9] shadow-sm">
           {WEDDING_INFO.monogram}
         </div>
-        <h3 className="font-serif text-2xl font-medium text-[#1C1B18] sm:text-3xl">
+        <h3 className="font-serif text-3xl font-semibold text-[#0F241D] sm:text-4xl">
           {WEDDING_INFO.groomFull}
-          <span className="my-1 block font-serif text-xl italic text-[#C5A059]">&amp;</span>
+          <span className="my-1 block font-serif text-xl italic font-normal text-[#C5A059]">&amp;</span>
           {WEDDING_INFO.brideFull}
         </h3>
-        <div className="mx-auto my-4 h-px w-20 bg-[#C5A059]/50" />
-        <p className="text-xs font-semibold tracking-wide text-[#0F241D]">
-          {WEDDING_INFO.dateLong}
+        <div className="my-4">
+          <BotanicalDivider />
+        </div>
+        <p className="text-xs font-semibold tracking-wider text-[#0F241D] uppercase">
+          Thawhlehni, 22 December 2026 · 01:00 PM
         </p>
-        <p className="mt-1.5 text-xs text-[#5C5549]">
-          {WEDDING_INFO.venueName}, {WEDDING_INFO.venueCity}
+        <p className="mt-2 font-serif text-lg font-semibold text-[#1C1B18]">
+          {WEDDING_INFO.venueName}
         </p>
-        <div className="mt-5 rounded-xl border border-[#C5A059]/25 bg-white/80 px-4 py-3 text-[11px] leading-relaxed text-[#5C5549]">
-          <p className="font-semibold tracking-wider text-[#1C1B18] uppercase">
+        <p className="mt-0.5 text-xs text-[#5C5549]">{WEDDING_INFO.venueCity}</p>
+        <div className="mt-5 rounded-xl border border-[#C5A059]/35 bg-[#FFFDF9]/85 px-4 py-3.5 text-[11px] leading-relaxed text-[#5C5549]">
+          <p className="font-semibold tracking-wider text-[#0F241D] uppercase">
             {WEDDING_INFO.gratitudeHeading}
           </p>
           <p className="mt-1 italic">&ldquo;{WEDDING_INFO.gratitudeBody}&rdquo;</p>
@@ -427,17 +581,18 @@ export function App() {
       </nav>
 
       <main>
-        {/* SECTION 1 (FIRST VIEW): ORIGINAL HERO "INNEIH SAWMNA" DESIGN */}
+        {/* SECTION 1 (FIRST VIEW): CLEAN 100SVH "INNEIH SAWMNA" HERO */}
         <section
           id="sawmna"
-          className="champagne-silk-section relative scroll-mt-8 overflow-hidden px-4 pt-8 pb-12 sm:px-6 sm:pt-10 sm:pb-16"
+          className="champagne-silk-section relative scroll-mt-8 overflow-hidden px-4 sm:px-6"
         >
-          <div className="relative z-10 mx-auto max-w-2xl text-center">
-            <div className="mb-4">
+          {/* Full-Viewport First Screen: Only Sawmna Hero visible on open */}
+          <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-2xl flex-col justify-center pt-8 pb-16 text-center">
+            <div className="mb-3">
               <BotanicalDivider />
             </div>
 
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#C5A059]/50 bg-[#FFFDF9] px-4 py-1.5 shadow-xs">
+            <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#C5A059]/50 bg-[#FFFDF9] px-4 py-1.5 shadow-xs">
               <Sparkles className="h-3 w-3 text-[#C5A059]" />
               <span className="text-[10px] font-semibold tracking-[0.22em] text-[#0F241D] uppercase sm:text-[11px]">
                 {WEDDING_INFO.kicker}
@@ -445,7 +600,7 @@ export function App() {
               <Sparkles className="h-3 w-3 text-[#C5A059]" />
             </div>
 
-            <h1 className="gold-text-shimmer mt-5 pb-1 font-serif text-5xl leading-[1.02] font-semibold tracking-tight sm:text-7xl">
+            <h1 className="gold-text-shimmer mt-4 pb-1 font-serif text-5xl leading-[1.02] font-semibold tracking-tight sm:text-7xl">
               Reubena <span className="italic font-normal">&amp;</span> Amuani
             </h1>
 
@@ -458,10 +613,10 @@ export function App() {
             </p>
 
             {/* Classic Gold-Halo Framed Couple Portrait */}
-            <div className="relative mx-auto mt-10 flex w-72 items-center justify-center sm:w-84">
+            <div className="relative mx-auto mt-8 flex w-68 items-center justify-center sm:w-80">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-6 h-80 w-80 animate-[spin_60s_linear_infinite] text-[#C5A059]/45 sm:h-92 sm:w-92"
+                className="pointer-events-none absolute -top-5 h-76 w-76 animate-[spin_60s_linear_infinite] text-[#C5A059]/45 sm:h-88 sm:w-88"
               >
                 <svg viewBox="0 0 320 320" fill="none" className="h-full w-full">
                   <circle cx="160" cy="160" r="152" stroke="currentColor" strokeWidth="1" strokeDasharray="5 7" />
@@ -473,7 +628,7 @@ export function App() {
                 </svg>
               </div>
 
-              <div className="relative z-10 w-64 rounded-t-full border-2 border-[#D4AF37]/80 bg-[#FFFDF9] p-2 shadow-[0_20px_48px_rgba(15,36,29,0.16)] sm:w-72">
+              <div className="relative z-10 w-60 rounded-t-full border-2 border-[#D4AF37]/80 bg-[#FFFDF9] p-2 shadow-[0_20px_48px_rgba(15,36,29,0.16)] sm:w-68">
                 <div className="relative aspect-[3/4] overflow-hidden rounded-t-full border border-[#C5A059]/50 bg-[#0F241D]">
                   {!coupleImgFailed ? (
                     <img
@@ -490,7 +645,7 @@ export function App() {
             </div>
 
             {/* Interactive "Send Wedding Blessings" Button (without public counter) */}
-            <div className="mt-8 flex flex-col items-center">
+            <div className="mt-7 flex flex-col items-center">
               <button
                 type="button"
                 onClick={triggerBlessingBurst}
@@ -502,9 +657,13 @@ export function App() {
                 With Love &amp; Prayers · Tap to send your blessings
               </p>
             </div>
+          </div>
+
+          {/* Below-the-fold: Save The Date, Countdown, An Thiante & Original Ceremony Card */}
+          <div className="relative z-10 mx-auto max-w-2xl pb-16 text-center sm:pb-22">
 
             {/* Date Flip Cards & Countdown */}
-            <div className="mt-12">
+            <div className="pt-4">
               <p className="mb-2 text-[11px] font-semibold tracking-[0.3em] text-[#C5A059] uppercase">
                 Save The Date
               </p>
@@ -577,66 +736,40 @@ export function App() {
                 </div>
               </div>
 
-              {/* Grand Heirloom Royal Invitation & Venue Card */}
-              <div className="champagne-silk-section relative mt-8 overflow-hidden rounded-3xl border-2 border-[#C5A059]/75 p-7 shadow-[0_20px_50px_rgba(15,36,29,0.12)] sm:p-10">
-                <div className="pointer-events-none absolute inset-2 rounded-2xl border border-[#C5A059]/40" />
+              {/* Restored Clean Original Official Ceremony Card + Exact Google Maps Link */}
+              <div className="relative mt-6 overflow-hidden rounded-3xl border border-[#C5A059]/55 bg-[#FFFDF9] p-7 shadow-sm sm:p-9">
                 <CardCornerOrnament className="absolute top-2.5 left-2.5" />
                 <CardCornerOrnament className="absolute top-2.5 right-2.5 rotate-90" />
                 <CardCornerOrnament className="absolute bottom-2.5 left-2.5 -rotate-90" />
                 <CardCornerOrnament className="absolute right-2.5 bottom-2.5 rotate-180" />
 
-                <div className="relative z-10">
-                  <p className="text-[10px] font-semibold tracking-[0.32em] text-[#9C762C] uppercase">
-                    Inneih Sawmna · Official Ceremony Card
-                  </p>
+                <p className="text-xs font-semibold tracking-[0.16em] text-[#0F241D] uppercase sm:text-sm">
+                  {WEDDING_INFO.dateLong}
+                </p>
+                <h3 className="mt-3 font-serif text-2xl font-semibold leading-snug text-[#1C1B18] sm:text-3xl">
+                  {WEDDING_INFO.venueName}
+                </h3>
+                <p className="mt-1 text-sm text-[#5C5549]">{WEDDING_INFO.venueCity}</p>
 
-                  <h3 className="mt-3 font-serif text-2xl font-semibold text-[#0F241D] sm:text-3xl">
-                    {WEDDING_INFO.groomFull}{' '}
-                    <span className="italic font-normal text-[#C5A059]">&amp;</span>{' '}
-                    {WEDDING_INFO.brideFull}
-                  </h3>
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+                  <a
+                    href={WEDDING_INFO.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[#0F241D] bg-[#0F241D] px-6 py-2.5 text-xs font-semibold tracking-wider text-[#FAF7F2] uppercase transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
+                  >
+                    <MapPin className="h-3.5 w-3.5 text-[#D4AF37]" />
+                    <span>📍 Open Location in Google Maps</span>
+                  </a>
 
-                  <div className="my-3">
-                    <BotanicalDivider />
-                  </div>
-
-                  <div className="mx-auto max-w-md rounded-2xl border border-[#C5A059]/35 bg-[#FFFDF9]/85 px-4 py-3 text-xs text-[#5C5549]">
-                    <p className="font-semibold tracking-wider text-[#0F241D] uppercase">
-                      Chhungte Sawmna
-                    </p>
-                    <p className="mt-1 font-serif text-base italic text-[#1C1B18]">
-                      H. Thanghnuna leh Lalthakimi te nupa leh chhungte
-                    </p>
-                  </div>
-
-                  <p className="mt-5 text-xs font-semibold tracking-[0.16em] text-[#0F241D] uppercase sm:text-sm">
-                    Thawhlehni, 22 December 2026 · 01:00 PM
-                  </p>
-                  <p className="mt-2 font-serif text-xl font-semibold leading-snug text-[#1C1B18] sm:text-2xl">
-                    {WEDDING_INFO.venueName}
-                  </p>
-                  <p className="mt-1 text-sm text-[#5C5549]">{WEDDING_INFO.venueCity}</p>
-
-                  <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-                    <a
-                      href={WEDDING_INFO.mapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-gold-shimmer inline-flex items-center justify-center gap-2 rounded-full border border-[#0F241D]/25 px-6 py-3 text-xs font-bold tracking-wider text-[#0F241D] uppercase shadow-md transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
-                    >
-                      <MapPin className="h-3.5 w-3.5" />
-                      <span>📍 Open Location in Google Maps</span>
-                    </a>
-
-                    <button
-                      type="button"
-                      onClick={downloadWeddingIcs}
-                      className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#C5A059]/70 bg-[#FFFDF9] px-6 py-3 text-xs font-semibold tracking-wider text-[#1C1B18] uppercase transition-colors hover:border-[#C5A059] hover:bg-white"
-                    >
-                      <CalendarPlus className="h-3.5 w-3.5 text-[#C5A059]" />
-                      <span>Add to Calendar</span>
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={downloadWeddingIcs}
+                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#C5A059]/70 bg-[#FAF6EE] px-6 py-2.5 text-xs font-semibold tracking-wider text-[#1C1B18] uppercase transition-colors hover:border-[#C5A059] hover:bg-white"
+                  >
+                    <CalendarPlus className="h-3.5 w-3.5 text-[#C5A059]" />
+                    <span>Add to Calendar</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -783,14 +916,14 @@ export function App() {
                   <span>Preview Card</span>
                 </button>
 
-                <a
-                  href={WEDDING_INFO.invitationPdfPath}
-                  download="Reubena-Amuani-Invitation.pdf"
-                  className="btn-gold-shimmer inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-semibold tracking-wider text-[#0F241D] uppercase shadow-md transition-transform duration-200 hover:scale-[1.02]"
+                <button
+                  type="button"
+                  onClick={downloadInvitationCardPng}
+                  className="btn-gold-shimmer inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-2.5 text-xs font-semibold tracking-wider text-[#0F241D] uppercase shadow-md transition-transform duration-200 hover:scale-[1.02]"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  <span>Download Invitation PDF</span>
-                </a>
+                  <span>Download Invitation Card</span>
+                </button>
               </div>
             </div>
           </div>

@@ -29,7 +29,7 @@ const ADMIN_SESSION_KEY = 'ra_admin_unlocked_v1';
 const GROUPS_STORAGE_KEY = 'ra_thlalak_dan_tur_v1';
 const PINNED_STORAGE_KEY = 'ra-wedding-pinned-photo-orders';
 
-const CATEGORIES: PhotoCategory[] = ['Chhungkua', 'AVS', 'Thiante & Welfare'];
+const DEFAULT_CATEGORIES = ['Chhungkua', 'AVS', 'Thiante & Welfare'] as const;
 
 function reindexGroups(list: PhotoOrderGroup[]): PhotoOrderGroup[] {
   return list.map((item, idx) => ({ ...item, order: idx + 1 }));
@@ -86,7 +86,8 @@ export function PhotoOrderList() {
   const [editingOrder, setEditingOrder] = useState<number | null>(null);
   const [formName, setFormName] = useState('');
   const [formNumber, setFormNumber] = useState('');
-  const [formCategory, setFormCategory] = useState<PhotoCategory>('Chhungkua');
+  const [formCategory, setFormCategory] = useState<string>('Chhungkua');
+  const [customCategory, setCustomCategory] = useState<string>('');
 
   useEffect(() => {
     try {
@@ -104,11 +105,23 @@ export function PhotoOrderList() {
     }
   }, [pinnedOrders]);
 
+  const customCategoriesInUse = useMemo(() => {
+    const baseSet = new Set<string>(DEFAULT_CATEGORIES);
+    const extras = new Set<string>();
+    for (const g of groups) {
+      for (const c of g.categories) {
+        if (c && !baseSet.has(c)) extras.add(c);
+      }
+    }
+    return Array.from(extras);
+  }, [groups]);
+
   const filterOptions: { value: FilterOption; label: string }[] = [
     { value: 'All', label: `All (${groups.length})` },
     { value: 'Chhungkua', label: 'Chhungkua' },
     { value: 'AVS', label: 'AVS' },
     { value: 'Thiante & Welfare', label: 'Thiante & Welfare' },
+    ...customCategoriesInUse.map((c) => ({ value: c, label: c })),
   ];
 
   const togglePin = (order: number) => {
@@ -149,6 +162,7 @@ export function PhotoOrderList() {
     setFormName('');
     setFormNumber(String(groups.length + 1));
     setFormCategory('Chhungkua');
+    setCustomCategory('');
   };
 
   const openEditModal = (group: PhotoOrderGroup) => {
@@ -156,13 +170,23 @@ export function PhotoOrderList() {
     setEditingOrder(group.order);
     setFormName(group.name);
     setFormNumber(String(group.order));
-    setFormCategory(group.categories[0] ?? 'Chhungkua');
+    const currentCat = group.categories[0] ?? 'Chhungkua';
+    if ((DEFAULT_CATEGORIES as readonly string[]).includes(currentCat)) {
+      setFormCategory(currentCat);
+      setCustomCategory('');
+    } else {
+      setFormCategory('Other');
+      setCustomCategory(currentCat);
+    }
   };
 
   const handleSaveEditor = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmedName = formName.trim();
     if (!trimmedName) return;
+
+    const finalCategory =
+      formCategory === 'Other' ? customCategory.trim() || 'Other' : formCategory;
 
     const targetPos = Math.max(
       1,
@@ -177,7 +201,7 @@ export function PhotoOrderList() {
       next.splice(targetPos - 1, 0, {
         order: targetPos,
         name: trimmedName,
-        categories: [formCategory],
+        categories: [finalCategory],
       });
       setGroups(reindexGroups(next));
     } else if (editorMode === 'edit' && editingOrder !== null) {
@@ -188,7 +212,7 @@ export function PhotoOrderList() {
         next.splice(targetPos - 1, 0, {
           ...removed,
           name: trimmedName,
-          categories: [formCategory],
+          categories: [finalCategory],
         });
         setGroups(reindexGroups(next));
       }
@@ -612,15 +636,27 @@ export function PhotoOrderList() {
             </label>
             <select
               value={formCategory}
-              onChange={(e) => setFormCategory(e.target.value as PhotoCategory)}
+              onChange={(e) => setFormCategory(e.target.value)}
               className="mt-1 w-full rounded-xl border border-[#C5A059]/50 bg-[#FAF6EE] px-3.5 py-2 text-sm text-[#0D261E] focus:border-[#C5A059] focus:outline-none"
             >
-              {CATEGORIES.map((cat) => (
+              {DEFAULT_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
                 </option>
               ))}
+              <option value="Other">Other</option>
             </select>
+
+            {formCategory === 'Other' && (
+              <input
+                type="text"
+                required
+                value={customCategory}
+                onChange={(e) => setCustomCategory(e.target.value)}
+                placeholder="Enter custom category..."
+                className="mt-2.5 w-full rounded-xl border border-[#C5A059]/50 bg-[#FAF6EE] px-3.5 py-2 text-sm text-[#0D261E] placeholder:text-[#5C5549]/60 focus:border-[#C5A059] focus:outline-none"
+              />
+            )}
 
             <div className="mt-5 flex gap-2">
               <button
