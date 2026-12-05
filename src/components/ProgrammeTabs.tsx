@@ -14,13 +14,7 @@ export function ProgrammeTabs() {
     >
       <div className="mx-auto max-w-2xl">
         {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6 }}
-          className="mb-8 text-center"
-        >
+        <div className="mb-8 text-center">
           <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.3em] text-[#D4AF37] uppercase">
             <Sparkles className="h-3.5 w-3.5" />
             <span>Order of Events</span>
@@ -33,13 +27,13 @@ export function ProgrammeTabs() {
             <span className="h-1.5 w-1.5 rotate-45 bg-[#D4AF37]" />
             <span className="h-px w-12 bg-[#D4AF37]/45" />
           </div>
-        </motion.div>
+        </div>
 
-        {/* Tab Selector with Glowing Active Tab Transition */}
+        {/* Tab Selector (zero backdrop-blur for 60fps scroll) */}
         <div
           role="tablist"
           aria-label="Wedding programme schedule"
-          className="relative mb-6 grid grid-cols-2 rounded-2xl border border-[#D4AF37]/35 bg-[#091712]/70 p-1.5 shadow-[inset_0_1px_0_rgba(212,175,55,0.15)] backdrop-blur-md"
+          className="relative mb-6 grid grid-cols-2 rounded-2xl border border-[#D4AF37]/35 bg-[#091712] p-1.5"
         >
           {PROGRAMME_TABS.map((tab) => {
             const isActive = tab.id === activeId;
@@ -58,7 +52,7 @@ export function ProgrammeTabs() {
                   <motion.div
                     layoutId="programme-tab-bg"
                     transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                    className="absolute inset-0 rounded-xl bg-gradient-to-b from-[#F3E2A9] via-[#D4AF37] to-[#B68F40] shadow-[0_0_24px_rgba(212,175,55,0.45)]"
+                    className="absolute inset-0 rounded-xl bg-gradient-to-b from-[#F3E2A9] via-[#D4AF37] to-[#B68F40]"
                   />
                 )}
                 <span className="relative z-10 block text-xs font-bold tracking-wide sm:text-sm">
@@ -77,16 +71,16 @@ export function ProgrammeTabs() {
         </div>
 
         {/* Royal Emerald-and-Gold Framed Luxury Card */}
-        <div className="relative overflow-hidden rounded-3xl border border-[#D4AF37]/50 bg-gradient-to-b from-[#132C24]/95 to-[#0A1914]/95 p-6 shadow-[0_22px_55px_rgba(0,0,0,0.42)] backdrop-blur-md sm:p-9">
+        <div className="relative overflow-hidden rounded-3xl border border-[#D4AF37]/50 bg-[#0D221B] p-6 shadow-[0_18px_42px_rgba(0,0,0,0.35)] sm:p-9">
           <div className="pointer-events-none absolute inset-2.5 rounded-2xl border border-[#D4AF37]/20" />
 
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab.id}
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.28, ease: 'easeOut' }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.24, ease: 'easeOut' }}
               className="relative z-10"
             >
               {/* Venue & Time Banner */}
@@ -105,7 +99,7 @@ export function ProgrammeTabs() {
               <ol className="relative space-y-5 before:absolute before:top-3 before:bottom-3 before:left-[17px] before:w-px before:bg-gradient-to-b before:from-[#D4AF37]/75 before:via-[#D4AF37]/35 before:to-transparent">
                 {activeTab.items.map((item) => (
                   <li key={item.step} className="relative flex items-start gap-4 pl-1">
-                    <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/75 bg-gradient-to-br from-[#D4AF37] to-[#9B7528] font-serif text-sm font-bold text-[#0F241D] shadow-[0_0_14px_rgba(212,175,55,0.3)]">
+                    <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/75 bg-gradient-to-br from-[#D4AF37] to-[#9B7528] font-serif text-sm font-bold text-[#0F241D]">
                       {item.step}
                     </span>
                     <div className="flex-1 pt-0.5">

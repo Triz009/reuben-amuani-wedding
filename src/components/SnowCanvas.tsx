@@ -8,7 +8,8 @@ interface SnowCanvasProps {
 interface Snowflake {
   x: number;
   y: number;
-  size: number; // 14px to 34px
+  size: number;
+  spriteIdx: number;
   speedY: number;
   speedX: number;
   swayPhase: number;
@@ -17,88 +18,100 @@ interface Snowflake {
   rotation: number;
   rotSpeed: number;
   opacity: number;
-  isGold: boolean;
-  twinklePhase: number;
 }
 
-function drawHexDendriticSnowflake(
-  ctx: CanvasRenderingContext2D,
-  radius: number,
+const MAX_FLAKES = 38;
+const SPRITE_SIZE = 72; // High-res offscreen sprite canvas size
+
+function createSnowflakeSprite(
   coreColor: string,
-  outlineColor: string,
-  lineWidth: number
-) {
-  const drawShape = (stroke: string, width: number) => {
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = width;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
+  rimColor: string,
+  accentGold: boolean
+): HTMLCanvasElement {
+  const off = document.createElement('canvas');
+  off.width = SPRITE_SIZE;
+  off.height = SPRITE_SIZE;
+  const octx = off.getContext('2d');
+  if (!octx) return off;
+
+  const cx = SPRITE_SIZE / 2;
+  const cy = SPRITE_SIZE / 2;
+  const radius = SPRITE_SIZE * 0.4;
+
+  octx.translate(cx, cy);
+  octx.lineCap = 'round';
+  octx.lineJoin = 'round';
+
+  const strokeCrystal = (color: string, width: number) => {
+    octx.strokeStyle = color;
+    octx.lineWidth = width;
 
     // Central crystal hexagon
     const hexR = radius * 0.24;
-    ctx.beginPath();
+    octx.beginPath();
     for (let i = 0; i < 6; i++) {
       const angle = (i * Math.PI) / 3 - Math.PI / 6;
       const hx = Math.cos(angle) * hexR;
       const hy = Math.sin(angle) * hexR;
-      if (i === 0) ctx.moveTo(hx, hy);
-      else ctx.lineTo(hx, hy);
+      if (i === 0) octx.moveTo(hx, hy);
+      else octx.lineTo(hx, hy);
     }
-    ctx.closePath();
-    ctx.stroke();
+    octx.closePath();
+    octx.stroke();
 
-    // 6 branched dendritic arms
+    // 6 dendritic arms
     for (let arm = 0; arm < 6; arm++) {
-      ctx.save();
-      ctx.rotate((arm * Math.PI) / 3);
+      octx.save();
+      octx.rotate((arm * Math.PI) / 3);
 
-      // Main spine
-      ctx.beginPath();
-      ctx.moveTo(0, -hexR * 0.85);
-      ctx.lineTo(0, -radius);
-      ctx.stroke();
+      octx.beginPath();
+      octx.moveTo(0, -hexR * 0.85);
+      octx.lineTo(0, -radius);
+      octx.stroke();
 
-      // Inner V-branches
       const b1 = radius * 0.46;
       const b1Len = radius * 0.3;
-      ctx.beginPath();
-      ctx.moveTo(0, -b1);
-      ctx.lineTo(-b1Len * 0.74, -(b1 + b1Len * 0.68));
-      ctx.moveTo(0, -b1);
-      ctx.lineTo(b1Len * 0.74, -(b1 + b1Len * 0.68));
-      ctx.stroke();
+      octx.beginPath();
+      octx.moveTo(0, -b1);
+      octx.lineTo(-b1Len * 0.74, -(b1 + b1Len * 0.68));
+      octx.moveTo(0, -b1);
+      octx.lineTo(b1Len * 0.74, -(b1 + b1Len * 0.68));
+      octx.stroke();
 
-      // Outer V-branches
       const b2 = radius * 0.74;
       const b2Len = radius * 0.21;
-      ctx.beginPath();
-      ctx.moveTo(0, -b2);
-      ctx.lineTo(-b2Len * 0.74, -(b2 + b2Len * 0.68));
-      ctx.moveTo(0, -b2);
-      ctx.lineTo(b2Len * 0.74, -(b2 + b2Len * 0.68));
-      ctx.stroke();
+      octx.beginPath();
+      octx.moveTo(0, -b2);
+      octx.lineTo(-b2Len * 0.74, -(b2 + b2Len * 0.68));
+      octx.moveTo(0, -b2);
+      octx.lineTo(b2Len * 0.74, -(b2 + b2Len * 0.68));
+      octx.stroke();
 
-      ctx.restore();
+      octx.restore();
     }
   };
 
-  // Dual-layer high-contrast outline + crisp icy core
-  drawShape(outlineColor, lineWidth + 1.3);
-  drawShape(coreColor, lineWidth);
+  // Rim stroke first, then crisp core (pre-baked once on mount — zero per-frame shadowBlur)
+  strokeCrystal(rimColor, 4.4);
+  strokeCrystal(coreColor, 2.2);
+
+  if (accentGold) {
+    octx.fillStyle = 'rgba(212, 175, 55, 0.75)';
+    octx.beginPath();
+    octx.arc(0, 0, 2.2, 0, Math.PI * 2);
+    octx.fill();
+  }
+
+  return off;
 }
 
 export function SnowCanvas({ paused, variant = 'ivory' }: SnowCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pausedRef = useRef(paused);
-  const variantRef = useRef(variant);
 
   useEffect(() => {
     pausedRef.current = paused;
   }, [paused]);
-
-  useEffect(() => {
-    variantRef.current = variant;
-  }, [variant]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -106,32 +119,38 @@ export function SnowCanvas({ paused, variant = 'ivory' }: SnowCanvasProps) {
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
+    // Pre-render 3 crisp high-contrast 6-pointed snowflake sprites once
+    const sprites = [
+      createSnowflakeSprite('rgba(255, 255, 255, 0.96)', 'rgba(13, 38, 30, 0.34)', false),
+      createSnowflakeSprite('rgba(255, 255, 255, 0.94)', 'rgba(197, 160, 89, 0.5)', true),
+      createSnowflakeSprite('rgba(252, 246, 224, 0.95)', 'rgba(13, 38, 30, 0.28)', true),
+    ];
+
     let animationFrameId = 0;
     let width = window.innerWidth;
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const createFlake = (randomY: boolean): Snowflake => {
-      const size = 14 + Math.random() * 20; // 14px to 34px unmistakably crystalline
+      const size = 16 + Math.random() * 18;
       return {
         x: Math.random() * width,
-        y: randomY ? Math.random() * height : -40 - Math.random() * 40,
+        y: randomY ? Math.random() * height : -38 - Math.random() * 40,
         size,
-        speedY: 0.45 + (size / 34) * 0.7 + Math.random() * 0.25,
-        speedX: (Math.random() - 0.5) * 0.28,
+        spriteIdx: Math.floor(Math.random() * sprites.length),
+        speedY: 0.42 + (size / 34) * 0.65 + Math.random() * 0.22,
+        speedX: (Math.random() - 0.5) * 0.25,
         swayPhase: Math.random() * Math.PI * 2,
-        swaySpeed: 0.008 + Math.random() * 0.014,
-        swayAmp: 0.4 + Math.random() * 0.65,
+        swaySpeed: 0.008 + Math.random() * 0.013,
+        swayAmp: 0.35 + Math.random() * 0.55,
         rotation: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.013,
-        opacity: 0.62 + Math.random() * 0.32,
-        isGold: Math.random() < 0.25,
-        twinklePhase: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.012,
+        opacity: 0.65 + Math.random() * 0.3,
       };
     };
 
     const getTargetCount = (w: number, h: number) =>
-      Math.min(46, Math.max(24, Math.floor((w * h) / 28000)));
+      Math.min(MAX_FLAKES, Math.max(20, Math.floor((w * h) / 32000)));
 
     let flakes: Snowflake[] = Array.from({ length: getTargetCount(width, height) }, () =>
       createFlake(true)
@@ -166,12 +185,10 @@ export function SnowCanvas({ paused, variant = 'ivory' }: SnowCanvasProps) {
       }
 
       ctx.clearRect(0, 0, width, height);
-      const isEmerald = variantRef.current === 'emerald';
 
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
         f.swayPhase += f.swaySpeed;
-        f.twinklePhase += 0.022;
         f.rotation += f.rotSpeed;
         f.y += f.speedY;
         f.x += f.speedX + Math.sin(f.swayPhase) * f.swayAmp;
@@ -183,37 +200,12 @@ export function SnowCanvas({ paused, variant = 'ivory' }: SnowCanvasProps) {
         if (f.x > width + 36) f.x = -36;
         if (f.x < -36) f.x = width + 36;
 
-        const twinkle = 0.82 + 0.18 * Math.sin(f.twinklePhase);
-        const alpha = Math.min(0.95, f.opacity * twinkle);
-
+        const half = f.size * 0.5;
         ctx.save();
+        ctx.globalAlpha = f.opacity;
         ctx.translate(f.x, f.y);
         ctx.rotate(f.rotation);
-
-        // Subtle slate-blue & champagne-gold drop shadow
-        ctx.shadowBlur = 5;
-        ctx.shadowColor = f.isGold
-          ? 'rgba(197, 160, 89, 0.45)'
-          : isEmerald
-            ? 'rgba(197, 160, 89, 0.35)'
-            : 'rgba(15, 36, 29, 0.35)';
-
-        const coreColor = f.isGold
-          ? `rgba(250, 236, 185, ${alpha})`
-          : `rgba(255, 255, 255, ${Math.max(0.85, alpha)})`;
-
-        const outlineColor = isEmerald
-          ? f.isGold
-            ? 'rgba(197, 160, 89, 0.42)'
-            : 'rgba(15, 36, 29, 0.45)'
-          : f.isGold
-            ? 'rgba(156, 118, 44, 0.42)'
-            : 'rgba(108, 128, 148, 0.42)';
-
-        const radius = f.size * 0.5;
-        const lineWidth = Math.max(1.05, f.size * 0.055);
-        drawHexDendriticSnowflake(ctx, radius, coreColor, outlineColor, lineWidth);
-
+        ctx.drawImage(sprites[f.spriteIdx], -half, -half, f.size, f.size);
         ctx.restore();
       }
 
@@ -226,7 +218,7 @@ export function SnowCanvas({ paused, variant = 'ivory' }: SnowCanvasProps) {
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', resize);
     };
-  }, []);
+  }, [variant]);
 
   return (
     <canvas

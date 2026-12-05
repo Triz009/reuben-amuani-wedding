@@ -9,111 +9,152 @@ interface MusicPlayerProps {
   onToggleSnow: () => void;
 }
 
-// Note frequencies in Hz (D Major)
-const N = {
-  D1: 36.71,
-  F1s: 46.25,
-  G1: 49.0,
-  A1: 55.0,
-  B1: 61.74,
-  D2: 73.42,
-  F2s: 92.5,
-  G2: 98.0,
-  A2: 110.0,
-  B2: 123.47,
-  C3s: 138.59,
+// Note frequencies in Hz (F Major / C Major)
+const P = {
+  Bb2: 116.54,
+  C3: 130.81,
   D3: 146.83,
   E3: 164.81,
-  F3s: 185.0,
+  F3: 174.61,
   G3: 196.0,
   A3: 220.0,
-  B3: 246.94,
-  C4s: 277.18,
+  Bb3: 233.08,
+  C4: 261.63,
   D4: 293.66,
   E4: 329.63,
-  F4s: 369.99,
+  F4: 349.23,
   G4: 392.0,
   A4: 440.0,
-  B4: 493.88,
-  C5s: 554.37,
+  Bb4: 466.16,
+  C5: 523.25,
   D5: 587.33,
-  E5: 659.25,
-  F5s: 739.99,
-  G5: 783.99,
-  A5: 880.0,
 } as const;
 
-interface CanonBar {
-  bass: number;
-  arp: [number, number, number, number]; // 4 eighth/quarter harp-piano arpeggio notes
-  leadTheme1: [number, number]; // Iconic quarter-note Canon melody (2 beats per chord)
-  leadTheme2: [number, number, number, number]; // Flowing eighth-note variation
-  leadTheme3: [number, number, number, number, number, number, number, number]; // Sixteenth-note variation
+interface MelodyEvent {
+  step: number; // 0..11 within a 12-substep (6/8 + 6/8) bar
+  freq: number;
+  duration: number; // seconds
+  velocity: number;
 }
 
-// Pachelbel's Canon in D — 8-bar ground bass: D -> A -> B -> F# -> G -> D -> G -> A
-const CANON_BARS: CanonBar[] = [
+interface AveMariaBar {
+  lh: number[]; // 12 flowing sixteenth-note triplet accompaniment notes
+  rh: MelodyEvent[];
+  rubatoMs?: number; // subtle expressive tempo breathing
+}
+
+// Franz Schubert — "Ave Maria" (Op. 52, No. 6) in F Major, Andante (~56 BPM, 6/8)
+const AVE_MARIA_SCORE: AveMariaBar[] = [
+  // Intro / Bar 1: F Major rolling prelude
   {
-    bass: N.D2,
-    arp: [N.D3, N.A3, N.D4, N.F4s],
-    leadTheme1: [N.F5s, N.F5s],
-    leadTheme2: [N.D5, N.C5s, N.D5, N.F4s],
-    leadTheme3: [N.F5s, N.G5, N.F5s, N.E5, N.D5, N.C5s, N.D5, N.F5s],
+    lh: [P.F3, P.A3, P.C4, P.F4, P.C4, P.A3, P.F3, P.A3, P.C4, P.F4, P.C4, P.A3],
+    rh: [{ step: 0, freq: P.A4, duration: 2.2, velocity: 0.7 }],
+    rubatoMs: 8,
   },
+  // Bar 2: F Major — "A - ve Ma - ri - a" (C5 held -> Bb4 - A4 - D5 - C5)
   {
-    bass: N.A1,
-    arp: [N.A2, N.E3, N.A3, N.C4s],
-    leadTheme1: [N.E5, N.E5],
-    leadTheme2: [N.A4, N.B4, N.C5s, N.E5],
-    leadTheme3: [N.E5, N.F5s, N.E5, N.D5, N.C5s, N.B4, N.A4, N.E5],
+    lh: [P.F3, P.A3, P.C4, P.F4, P.C4, P.A3, P.F3, P.A3, P.C4, P.F4, P.C4, P.A3],
+    rh: [
+      { step: 0, freq: P.C5, duration: 1.5, velocity: 0.92 },
+      { step: 6, freq: P.Bb4, duration: 0.65, velocity: 0.78 },
+      { step: 8, freq: P.A4, duration: 0.65, velocity: 0.8 },
+      { step: 10, freq: P.D5, duration: 0.65, velocity: 0.88 },
+    ],
+    rubatoMs: 6,
   },
+  // Bar 3: Gm7/F -> C7/E — "C5 -> Bb4 - A4 - G4 - A4 - Bb4 - G4"
   {
-    bass: N.B1,
-    arp: [N.B2, N.F3s, N.B3, N.D4],
-    leadTheme1: [N.D5, N.D5],
-    leadTheme2: [N.F4s, N.B4, N.D5, N.F5s],
-    leadTheme3: [N.D5, N.E5, N.D5, N.C5s, N.B4, N.A4, N.B4, N.D5],
+    lh: [P.F3, P.Bb3, P.D4, P.G4, P.D4, P.Bb3, P.E3, P.Bb3, P.C4, P.G4, P.C4, P.Bb3],
+    rh: [
+      { step: 0, freq: P.C5, duration: 1.15, velocity: 0.88 },
+      { step: 4, freq: P.Bb4, duration: 0.55, velocity: 0.76 },
+      { step: 6, freq: P.A4, duration: 0.55, velocity: 0.78 },
+      { step: 8, freq: P.G4, duration: 0.55, velocity: 0.75 },
+      { step: 10, freq: P.A4, duration: 0.5, velocity: 0.77 },
+      { step: 11, freq: P.Bb4, duration: 0.5, velocity: 0.79 },
+    ],
+    rubatoMs: 10,
   },
+  // Bar 4: C7 -> F — "G4 -> F4" gentle phrase resolution
   {
-    bass: N.F1s,
-    arp: [N.F2s, N.C3s, N.F3s, N.A3],
-    leadTheme1: [N.C5s, N.C5s],
-    leadTheme2: [N.A4, N.F4s, N.C5s, N.A4],
-    leadTheme3: [N.C5s, N.D5, N.C5s, N.B4, N.A4, N.G4, N.F4s, N.A4],
+    lh: [P.C3, P.G3, P.Bb3, P.E4, P.Bb3, P.G3, P.F3, P.A3, P.C4, P.F4, P.C4, P.A3],
+    rh: [
+      { step: 0, freq: P.G4, duration: 1.15, velocity: 0.8 },
+      { step: 6, freq: P.F4, duration: 1.9, velocity: 0.84 },
+    ],
+    rubatoMs: 14,
   },
+  // Bar 5: F Major — Second phrase ("A4 held -> G4 - F4 - C5 - A4")
   {
-    bass: N.G1,
-    arp: [N.G2, N.D3, N.G3, N.B3],
-    leadTheme1: [N.B4, N.B4],
-    leadTheme2: [N.G4, N.B4, N.D5, N.G5],
-    leadTheme3: [N.B4, N.C5s, N.D5, N.B4, N.G4, N.B4, N.D5, N.G5],
+    lh: [P.F3, P.A3, P.C4, P.F4, P.C4, P.A3, P.D3, P.A3, P.D4, P.F4, P.D4, P.A3],
+    rh: [
+      { step: 0, freq: P.A4, duration: 1.4, velocity: 0.86 },
+      { step: 6, freq: P.G4, duration: 0.6, velocity: 0.76 },
+      { step: 8, freq: P.F4, duration: 0.6, velocity: 0.78 },
+      { step: 10, freq: P.C5, duration: 0.7, velocity: 0.88 },
+    ],
+    rubatoMs: 6,
   },
+  // Bar 6: Bb -> C7 — "A4 -> G4 - F4 - E4 - G4 - C5 - Bb4"
   {
-    bass: N.D1,
-    arp: [N.D3, N.F3s, N.A3, N.D4],
-    leadTheme1: [N.A4, N.A4],
-    leadTheme2: [N.F4s, N.A4, N.D5, N.F5s],
-    leadTheme3: [N.F5s, N.E5, N.D5, N.A4, N.F4s, N.A4, N.D5, N.F5s],
+    lh: [P.Bb2, P.F3, P.Bb3, P.D4, P.Bb3, P.F3, P.C3, P.G3, P.Bb3, P.E4, P.Bb3, P.G3],
+    rh: [
+      { step: 0, freq: P.A4, duration: 1.05, velocity: 0.84 },
+      { step: 4, freq: P.G4, duration: 0.55, velocity: 0.76 },
+      { step: 6, freq: P.F4, duration: 0.55, velocity: 0.74 },
+      { step: 8, freq: P.E4, duration: 0.55, velocity: 0.72 },
+      { step: 10, freq: P.G4, duration: 0.6, velocity: 0.78 },
+    ],
+    rubatoMs: 10,
   },
+  // Bar 7: F -> Bb -> C7 — "C5 -> D5 - C5 - Bb4 - A4 - G4"
   {
-    bass: N.G1,
-    arp: [N.G2, N.D3, N.G3, N.B3],
-    leadTheme1: [N.B4, N.B4],
-    leadTheme2: [N.G4, N.B4, N.D5, N.B4],
-    leadTheme3: [N.G5, N.F5s, N.E5, N.D5, N.B4, N.D5, N.G5, N.D5],
+    lh: [P.F3, P.A3, P.C4, P.F4, P.C4, P.A3, P.C3, P.G3, P.Bb3, P.E4, P.Bb3, P.G3],
+    rh: [
+      { step: 0, freq: P.C5, duration: 1.2, velocity: 0.9 },
+      { step: 4, freq: P.D5, duration: 0.6, velocity: 0.86 },
+      { step: 6, freq: P.C5, duration: 0.6, velocity: 0.82 },
+      { step: 8, freq: P.Bb4, duration: 0.6, velocity: 0.78 },
+      { step: 10, freq: P.A4, duration: 0.65, velocity: 0.76 },
+    ],
+    rubatoMs: 12,
   },
+  // Bar 8: Gm7 -> C7 -> F — Warm cadence ("G4 - A4 - Bb4 - G4 - F4")
   {
-    bass: N.A1,
-    arp: [N.A2, N.E3, N.A3, N.C4s],
-    leadTheme1: [N.C5s, N.C5s],
-    leadTheme2: [N.E5, N.C5s, N.A4, N.E5],
-    leadTheme3: [N.E5, N.D5, N.C5s, N.B4, N.A4, N.B4, N.C5s, N.E5],
+    lh: [P.F3, P.Bb3, P.D4, P.E4, P.Bb3, P.G3, P.F3, P.A3, P.C4, P.F4, P.C4, P.A3],
+    rh: [
+      { step: 0, freq: P.G4, duration: 0.65, velocity: 0.76 },
+      { step: 2, freq: P.A4, duration: 0.65, velocity: 0.78 },
+      { step: 4, freq: P.Bb4, duration: 0.7, velocity: 0.8 },
+      { step: 6, freq: P.G4, duration: 0.75, velocity: 0.74 },
+      { step: 8, freq: P.F4, duration: 2.2, velocity: 0.85 },
+    ],
+    rubatoMs: 18,
   },
 ];
 
-// 16th-note tick every 260ms -> 8 ticks per chord (~2.08s per chord, ~16.6s per 8-bar cycle)
-const SUB_STEP_MS = 260;
+const BASE_TRIPLET_MS = 185; // ~54-56 BPM Andante 6/8
 const TARGET_VOLUME = 0.45;
+
+function createCathedralImpulse(ctx: AudioContext, durationSec = 2.4, decay = 2.6): AudioBuffer {
+  const sampleRate = ctx.sampleRate;
+  const length = Math.floor(sampleRate * durationSec);
+  const impulse = ctx.createBuffer(2, length, sampleRate);
+
+  for (let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch);
+    let lp = 0;
+    for (let i = 0; i < length; i++) {
+      const t = i / length;
+      const env = Math.pow(1 - t, decay);
+      const white = Math.random() * 2 - 1;
+      // Warm low-pass smoothing on hall tail
+      lp = lp * 0.76 + white * 0.24;
+      data[i] = lp * env;
+    }
+  }
+  return impulse;
+}
 
 export function MusicPlayer({
   visible,
@@ -125,8 +166,8 @@ export function MusicPlayer({
   const masterGainRef = useRef<GainNode | null>(null);
   const dryBusRef = useRef<GainNode | null>(null);
   const wetBusRef = useRef<GainNode | null>(null);
-  const schedulerRef = useRef<number | null>(null);
-  const tickRef = useRef(0);
+  const timerRef = useRef<number | null>(null);
+  const stepCounterRef = useRef(0);
   const isPlayingRef = useRef(false);
 
   const [isPlaying, setIsPlaying] = useState(false);
@@ -144,46 +185,23 @@ export function MusicPlayer({
     masterGain.connect(ctx.destination);
 
     const dryBus = ctx.createGain();
-    dryBus.gain.setValueAtTime(0.7, ctx.currentTime);
+    dryBus.gain.setValueAtTime(0.74, ctx.currentTime);
     dryBus.connect(masterGain);
 
-    // Lush cathedral-style stereo reverb via dual cross-fed filtered delays
+    // Stereo cathedral hall convolution reverb
     const wetBus = ctx.createGain();
-    wetBus.gain.setValueAtTime(0.45, ctx.currentTime);
+    wetBus.gain.setValueAtTime(0.38, ctx.currentTime);
 
-    const delayL = ctx.createDelay(1.2);
-    const delayR = ctx.createDelay(1.2);
-    delayL.delayTime.setValueAtTime(0.32, ctx.currentTime);
-    delayR.delayTime.setValueAtTime(0.46, ctx.currentTime);
+    const convolver = ctx.createConvolver();
+    convolver.buffer = createCathedralImpulse(ctx, 2.4, 2.6);
 
-    const fbL = ctx.createGain();
-    const fbR = ctx.createGain();
-    fbL.gain.setValueAtTime(0.4, ctx.currentTime);
-    fbR.gain.setValueAtTime(0.4, ctx.currentTime);
+    const wetFilter = ctx.createBiquadFilter();
+    wetFilter.type = 'lowpass';
+    wetFilter.frequency.setValueAtTime(2200, ctx.currentTime);
 
-    const dampL = ctx.createBiquadFilter();
-    const dampR = ctx.createBiquadFilter();
-    dampL.type = 'lowpass';
-    dampR.type = 'lowpass';
-    dampL.frequency.setValueAtTime(1850, ctx.currentTime);
-    dampR.frequency.setValueAtTime(1650, ctx.currentTime);
-
-    const merger = ctx.createChannelMerger(2);
-
-    wetBus.connect(delayL);
-    wetBus.connect(delayR);
-
-    delayL.connect(dampL);
-    dampL.connect(fbL);
-    fbL.connect(delayR);
-
-    delayR.connect(dampR);
-    dampR.connect(fbR);
-    fbR.connect(delayL);
-
-    dampL.connect(merger, 0, 0);
-    dampR.connect(merger, 0, 1);
-    merger.connect(masterGain);
+    wetBus.connect(convolver);
+    convolver.connect(wetFilter);
+    wetFilter.connect(masterGain);
 
     ctxRef.current = ctx;
     masterGainRef.current = masterGain;
@@ -193,176 +211,100 @@ export function MusicPlayer({
     return ctx;
   }, []);
 
-  // Warm cello/string bassline
-  const playCelloBass = useCallback((freq: number, durationSec: number) => {
-    const ctx = ctxRef.current;
-    const dryBus = dryBusRef.current;
-    const wetBus = wetBusRef.current;
-    if (!ctx || !dryBus || !wetBus) return;
+  // Warm Grand Piano Voice: fundamental + soft 2nd/3rd harmonics + velocity-sensitive low-pass
+  const playGrandPianoNote = useCallback(
+    (freq: number, peakGain: number, durationSec: number, velocity = 0.8) => {
+      const ctx = ctxRef.current;
+      const dryBus = dryBusRef.current;
+      const wetBus = wetBusRef.current;
+      if (!ctx || !dryBus || !wetBus) return;
 
-    const now = ctx.currentTime;
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const filter = ctx.createBiquadFilter();
-    const gain = ctx.createGain();
+      const now = ctx.currentTime;
 
-    osc1.type = 'sawtooth';
-    osc1.frequency.setValueAtTime(freq, now);
-    osc2.type = 'triangle';
-    osc2.frequency.setValueAtTime(freq * 2, now); // Octave warmth
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const osc3 = ctx.createOscillator();
 
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(340, now);
+      const g1 = ctx.createGain();
+      const g2 = ctx.createGain();
+      const g3 = ctx.createGain();
 
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.16, now + 0.18);
-    gain.gain.setValueAtTime(0.14, now + durationSec - 0.35);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+      const filter = ctx.createBiquadFilter();
+      const envGain = ctx.createGain();
 
-    osc1.connect(filter);
-    osc2.connect(filter);
-    filter.connect(gain);
-    gain.connect(dryBus);
-    gain.connect(wetBus);
+      osc1.type = 'triangle';
+      osc1.frequency.setValueAtTime(freq, now);
 
-    osc1.start(now);
-    osc2.start(now);
-    osc1.stop(now + durationSec + 0.05);
-    osc2.stop(now + durationSec + 0.05);
-  }, []);
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(freq * 2.0006, now);
 
-  // Expressive grand piano / harp arpeggio accompaniment
-  const playHarpPiano = useCallback((freq: number, velocity: number, durationSec: number) => {
-    const ctx = ctxRef.current;
-    const dryBus = dryBusRef.current;
-    const wetBus = wetBusRef.current;
-    if (!ctx || !dryBus || !wetBus) return;
+      osc3.type = 'sine';
+      osc3.frequency.setValueAtTime(freq * 3.0012, now);
 
-    const now = ctx.currentTime;
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const filter = ctx.createBiquadFilter();
-    const gain = ctx.createGain();
+      g1.gain.setValueAtTime(0.72, now);
+      g2.gain.setValueAtTime(0.22 * velocity, now);
+      g3.gain.setValueAtTime(0.06 * velocity, now);
 
-    osc1.type = 'triangle';
-    osc1.frequency.setValueAtTime(freq, now);
-    osc2.type = 'sine';
-    osc2.frequency.setValueAtTime(freq * 2.001, now);
+      // Velocity-sensitive low-pass filter envelope (warm felt-hammer strike -> mellow decay)
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1150 + velocity * 1450, now);
+      filter.frequency.exponentialRampToValueAtTime(420, now + Math.min(durationSec, 1.8));
 
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1600 + velocity * 700, now);
-    filter.frequency.exponentialRampToValueAtTime(620, now + durationSec);
+      // Gentle hammer attack + sustain-pedal decay
+      envGain.gain.setValueAtTime(0.0001, now);
+      envGain.gain.linearRampToValueAtTime(peakGain, now + 0.016);
+      envGain.gain.exponentialRampToValueAtTime(peakGain * 0.45, now + 0.28);
+      envGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
 
-    const peak = 0.12 * velocity;
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(peak, now + 0.018);
-    gain.gain.exponentialRampToValueAtTime(peak * 0.38, now + 0.28);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+      osc1.connect(g1);
+      osc2.connect(g2);
+      osc3.connect(g3);
+      g1.connect(filter);
+      g2.connect(filter);
+      g3.connect(filter);
+      filter.connect(envGain);
 
-    osc1.connect(filter);
-    osc2.connect(filter);
-    filter.connect(gain);
-    gain.connect(dryBus);
-    gain.connect(wetBus);
+      envGain.connect(dryBus);
+      envGain.connect(wetBus);
 
-    osc1.start(now);
-    osc2.start(now);
-    osc1.stop(now + durationSec + 0.05);
-    osc2.stop(now + durationSec + 0.05);
-  }, []);
+      const stopAt = now + durationSec + 0.05;
+      osc1.start(now);
+      osc2.start(now);
+      osc3.start(now);
+      osc1.stop(stopAt);
+      osc2.stop(stopAt);
+      osc3.stop(stopAt);
+    },
+    []
+  );
 
-  // Singing violin / music-box bell lead for the iconic Canon in D melody
-  const playCanonLead = useCallback((freq: number, durationSec: number, velocity = 0.85) => {
-    const ctx = ctxRef.current;
-    const dryBus = dryBusRef.current;
-    const wetBus = wetBusRef.current;
-    if (!ctx || !dryBus || !wetBus) return;
-
-    const now = ctx.currentTime;
-    const oscBell = ctx.createOscillator();
-    const oscViolin = ctx.createOscillator();
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    const filter = ctx.createBiquadFilter();
-    const gain = ctx.createGain();
-
-    // Music-box bell + soft violin harmonic with gentle vibrato
-    oscBell.type = 'sine';
-    oscBell.frequency.setValueAtTime(freq, now);
-
-    oscViolin.type = 'triangle';
-    oscViolin.frequency.setValueAtTime(freq * 1.0012, now);
-
-    lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(5.2, now);
-    lfoGain.gain.setValueAtTime(1.8, now);
-    lfo.connect(lfoGain);
-    lfoGain.connect(oscViolin.frequency);
-
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(2400, now);
-    filter.frequency.exponentialRampToValueAtTime(1100, now + durationSec);
-
-    const peak = 0.13 * velocity;
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(peak, now + 0.035);
-    gain.gain.exponentialRampToValueAtTime(peak * 0.55, now + durationSec * 0.45);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
-
-    oscBell.connect(filter);
-    oscViolin.connect(filter);
-    filter.connect(gain);
-    gain.connect(dryBus);
-    gain.connect(wetBus);
-
-    lfo.start(now);
-    oscBell.start(now);
-    oscViolin.start(now);
-    lfo.stop(now + durationSec + 0.05);
-    oscBell.stop(now + durationSec + 0.05);
-    oscViolin.stop(now + durationSec + 0.05);
-  }, []);
-
-  const tickCanon = useCallback(() => {
+  const scheduleNextStep = useCallback(() => {
     if (!isPlayingRef.current) return;
 
-    const tick = tickRef.current;
-    const subStep = tick % 8; // 0..7 within one chord bar
-    const barIdx = Math.floor(tick / 8) % CANON_BARS.length;
-    const cycle = Math.floor(tick / (8 * CANON_BARS.length)) % 3; // 0: iconic theme, 1: 8th variation, 2: 16th variation
-    const bar = CANON_BARS[barIdx];
+    const totalStep = stepCounterRef.current;
+    const barIdx = Math.floor(totalStep / 12) % AVE_MARIA_SCORE.length;
+    const subStep = totalStep % 12;
+    const bar = AVE_MARIA_SCORE[barIdx];
 
-    // 1. Cello bassline on beat 0 of every bar
-    if (subStep === 0) {
-      playCelloBass(bar.bass, 2.15);
-    }
+    // Left-hand rolling arpeggio accompaniment (gain ~0.07)
+    const lhFreq = bar.lh[subStep];
+    const lhAccent = subStep === 0 || subStep === 6 ? 1.0 : 0.78;
+    playGrandPianoNote(lhFreq, 0.07 * lhAccent, 1.45, 0.55 * lhAccent);
 
-    // 2. Harp / Piano arpeggio on even substeps (0, 2, 4, 6)
-    if (subStep % 2 === 0) {
-      const arpIdx = subStep / 2;
-      playHarpPiano(bar.arp[arpIdx], arpIdx === 0 ? 0.92 : 0.72, 1.35);
-    }
-
-    // 3. Canon in D singing melody variations
-    if (cycle === 0) {
-      // Iconic slow theme: F#5 -> E5 -> D5 -> C#5 -> B4 -> A4 -> B4 -> C#5
-      if (subStep === 0) {
-        playCanonLead(bar.leadTheme1[0], 1.95, 0.95);
+    // Right-hand singing Ave Maria melody (gain ~0.16)
+    for (let i = 0; i < bar.rh.length; i++) {
+      const m = bar.rh[i];
+      if (m.step === subStep) {
+        playGrandPianoNote(m.freq, 0.16 * m.velocity, m.duration, m.velocity);
       }
-    } else if (cycle === 1) {
-      // Flowing 8th-note variation
-      if (subStep % 2 === 0) {
-        const note = bar.leadTheme2[subStep / 2];
-        playCanonLead(note, 0.95, subStep === 0 ? 0.9 : 0.76);
-      }
-    } else {
-      // Sparkling 16th-note variation
-      const note = bar.leadTheme3[subStep];
-      playCanonLead(note, 0.55, subStep % 2 === 0 ? 0.85 : 0.68);
     }
 
-    tickRef.current = tick + 1;
-  }, [playCanonLead, playCelloBass, playHarpPiano]);
+    stepCounterRef.current = (totalStep + 1) % (AVE_MARIA_SCORE.length * 12);
+
+    // Subtle rubato expression on phrase endings
+    const rubato = subStep >= 8 ? (bar.rubatoMs ?? 0) : 0;
+    timerRef.current = window.setTimeout(scheduleNextStep, BASE_TRIPLET_MS + rubato);
+  }, [playGrandPianoNote]);
 
   const startPlayback = useCallback(
     (fadeSeconds: number) => {
@@ -374,6 +316,11 @@ export function MusicPlayer({
         void ctx.resume();
       }
 
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+
       isPlayingRef.current = true;
       setIsPlaying(true);
 
@@ -382,13 +329,9 @@ export function MusicPlayer({
       masterGain.gain.setValueAtTime(masterGain.gain.value, now);
       masterGain.gain.linearRampToValueAtTime(TARGET_VOLUME, now + fadeSeconds);
 
-      if (schedulerRef.current !== null) {
-        window.clearInterval(schedulerRef.current);
-      }
-      tickCanon();
-      schedulerRef.current = window.setInterval(tickCanon, SUB_STEP_MS);
+      scheduleNextStep();
     },
-    [ensureAudioGraph, tickCanon]
+    [ensureAudioGraph, scheduleNextStep]
   );
 
   const stopPlayback = useCallback(() => {
@@ -398,9 +341,9 @@ export function MusicPlayer({
     isPlayingRef.current = false;
     setIsPlaying(false);
 
-    if (schedulerRef.current !== null) {
-      window.clearInterval(schedulerRef.current);
-      schedulerRef.current = null;
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
     }
 
     if (ctx && masterGain) {
@@ -419,8 +362,8 @@ export function MusicPlayer({
 
   useEffect(() => {
     return () => {
-      if (schedulerRef.current !== null) {
-        window.clearInterval(schedulerRef.current);
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
       }
       if (ctxRef.current) {
         void ctxRef.current.close();
@@ -446,10 +389,10 @@ export function MusicPlayer({
         onClick={onToggleSnow}
         aria-label={snowPaused ? 'Resume falling snow' : 'Pause falling snow'}
         title={snowPaused ? 'Resume snow' : 'Pause snow'}
-        className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition-all duration-300 shadow-sm ${
+        className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border shadow-sm transition-transform duration-200 hover:scale-105 ${
           snowPaused
-            ? 'border-[#C5A059]/30 bg-white/60 text-[#1C1B18]/45 hover:bg-white/80'
-            : 'border-[#C5A059]/60 bg-white/85 text-[#C5A059] hover:bg-white'
+            ? 'border-[#C5A059]/40 bg-[#FAF6EE] text-[#1C1B18]/45 hover:bg-white'
+            : 'border-[#C5A059]/70 bg-[#FFFDF9] text-[#C5A059] hover:bg-white'
         }`}
       >
         <Snowflake className={`h-4 w-4 ${snowPaused ? '' : 'animate-[spin_14s_linear_infinite]'}`} />
@@ -459,9 +402,9 @@ export function MusicPlayer({
       <button
         type="button"
         onClick={toggleMusic}
-        aria-label={isPlaying ? 'Mute Canon in D wedding music' : 'Play Canon in D wedding music'}
-        title={isPlaying ? 'Mute Canon in D' : 'Play Canon in D'}
-        className="group relative flex h-11 cursor-pointer items-center gap-2.5 rounded-full border border-[#D4AF37]/70 bg-[#0F241D]/92 pr-3.5 pl-1.5 text-[#FAF7F2] shadow-[0_8px_24px_rgba(15,36,29,0.32)] backdrop-blur-md transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]"
+        aria-label={isPlaying ? 'Mute Ave Maria · Piano' : 'Play Ave Maria · Piano'}
+        title="Ave Maria · Piano"
+        className="group relative flex h-11 cursor-pointer items-center gap-2.5 rounded-full border border-[#D4AF37]/70 bg-[#0F241D]/95 pr-3.5 pl-1.5 text-[#FAF7F2] shadow-[0_6px_18px_rgba(15,36,29,0.28)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]"
       >
         <motion.div
           animate={{ rotate: isPlaying ? 360 : 0 }}
@@ -474,6 +417,10 @@ export function MusicPlayer({
         >
           <Disc3 className="h-4 w-4" />
         </motion.div>
+
+        <span className="hidden text-[10px] font-semibold tracking-wider text-[#F3E2A9] uppercase sm:inline">
+          Ave Maria · Piano
+        </span>
 
         {/* Animated Equalizer Bars */}
         <div className="flex h-4 items-end gap-[2.5px]" aria-hidden="true">
