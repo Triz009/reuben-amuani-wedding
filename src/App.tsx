@@ -394,7 +394,7 @@ export function App() {
             exit={{ opacity: 0, y: -12 }}
             className="fixed top-18 left-1/2 z-50 -translate-x-1/2 rounded-full border border-[#D4AF37]/80 bg-[#0F241D] px-5 py-2 text-xs font-medium tracking-wide text-[#F3E2A9] shadow-lg"
           >
-            ✨ Duhthu Samna · Thank you for blessing Reubena &amp; Amuani!
+            ✨ Wedding Blessings · Thank you for blessing Reubena &amp; Amuani!
           </motion.div>
         )}
       </AnimatePresence>
@@ -430,7 +430,7 @@ export function App() {
         {/* SECTION 1 (FIRST VIEW): ORIGINAL HERO "INNEIH SAWMNA" DESIGN */}
         <section
           id="sawmna"
-          className="champagne-silk-section relative scroll-mt-8 overflow-hidden px-4 pt-18 pb-16 sm:px-6 sm:pt-24 sm:pb-22"
+          className="champagne-silk-section relative scroll-mt-8 overflow-hidden px-4 pt-8 pb-12 sm:px-6 sm:pt-10 sm:pb-16"
         >
           <div className="relative z-10 mx-auto max-w-2xl text-center">
             <div className="mb-4">
@@ -454,7 +454,7 @@ export function App() {
             </p>
 
             <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-[#5C5549] sm:text-sm">
-              Pathian khawngaihna zarah kan inneihna ni hlimawm tak min hmanpui tura kan sawm che u hi kan lawm hle a ni.
+              Pathian khawngaihna zarah kan inneihna ni min hmanpui tura kan sawm che u hi min tihlimin kan lawm takzet a ni.
             </p>
 
             {/* Classic Gold-Halo Framed Couple Portrait */}
@@ -499,7 +499,7 @@ export function App() {
                 <span>✨ Send Wedding Blessings</span>
               </button>
               <p className="mt-2 text-[11px] text-[#5C5549]">
-                Duhthu Samna · Tap to send love &amp; prayers
+                With Love &amp; Prayers · Tap to send your blessings
               </p>
             </div>
 
@@ -509,12 +509,12 @@ export function App() {
                 Save The Date
               </p>
               <h2 className="font-serif text-3xl font-medium text-[#1C1B18] sm:text-4xl">
-                Thawhlehni · Winter 2026
+                Thawhlehni · 22 December 2026
               </h2>
 
               <div className="mt-6 flex items-center justify-center gap-3 sm:gap-5">
                 <KineticFlipCard frontValue="22" frontLabel="Ni" backTitle="Thawhlehni" backSubtitle="Tuesday" />
-                <KineticFlipCard frontValue="DEC" frontLabel="Thla" backTitle="December" backSubtitle="Winter" />
+                <KineticFlipCard frontValue="DEC" frontLabel="Thla" backTitle="December" backSubtitle="22 Dec" />
                 <KineticFlipCard frontValue="2026" frontLabel="Kum" backTitle="01:00 PM" backSubtitle="IST" />
               </div>
               <p className="mt-2.5 text-[11px] text-[#5C5549]/80">Tap or hover cards to flip</p>
@@ -577,39 +577,66 @@ export function App() {
                 </div>
               </div>
 
-              <div className="relative mt-6 overflow-hidden rounded-3xl border border-[#C5A059]/55 bg-[#FFFDF9] p-7 shadow-sm sm:p-9">
+              {/* Grand Heirloom Royal Invitation & Venue Card */}
+              <div className="champagne-silk-section relative mt-8 overflow-hidden rounded-3xl border-2 border-[#C5A059]/75 p-7 shadow-[0_20px_50px_rgba(15,36,29,0.12)] sm:p-10">
+                <div className="pointer-events-none absolute inset-2 rounded-2xl border border-[#C5A059]/40" />
                 <CardCornerOrnament className="absolute top-2.5 left-2.5" />
                 <CardCornerOrnament className="absolute top-2.5 right-2.5 rotate-90" />
                 <CardCornerOrnament className="absolute bottom-2.5 left-2.5 -rotate-90" />
                 <CardCornerOrnament className="absolute right-2.5 bottom-2.5 rotate-180" />
 
-                <p className="text-xs font-semibold tracking-[0.16em] text-[#0F241D] uppercase sm:text-sm">
-                  {WEDDING_INFO.dateLong}
-                </p>
-                <h3 className="mt-3 font-serif text-2xl font-semibold leading-snug text-[#1C1B18] sm:text-3xl">
-                  {WEDDING_INFO.venueName}
-                </h3>
-                <p className="mt-1 text-sm text-[#5C5549]">{WEDDING_INFO.venueCity}</p>
+                <div className="relative z-10">
+                  <p className="text-[10px] font-semibold tracking-[0.32em] text-[#9C762C] uppercase">
+                    Inneih Sawmna · Official Ceremony Card
+                  </p>
 
-                <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-                  <a
-                    href={WEDDING_INFO.mapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[#0F241D] bg-[#0F241D] px-6 py-2.5 text-xs font-semibold tracking-wider text-[#FAF7F2] uppercase transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
-                  >
-                    <MapPin className="h-3.5 w-3.5 text-[#D4AF37]" />
-                    <span>View on Google Maps</span>
-                  </a>
+                  <h3 className="mt-3 font-serif text-2xl font-semibold text-[#0F241D] sm:text-3xl">
+                    {WEDDING_INFO.groomFull}{' '}
+                    <span className="italic font-normal text-[#C5A059]">&amp;</span>{' '}
+                    {WEDDING_INFO.brideFull}
+                  </h3>
 
-                  <button
-                    type="button"
-                    onClick={downloadWeddingIcs}
-                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#C5A059]/70 bg-[#FAF6EE] px-6 py-2.5 text-xs font-semibold tracking-wider text-[#1C1B18] uppercase transition-colors hover:border-[#C5A059] hover:bg-white"
-                  >
-                    <CalendarPlus className="h-3.5 w-3.5 text-[#C5A059]" />
-                    <span>Add to Calendar</span>
-                  </button>
+                  <div className="my-3">
+                    <BotanicalDivider />
+                  </div>
+
+                  <div className="mx-auto max-w-md rounded-2xl border border-[#C5A059]/35 bg-[#FFFDF9]/85 px-4 py-3 text-xs text-[#5C5549]">
+                    <p className="font-semibold tracking-wider text-[#0F241D] uppercase">
+                      Chhungte Sawmna
+                    </p>
+                    <p className="mt-1 font-serif text-base italic text-[#1C1B18]">
+                      H. Thanghnuna leh Lalthakimi te nupa leh chhungte
+                    </p>
+                  </div>
+
+                  <p className="mt-5 text-xs font-semibold tracking-[0.16em] text-[#0F241D] uppercase sm:text-sm">
+                    Thawhlehni, 22 December 2026 · 01:00 PM
+                  </p>
+                  <p className="mt-2 font-serif text-xl font-semibold leading-snug text-[#1C1B18] sm:text-2xl">
+                    {WEDDING_INFO.venueName}
+                  </p>
+                  <p className="mt-1 text-sm text-[#5C5549]">{WEDDING_INFO.venueCity}</p>
+
+                  <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+                    <a
+                      href={WEDDING_INFO.mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-gold-shimmer inline-flex items-center justify-center gap-2 rounded-full border border-[#0F241D]/25 px-6 py-3 text-xs font-bold tracking-wider text-[#0F241D] uppercase shadow-md transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
+                    >
+                      <MapPin className="h-3.5 w-3.5" />
+                      <span>📍 Open Location in Google Maps</span>
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={downloadWeddingIcs}
+                      className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#C5A059]/70 bg-[#FFFDF9] px-6 py-3 text-xs font-semibold tracking-wider text-[#1C1B18] uppercase transition-colors hover:border-[#C5A059] hover:bg-white"
+                    >
+                      <CalendarPlus className="h-3.5 w-3.5 text-[#C5A059]" />
+                      <span>Add to Calendar</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

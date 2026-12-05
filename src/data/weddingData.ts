@@ -32,8 +32,7 @@ export const WEDDING_INFO = {
   ceremonyTargetIso: '2026-12-22T13:00:00+05:30',
   venueName: 'Armed Veng South Presbyterian Kohhran Centenary Hall',
   venueCity: 'Aizawl, Mizoram',
-  mapsUrl:
-    'https://www.google.com/maps/search/?api=1&query=Armed+Veng+South+Presbyterian+Kohhran+Centenary+Hall+Aizawl+Mizoram',
+  mapsUrl: 'https://maps.app.goo.gl/XgfyGnFs61wfndFW7',
   bestMan: 'PC Vanlalpeka',
   maidOfHonor: 'Zoremsiami Chhakchhuak',
   gratitudeHeading: 'LAWMTHU SAWINA',

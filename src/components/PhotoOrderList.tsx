@@ -262,10 +262,10 @@ export function PhotoOrderList() {
             onClick={() => (isAdmin ? handleLogoutAdmin() : setPinModalOpen(true))}
             aria-label={isAdmin ? 'Admin mode unlocked' : 'Admin login'}
             title={isAdmin ? 'Admin unlocked (click to lock)' : 'Admin'}
-            className={`absolute top-0 right-0 inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase transition-colors ${
+            className={`absolute top-0 right-0 inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase transition-colors ${
               isAdmin
-                ? 'border-[#0D261E] bg-[#0D261E] text-[#F3E2A9]'
-                : 'border-[#C5A059]/40 bg-[#FFFDF9] text-[#5C5549]/70 hover:border-[#C5A059] hover:text-[#0D261E]'
+                ? 'border border-[#0D261E] bg-[#0D261E] text-[#F3E2A9]'
+                : 'border border-[#C5A059]/25 bg-transparent text-[#8C734B]/70 hover:border-[#C5A059]/60 hover:text-[#5C4827]'
             }`}
           >
             {isAdmin ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
