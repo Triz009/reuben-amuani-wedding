@@ -33,7 +33,7 @@ export const WEDDING_INFO = {
   venueName: 'Armed Veng South Presbyterian Kohhran Centenary Hall',
   venueCity: 'Aizawl, Mizoram',
   mapsUrl:
-    'https://www.google.com/maps/search/?api=1&query=PPMG%2B6X8%2C+Armed+Veng+South+Presbyterian+Church%2C+Aizawl',
+    'https://www.google.com/maps/place/Armed+Veng+South+Presbyterian+Church/@23.7330421,92.7274505,18z/data=!3m1!4b1!4m6!3m5!1s0x374d94cee4575d:0x45a203f94ece65b0!8m2!3d23.7330421!4d92.7274505!16s%2Fg%2F11c5_7f3q_?entry=ttu',
   bestMan: 'PC Vanlalpeka',
   maidOfHonor: 'Zoremsiami Chhakchhuak',
   gratitudeHeading: 'LAWMTHU SAWINA',
