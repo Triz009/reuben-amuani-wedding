@@ -229,40 +229,36 @@ function PrintedCardArtwork() {
 
 const NAV_LINKS = [
   { href: '#sawmna', label: 'Sawmna' },
-  { href: '#moments', label: 'Moments' },
   { href: '#programme', label: 'Programme' },
+  { href: '#moments', label: 'Moments' },
   { href: '#thlalak-order', label: 'Thlalak Order' },
   { href: '#card', label: 'Card' },
 ];
 
-const LOOKBOOK_PORTRAITS = [
+const GALLERY_PORTRAITS = [
   {
     src: './couple-hero.jpg',
     alt: 'Reuben & Amuani holding hands with winter bouquet',
     caption: 'I · The Promise',
     arched: true,
-    staggerClass: '',
   },
   {
     src: './couple-2.jpg',
     alt: 'Reuben & Amuani sharing a candid smile',
     caption: 'II · Together',
     arched: false,
-    staggerClass: 'mt-6 sm:mt-10',
   },
   {
     src: './couple-3.jpg',
     alt: 'Reuben & Amuani seated portrait',
     caption: 'III · Forever',
-    arched: false,
-    staggerClass: '',
+    arched: true,
   },
   {
     src: './couple-4.jpg',
     alt: 'Reuben & Amuani winter portrait with tulips',
     caption: 'IV · Grace',
     arched: false,
-    staggerClass: 'mt-6 sm:mt-10',
   },
 ];
 
@@ -271,6 +267,7 @@ const BLESSINGS_STORAGE_KEY = 'ra-wedding-blessings-count';
 export function App() {
   const [isGateOpen, setIsGateOpen] = useState(false);
   const [snowPaused, setSnowPaused] = useState(false);
+  const [showNavDock, setShowNavDock] = useState(false);
   const [coupleImgFailed, setCoupleImgFailed] = useState(false);
   const [countdown, setCountdown] = useState<CountdownState>(getCountdown);
   const [cardModalOpen, setCardModalOpen] = useState(false);
@@ -297,6 +294,25 @@ export function App() {
       setCountdown(getCountdown());
     }, 1000);
     return () => window.clearInterval(timer);
+  }, []);
+
+  // Show bottom navigation dock only after scrolling down (scrollY >= 140px), throttled via rAF
+  useEffect(() => {
+    let ticking = false;
+    const updateScrollState = () => {
+      setShowNavDock(window.scrollY >= 140);
+      ticking = false;
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateScrollState);
+      }
+    };
+
+    updateScrollState();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   const handleOpenInvitation = () => {
@@ -339,15 +355,17 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const marqueeItems = [...GALLERY_PORTRAITS, ...GALLERY_PORTRAITS];
+
   return (
     <div className="relative min-h-screen bg-[#FAF6EE] text-[#1C1B18]">
       {/* Pre-Rendered Offscreen-Sprite 60fps Crystalline Snowfall */}
       <SnowCanvas paused={snowPaused} variant={isGateOpen ? 'ivory' : 'emerald'} />
 
-      {/* Royal Champagne & Gold Pocket-Fold Envelope Cover */}
+      {/* Grand Floral Cover & 3.4s Pleated Theatre-Curtain Opening */}
       <CoverGate isOpen={isGateOpen} onOpen={handleOpenInvitation} />
 
-      {/* Floating Top-Right Canon in D Music & Snow Controls */}
+      {/* Floating Top-Right Ave Maria Piano & Snow Controls */}
       <MusicPlayer
         visible={isGateOpen}
         shouldAutoPlay={isGateOpen}
@@ -398,58 +416,79 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Floating Navigation Pill Dock */}
-      {isGateOpen && (
-        <motion.nav
-          initial={{ y: 40, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 1.0, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          aria-label="Primary navigation"
-          className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2"
-        >
-          <div className="flex items-center gap-0.5 rounded-full border border-[#D4AF37]/60 bg-[#0F241D]/95 px-2 py-1.5 shadow-[0_10px_28px_rgba(9,23,18,0.32)] sm:gap-1.5 sm:px-3">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-semibold tracking-wide text-[#FAF7F2] transition-colors hover:bg-[#D4AF37] hover:text-[#0F241D] sm:px-3.5 sm:text-xs"
-              >
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </motion.nav>
-      )}
+      {/* Bottom Navigation Bar — Appears Only on Scroll (scrollY >= 140px) */}
+      <nav
+        aria-label="Primary navigation"
+        style={{
+          willChange: 'transform, opacity',
+          transform:
+            isGateOpen && showNavDock
+              ? 'translate3d(-50%, 0, 0)'
+              : 'translate3d(-50%, 28px, 0)',
+          opacity: isGateOpen && showNavDock ? 1 : 0,
+          pointerEvents: isGateOpen && showNavDock ? 'auto' : 'none',
+        }}
+        className="fixed bottom-4 left-1/2 z-40 transition-all duration-300 ease-out"
+      >
+        <div className="flex items-center gap-0.5 rounded-full border border-[#D4AF37]/60 bg-[#0F241D]/95 px-2 py-1.5 shadow-[0_10px_28px_rgba(9,23,18,0.34)] sm:gap-1.5 sm:px-3">
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-semibold tracking-wide text-[#FAF7F2] transition-colors hover:bg-[#D4AF37] hover:text-[#0F241D] sm:px-3.5 sm:text-xs"
+            >
+              {link.label}
+            </a>
+          ))}
+        </div>
+      </nav>
 
       <main>
-        {/* SECTION 1 (CHAMPAGNE SILK + GOLD FOIL): GRAND HERO ARCH + 3D FLIP CARDS + COUNTDOWN */}
+        {/* SECTION 1 (FIRST SECTION): "INNEIH SAWMNA" GREETING, COUPLE HERO PORTRAIT, DATE & VENUE */}
         <section
           id="sawmna"
           className="champagne-silk-section relative scroll-mt-8 overflow-hidden px-4 pt-18 pb-16 sm:px-6 sm:pt-24 sm:pb-22"
         >
           <div className="relative z-10 mx-auto max-w-2xl text-center">
-            <div className="mb-4">
-              <BotanicalDivider />
+            {/* Grand "Inneih Sawmna" Greeting & Blessing Card */}
+            <div className="relative overflow-hidden rounded-3xl border border-[#C5A059]/60 bg-[#FFFDF9] px-6 py-8 shadow-[0_18px_46px_rgba(15,36,29,0.08)] sm:px-10 sm:py-10">
+              <CardCornerOrnament className="absolute top-2.5 left-2.5" />
+              <CardCornerOrnament className="absolute top-2.5 right-2.5 rotate-90" />
+              <CardCornerOrnament className="absolute bottom-2.5 left-2.5 -rotate-90" />
+              <CardCornerOrnament className="absolute right-2.5 bottom-2.5 rotate-180" />
+
+              <p className="text-[11px] font-semibold tracking-[0.34em] text-[#9C762C] uppercase">
+                BY THE GRACE OF GOD
+              </p>
+              <h1 className="gold-text-shimmer mt-2 font-serif text-4xl font-semibold tracking-[0.12em] uppercase sm:text-5xl">
+                Inneih Sawmna
+              </h1>
+
+              <div className="my-4">
+                <BotanicalDivider />
+              </div>
+
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#C5A059]/45 bg-[#FAF6EE] px-4 py-1">
+                <Sparkles className="h-3 w-3 text-[#C5A059]" />
+                <span className="text-[10px] font-semibold tracking-[0.2em] text-[#0F241D] uppercase sm:text-[11px]">
+                  Two hearts, one journey · Holy Matrimony
+                </span>
+                <Sparkles className="h-3 w-3 text-[#C5A059]" />
+              </div>
+
+              <p className="mt-5 font-serif text-4xl leading-tight font-semibold text-[#0F241D] sm:text-6xl">
+                Reuben <span className="italic font-normal text-[#C5A059]">&amp;</span> Amuani
+              </p>
+              <p className="mt-1.5 font-serif text-base tracking-wide text-[#5C5549] sm:text-xl">
+                {WEDDING_INFO.groomFull} &amp; {WEDDING_INFO.brideFull}
+              </p>
+              <p className="mx-auto mt-4 max-w-md text-xs leading-relaxed text-[#5C5549] sm:text-sm">
+                Pathian khawngaihna zarah kan inneihna ni hlimawm tak min hmanpui tura kan sawm che u hi kan lawm hle a ni.
+              </p>
             </div>
 
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#C5A059]/50 bg-[#FFFDF9] px-4 py-1.5 shadow-xs">
-              <Sparkles className="h-3 w-3 text-[#C5A059]" />
-              <span className="text-[10px] font-semibold tracking-[0.22em] text-[#0F241D] uppercase sm:text-[11px]">
-                Two hearts, one journey · By the Grace of God
-              </span>
-              <Sparkles className="h-3 w-3 text-[#C5A059]" />
-            </div>
-
-            <h1 className="gold-text-shimmer mt-5 pb-1 font-serif text-5xl leading-[1.02] font-semibold tracking-tight sm:text-7xl">
-              Reuben <span className="italic font-normal">&amp;</span> Amuani
-            </h1>
-
-            <p className="mt-2 font-serif text-lg tracking-wide text-[#5C5549] sm:text-2xl">
-              {WEDDING_INFO.groomFull} &amp; {WEDDING_INFO.brideFull}
-            </p>
-
-            {/* Arched Portrait Frame with Lightweight CSS Rotating Halo */}
-            <div className="relative mx-auto mt-10 flex w-72 items-center justify-center sm:w-84">
+            {/* Couple Hero Portrait with Rotating Halo */}
+            <div className="relative mx-auto mt-12 flex w-72 items-center justify-center sm:w-84">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-6 h-80 w-80 animate-[spin_60s_linear_infinite] text-[#C5A059]/45 sm:h-92 sm:w-92"
@@ -497,7 +536,7 @@ export function App() {
               </p>
             </div>
 
-            {/* Interactive 3D Gold-Embossed Flip Cards & Countdown */}
+            {/* Date Flip Cards & Countdown */}
             <div className="mt-12">
               <p className="mb-2 text-[11px] font-semibold tracking-[0.3em] text-[#C5A059] uppercase">
                 Save The Date
@@ -542,145 +581,146 @@ export function App() {
                 )}
               </div>
             </div>
-          </div>
-        </section>
 
-        {/* SECTION 2 (DEEP EMERALD VELVET): EDITORIAL FINE-ART LOOKBOOK GALLERY ("OUR MOMENTS") */}
-        <section
-          id="moments"
-          className="emerald-velvet-section scroll-mt-24 border-y border-[#D4AF37]/30 px-4 py-16 text-[#FAF7F2] sm:px-6 sm:py-22"
-        >
-          <div className="mx-auto max-w-2xl">
-            <div className="mb-10 text-center">
-              <p className="mb-2 text-[11px] font-semibold tracking-[0.3em] text-[#D4AF37] uppercase">
-                Thlalak · Fine-Art Lookbook
+            {/* Wedding Party (An Thiante) & Ceremony Venue */}
+            <div className="mt-12 text-center">
+              <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.3em] text-[#C5A059] uppercase">
+                <Crown className="h-3.5 w-3.5" />
+                <span>An thiante · Wedding Party</span>
               </p>
-              <h2 className="gold-text-shimmer-light font-serif text-3xl font-semibold tracking-wide sm:text-4xl">
-                Our Moments
-              </h2>
-              <div className="mt-3">
-                <BotanicalDivider light />
-              </div>
-            </div>
+              <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="relative overflow-hidden rounded-2xl border border-[#C5A059]/55 bg-[#FFFDF9] px-6 py-4 shadow-sm">
+                  <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-[#C5A059]/25" />
+                  <p className="text-[10px] font-semibold tracking-[0.26em] text-[#C5A059] uppercase">
+                    Best Man
+                  </p>
+                  <p className="mt-1 font-serif text-2xl font-semibold text-[#0F241D]">
+                    {WEDDING_INFO.bestMan}
+                  </p>
+                </div>
 
-            {/* 2-Column Staggered Asymmetric Editorial Layout */}
-            <div className="grid grid-cols-2 items-start gap-4 sm:gap-8">
-              {LOOKBOOK_PORTRAITS.map((photo, idx) => (
-                <button
-                  key={photo.src}
-                  type="button"
-                  onClick={() => setLightboxIndex(idx)}
-                  aria-label={`View ${photo.alt} full screen`}
-                  className={`group cursor-pointer text-left focus:outline-none ${photo.staggerClass}`}
-                >
-                  <div
-                    className={`border border-[#D4AF37]/55 bg-[#0A1813] p-2 shadow-[0_14px_32px_rgba(0,0,0,0.35)] sm:p-3 ${
-                      photo.arched ? 'rounded-t-full rounded-b-sm' : 'rounded-sm'
-                    }`}
+                <div className="relative overflow-hidden rounded-2xl border border-[#C5A059]/55 bg-[#FFFDF9] px-6 py-4 shadow-sm">
+                  <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-[#C5A059]/25" />
+                  <p className="text-[10px] font-semibold tracking-[0.26em] text-[#C5A059] uppercase">
+                    Maid of Honor
+                  </p>
+                  <p className="mt-1 font-serif text-2xl font-semibold text-[#0F241D]">
+                    {WEDDING_INFO.maidOfHonor}
+                  </p>
+                </div>
+              </div>
+
+              <div className="relative mt-6 overflow-hidden rounded-3xl border border-[#C5A059]/55 bg-[#FFFDF9] p-7 shadow-sm sm:p-9">
+                <CardCornerOrnament className="absolute top-2.5 left-2.5" />
+                <CardCornerOrnament className="absolute top-2.5 right-2.5 rotate-90" />
+                <CardCornerOrnament className="absolute bottom-2.5 left-2.5 -rotate-90" />
+                <CardCornerOrnament className="absolute right-2.5 bottom-2.5 rotate-180" />
+
+                <p className="text-xs font-semibold tracking-[0.16em] text-[#0F241D] uppercase sm:text-sm">
+                  {WEDDING_INFO.dateLong}
+                </p>
+                <h3 className="mt-3 font-serif text-2xl font-semibold leading-snug text-[#1C1B18] sm:text-3xl">
+                  {WEDDING_INFO.venueName}
+                </h3>
+                <p className="mt-1 text-sm text-[#5C5549]">{WEDDING_INFO.venueCity}</p>
+
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+                  <a
+                    href={WEDDING_INFO.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[#0F241D] bg-[#0F241D] px-6 py-2.5 text-xs font-semibold tracking-wider text-[#FAF7F2] uppercase transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
                   >
-                    <div
-                      className={`relative aspect-[3/4] overflow-hidden border border-[#C5A059]/40 bg-[#071712] ${
-                        photo.arched ? 'rounded-t-full' : ''
-                      }`}
-                    >
-                      <img
-                        src={photo.src}
-                        alt={photo.alt}
-                        loading="lazy"
-                        className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                      />
-                    </div>
-                  </div>
-                  <div className="mt-3 flex items-center justify-between px-1">
-                    <span className="font-serif text-xs tracking-[0.2em] text-[#F3E2A9] uppercase sm:text-sm">
-                      {photo.caption}
-                    </span>
-                    <Maximize2 className="h-3 w-3 text-[#D4AF37]/75 transition-opacity group-hover:text-[#F3E2A9]" />
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
+                    <MapPin className="h-3.5 w-3.5 text-[#D4AF37]" />
+                    <span>View on Google Maps</span>
+                  </a>
 
-        {/* SECTION 3 (IVORY & GOLD ROYAL CREST CARDS): AN THIANTE & CEREMONY VENUE */}
-        <section className="champagne-silk-section px-4 py-16 sm:px-6 sm:py-22">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.3em] text-[#C5A059] uppercase">
-              <Crown className="h-3.5 w-3.5" />
-              <span>An thiante · Wedding Party</span>
-            </p>
-            <h2 className="gold-text-shimmer mb-6 font-serif text-3xl font-semibold sm:text-4xl">
-              With Us at the Altar
-            </h2>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="relative overflow-hidden rounded-2xl border border-[#C5A059]/55 bg-[#FFFDF9] px-6 py-5 shadow-sm">
-                <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-[#C5A059]/25" />
-                <p className="text-[10px] font-semibold tracking-[0.26em] text-[#C5A059] uppercase">
-                  Best Man
-                </p>
-                <p className="mt-1.5 font-serif text-2xl font-semibold text-[#0F241D]">
-                  {WEDDING_INFO.bestMan}
-                </p>
-              </div>
-
-              <div className="relative overflow-hidden rounded-2xl border border-[#C5A059]/55 bg-[#FFFDF9] px-6 py-5 shadow-sm">
-                <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-[#C5A059]/25" />
-                <p className="text-[10px] font-semibold tracking-[0.26em] text-[#C5A059] uppercase">
-                  Maid of Honor
-                </p>
-                <p className="mt-1.5 font-serif text-2xl font-semibold text-[#0F241D]">
-                  {WEDDING_INFO.maidOfHonor}
-                </p>
-              </div>
-            </div>
-
-            <div className="relative mt-8 overflow-hidden rounded-3xl border border-[#C5A059]/55 bg-[#FFFDF9] p-7 shadow-sm sm:p-9">
-              <CardCornerOrnament className="absolute top-2.5 left-2.5" />
-              <CardCornerOrnament className="absolute top-2.5 right-2.5 rotate-90" />
-              <CardCornerOrnament className="absolute bottom-2.5 left-2.5 -rotate-90" />
-              <CardCornerOrnament className="absolute right-2.5 bottom-2.5 rotate-180" />
-
-              <p className="text-xs font-semibold tracking-[0.16em] text-[#0F241D] uppercase sm:text-sm">
-                {WEDDING_INFO.dateLong}
-              </p>
-              <h3 className="mt-3 font-serif text-2xl font-semibold leading-snug text-[#1C1B18] sm:text-3xl">
-                {WEDDING_INFO.venueName}
-              </h3>
-              <p className="mt-1 text-sm text-[#5C5549]">{WEDDING_INFO.venueCity}</p>
-
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-                <a
-                  href={WEDDING_INFO.mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#0F241D] bg-[#0F241D] px-6 py-2.5 text-xs font-semibold tracking-wider text-[#FAF7F2] uppercase transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
-                >
-                  <MapPin className="h-3.5 w-3.5 text-[#D4AF37]" />
-                  <span>View on Google Maps</span>
-                </a>
-
-                <button
-                  type="button"
-                  onClick={downloadWeddingIcs}
-                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#C5A059]/70 bg-[#FAF6EE] px-6 py-2.5 text-xs font-semibold tracking-wider text-[#1C1B18] uppercase transition-colors hover:border-[#C5A059] hover:bg-white"
-                >
-                  <CalendarPlus className="h-3.5 w-3.5 text-[#C5A059]" />
-                  <span>Add to Calendar</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={downloadWeddingIcs}
+                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#C5A059]/70 bg-[#FAF6EE] px-6 py-2.5 text-xs font-semibold tracking-wider text-[#1C1B18] uppercase transition-colors hover:border-[#C5A059] hover:bg-white"
+                  >
+                    <CalendarPlus className="h-3.5 w-3.5 text-[#C5A059]" />
+                    <span>Add to Calendar</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* SECTION 4 (EMERALD & GOLD): ORDER OF EVENTS */}
+        {/* SECTION 2 (EMERALD & GOLD): ORDER OF EVENTS */}
         <ProgrammeTabs />
 
-        {/* SECTION 5 (CHAMPAGNE SILK): ROYAL WEDDING DIRECTORY LEDGER (#01-#44) */}
+        {/* SECTION 3 (DEEP EMERALD / VELVET): FLOATING LEFT-TO-RIGHT HORIZONTAL PHOTO GALLERY */}
+        <section
+          id="moments"
+          className="emerald-velvet-section scroll-mt-24 overflow-hidden border-b border-[#D4AF37]/30 py-16 text-[#FAF7F2] sm:py-22"
+        >
+          <div className="mx-auto max-w-2xl px-4 text-center sm:px-6">
+            <p className="mb-2 text-[11px] font-semibold tracking-[0.3em] text-[#D4AF37] uppercase">
+              Thlalak · Our Moments
+            </p>
+            <h2 className="gold-text-shimmer-light font-serif text-3xl font-semibold tracking-wide sm:text-4xl">
+              Floating Portrait Gallery
+            </h2>
+            <div className="mt-3">
+              <BotanicalDivider light />
+            </div>
+            <p className="mt-2 text-xs text-[#FAF7F2]/65">
+              Tap any portrait to view full-screen
+            </p>
+          </div>
+
+          {/* Continuous Left-to-Right Horizontal Marquee */}
+          <div className="relative mt-10 w-full overflow-hidden py-4">
+            <div className="animate-marquee-ltr flex items-center gap-5 px-3 sm:gap-8">
+              {marqueeItems.map((photo, idx) => {
+                const realIdx = idx % GALLERY_PORTRAITS.length;
+                const floatClass = idx % 2 === 0 ? 'float-portrait-odd' : 'float-portrait-even';
+                return (
+                  <button
+                    key={`${photo.src}-${idx}`}
+                    type="button"
+                    onClick={() => setLightboxIndex(realIdx)}
+                    aria-label={`View ${photo.alt} full screen`}
+                    className={`group w-56 shrink-0 cursor-pointer text-left focus:outline-none sm:w-64 ${floatClass}`}
+                  >
+                    <div
+                      className={`border border-[#D4AF37]/70 bg-[#0A1813] p-2 shadow-[0_14px_32px_rgba(0,0,0,0.4)] transition-transform duration-300 group-hover:scale-[1.03] ${
+                        photo.arched ? 'rounded-t-full rounded-b-xl' : 'rounded-2xl'
+                      }`}
+                    >
+                      <div
+                        className={`relative aspect-[3/4] overflow-hidden border border-[#C5A059]/40 bg-[#071712] ${
+                          photo.arched ? 'rounded-t-full rounded-b-lg' : 'rounded-xl'
+                        }`}
+                      >
+                        <img
+                          src={photo.src}
+                          alt={photo.alt}
+                          loading="lazy"
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
+                    </div>
+                    <div className="mt-3 flex items-center justify-between px-1">
+                      <span className="font-serif text-xs tracking-[0.2em] text-[#F3E2A9] uppercase sm:text-sm">
+                        {photo.caption}
+                      </span>
+                      <Maximize2 className="h-3 w-3 text-[#D4AF37]/80" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 4 (CHAMPAGNE SILK): ROYAL WEDDING DIRECTORY LEDGER (#01-#44) */}
         <PhotoOrderList />
 
-        {/* SECTION 6 (DEEP EMERALD VELVET): LAWMTHU SAWINA & DIGITAL INVITATION CARD */}
+        {/* SECTION 5 (DEEP EMERALD VELVET): LAWMTHU SAWINA & DIGITAL INVITATION CARD */}
         <section
           id="card"
           className="emerald-velvet-section scroll-mt-24 border-t border-[#D4AF37]/30 px-4 py-16 text-[#FAF7F2] sm:px-6 sm:py-22"
@@ -862,8 +902,8 @@ export function App() {
               onClick={(e) => e.stopPropagation()}
             >
               <span className="font-serif text-base tracking-wider text-[#F3E2A9] uppercase">
-                {LOOKBOOK_PORTRAITS[lightboxIndex].caption} ({lightboxIndex + 1}/
-                {LOOKBOOK_PORTRAITS.length})
+                {GALLERY_PORTRAITS[lightboxIndex].caption} ({lightboxIndex + 1}/
+                {GALLERY_PORTRAITS.length})
               </span>
               <button
                 type="button"
@@ -885,7 +925,7 @@ export function App() {
                   setLightboxIndex((prev) =>
                     prev === null
                       ? 0
-                      : (prev - 1 + LOOKBOOK_PORTRAITS.length) % LOOKBOOK_PORTRAITS.length
+                      : (prev - 1 + GALLERY_PORTRAITS.length) % GALLERY_PORTRAITS.length
                   )
                 }
                 aria-label="Previous photo"
@@ -895,12 +935,12 @@ export function App() {
               </button>
 
               <motion.img
-                key={LOOKBOOK_PORTRAITS[lightboxIndex].src}
+                key={GALLERY_PORTRAITS[lightboxIndex].src}
                 initial={{ opacity: 0.4, scale: 0.97 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.2 }}
-                src={LOOKBOOK_PORTRAITS[lightboxIndex].src}
-                alt={LOOKBOOK_PORTRAITS[lightboxIndex].alt}
+                src={GALLERY_PORTRAITS[lightboxIndex].src}
+                alt={GALLERY_PORTRAITS[lightboxIndex].alt}
                 className="max-h-[78vh] w-auto rounded-sm border border-[#D4AF37]/60 object-contain shadow-2xl"
               />
 
@@ -908,7 +948,7 @@ export function App() {
                 type="button"
                 onClick={() =>
                   setLightboxIndex((prev) =>
-                    prev === null ? 0 : (prev + 1) % LOOKBOOK_PORTRAITS.length
+                    prev === null ? 0 : (prev + 1) % GALLERY_PORTRAITS.length
                   )
                 }
                 aria-label="Next photo"
