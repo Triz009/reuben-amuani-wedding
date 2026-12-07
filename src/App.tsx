@@ -722,14 +722,14 @@ export function App() {
                 </svg>
               </div>
 
-              <div className="relative z-10 w-60 rounded-t-full border-2 border-[#D4AF37]/80 bg-[#FFFDF9] p-2 shadow-[0_20px_48px_rgba(15,36,29,0.16)] sm:w-68">
-                <div className="relative aspect-[3/4] overflow-hidden rounded-t-full border border-[#C5A059]/50 bg-[#0F241D]">
+              <div className="relative z-10 w-64 rounded-2xl border-2 border-[#D4AF37]/80 bg-[#FFFDF9] p-2 shadow-[0_20px_48px_rgba(15,36,29,0.16)] sm:w-72">
+                <div className="relative overflow-hidden rounded-xl border border-[#C5A059]/50 bg-[#FFFDF9]">
                   {!coupleImgFailed ? (
                     <img
-                      src="./couple-hero.jpg"
-                      alt="Reuben Laldinthara and K. Lalmuanawmi"
+                      src="./couple-hero-featured.jpg"
+                      alt="Inneih Sawmna — Reuben and Amuani, 22nd Dec 2026, 1:00 PM, Armed Veng South Presbyterian Kohhran Hall"
                       onError={() => setCoupleImgFailed(true)}
-                      className="h-full w-full object-cover object-top"
+                      className="block h-auto w-full object-cover"
                     />
                   ) : (
                     <CoupleFallbackPortrait />
