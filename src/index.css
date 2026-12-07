@@ -118,13 +118,13 @@
     url("data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cpath d='M28 4L52 28L28 52L4 28Z' stroke='%23D4AF37' stroke-opacity='0.045' stroke-width='0.7'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-/* Continuous Right-to-Left Horizontal Photo Marquee (starts at photo 1, 95s smooth GPU loop) */
-@keyframes marqueeStartFirst {
+/* Continuous Left-to-Right Horizontal Photo Marquee (starts with photo 1 at left edge, 95s smooth GPU loop) */
+@keyframes marqueeLeftToRight {
   0% {
-    transform: translate3d(0%, 0, 0);
+    transform: translate3d(-50%, 0, 0);
   }
   100% {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(0%, 0, 0);
   }
 }
 
@@ -133,7 +133,7 @@
   justify-content: flex-start;
   width: max-content;
   padding-left: 16px;
-  animation: marqueeStartFirst 95s linear infinite;
+  animation: marqueeLeftToRight 95s linear infinite;
   will-change: transform;
 }
 

@@ -4,6 +4,7 @@ import {
   ArrowUp,
   CalendarClock,
   CalendarPlus,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Crown,
@@ -440,6 +441,7 @@ export function App() {
   const snowPausedRef = useRef(false);
   const musicRef = useRef<MusicPlayerHandle | null>(null);
   const [showNavDock, setShowNavDock] = useState(false);
+  const [isNearBottom, setIsNearBottom] = useState(false);
   const [coupleImgFailed, setCoupleImgFailed] = useState(false);
   const [countdown, setCountdown] = useState<CountdownState>(getCountdown);
   const [cardModalOpen, setCardModalOpen] = useState(false);
@@ -455,11 +457,14 @@ export function App() {
     return () => window.clearInterval(timer);
   }, []);
 
-  // Show bottom navigation dock only after scrolling down (scrollY >= 140px), throttled via rAF
+  // Show bottom navigation dock only after scrolling down (scrollY >= 140px) & track bottom proximity, throttled via rAF
   useEffect(() => {
     let ticking = false;
     const updateScrollState = () => {
-      setShowNavDock(window.scrollY >= 140);
+      const y = window.scrollY;
+      setShowNavDock(y >= 140);
+      const docHeight = document.documentElement.scrollHeight;
+      setIsNearBottom(y + window.innerHeight >= docHeight - 280);
       ticking = false;
     };
     const onScroll = () => {
@@ -473,6 +478,26 @@ export function App() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  const handleMobileSmartScroll = () => {
+    if (isNearBottom) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    const sectionIds = ['programme', 'moments', 'thlalak-order', 'card'];
+    for (const id of sectionIds) {
+      const el = document.getElementById(id);
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top > 90) {
+          el.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+      }
+    }
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+  };
 
   const handleCurtainStart = () => {
     snowPausedRef.current = false;
@@ -571,6 +596,22 @@ export function App() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Mobile Floating Smart Scroll Button (above bottom nav bar on right) */}
+      {isGateOpen && (
+        <button
+          type="button"
+          onClick={handleMobileSmartScroll}
+          aria-label={isNearBottom ? 'Scroll back to top' : 'Scroll to next section'}
+          className="fixed right-4 bottom-20 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#C8A45D]/60 bg-[#14261E]/90 text-[#F3E2A9] shadow-[0_8px_22px_rgba(12,35,27,0.35)] transition-transform duration-200 hover:scale-105 active:scale-95 md:hidden"
+        >
+          <ChevronDown
+            className={`h-5 w-5 text-[#D4AF37] transition-transform duration-300 ${
+              isNearBottom ? 'rotate-180' : 'rotate-0'
+            }`}
+          />
+        </button>
+      )}
 
       {/* Bottom Navigation Bar — Appears Only on Scroll (scrollY >= 140px), fits 360px cleanly */}
       <nav
