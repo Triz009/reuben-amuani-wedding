@@ -323,7 +323,7 @@ async function downloadInvitationCardPng() {
 
 function PrintedCardArtwork() {
   return (
-    <div className="relative mx-auto aspect-[9/16] w-full max-w-[350px] overflow-hidden rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.42)] sm:max-w-md">
+    <div className="relative mx-auto aspect-[9/16] w-full max-w-[350px] overflow-hidden rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.42)] md:max-w-md">
       <img
         src="./invitation-card-bg.jpg"
         alt="Reubena and Amuani Botanical Wedding Invitation Card"
@@ -613,7 +613,7 @@ export function App() {
         </button>
       )}
 
-      {/* Bottom Navigation Bar — Appears Only on Scroll (scrollY >= 140px), fits 360px cleanly */}
+      {/* Bottom Navigation Bar — Appears Only on Scroll (scrollY >= 140px), compact pill on desktop */}
       <nav
         aria-label="Primary navigation"
         style={{
@@ -625,14 +625,14 @@ export function App() {
           opacity: isGateOpen && showNavDock ? 1 : 0,
           pointerEvents: isGateOpen && showNavDock ? 'auto' : 'none',
         }}
-        className="fixed bottom-0 left-1/2 z-40 w-full max-w-lg px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] transition-all duration-300 ease-out"
+        className="fixed bottom-0 left-1/2 z-40 w-full max-w-lg px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] transition-all duration-300 ease-out md:bottom-4 md:w-auto md:max-w-none md:px-0 md:pb-0"
       >
-        <div className="flex items-center justify-between gap-0.5 rounded-full border border-[#D4AF37]/60 bg-[#0F241D]/95 px-1.5 py-1 shadow-[0_10px_28px_rgba(9,23,18,0.36)] sm:justify-center sm:gap-1.5 sm:px-3 sm:py-1.5">
+        <div className="flex items-center justify-between gap-0.5 rounded-full border border-[#D4AF37]/60 bg-[#0F241D]/95 px-1.5 py-1 shadow-[0_10px_28px_rgba(9,23,18,0.36)] md:justify-center md:gap-1.5 md:px-3 md:py-1.5">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="whitespace-nowrap rounded-full px-2 py-2 text-[10.5px] font-semibold tracking-wide text-[#FAF7F2] transition-colors hover:bg-[#D4AF37] hover:text-[#0F241D] sm:px-3.5 sm:text-xs"
+              className="whitespace-nowrap rounded-full px-2 py-2 text-[10.5px] font-semibold tracking-wide text-[#FAF7F2] transition-colors hover:bg-[#D4AF37] hover:text-[#0F241D] md:px-3.5 md:py-1.5 md:text-xs"
             >
               {link.label}
             </a>
@@ -884,15 +884,15 @@ export function App() {
                     type="button"
                     onClick={() => setLightboxIndex(realIdx)}
                     aria-label={`View ${photo.alt} full screen`}
-                    className={`group w-44 shrink-0 cursor-pointer text-left focus:outline-none sm:w-56 ${floatClass}`}
+                    className={`group w-44 shrink-0 cursor-pointer text-left focus:outline-none md:w-56 ${floatClass}`}
                   >
                     <div
-                      className={`border border-[#D4AF37]/70 bg-[#0A1813] p-1.5 shadow-[0_12px_28px_rgba(0,0,0,0.4)] transition-transform duration-300 group-hover:scale-[1.03] sm:p-2 ${
+                      className={`border border-[#D4AF37]/70 bg-[#0A1813] p-1.5 shadow-[0_12px_28px_rgba(0,0,0,0.4)] transition-transform duration-300 group-hover:scale-[1.03] md:p-2 ${
                         photo.arched ? 'rounded-t-full rounded-b-xl' : 'rounded-2xl'
                       }`}
                     >
                       <div
-                        className={`relative h-64 w-full overflow-hidden border border-[#C5A059]/40 bg-[#071712] sm:h-72 ${
+                        className={`relative h-64 w-full overflow-hidden border border-[#C5A059]/40 bg-[#071712] md:h-72 ${
                           photo.arched ? 'rounded-t-full rounded-b-lg' : 'rounded-xl'
                         }`}
                       >

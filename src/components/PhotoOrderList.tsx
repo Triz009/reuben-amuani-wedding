@@ -279,9 +279,9 @@ export function PhotoOrderList() {
       className="champagne-silk-section cv-section scroll-mt-24 px-4 py-16 sm:px-6 sm:py-22"
     >
       <div className="mx-auto max-w-3xl">
-        {/* Header with dedicated Admin pill cleanly separated from kicker */}
-        <div className="mb-8 flex flex-col items-center gap-2.5 text-center">
-          <div className="flex w-full justify-end">
+        {/* Header: stacked on mobile (<768px) to avoid overlap, original top-right Admin on desktop (>=768px) */}
+        <div className="relative mb-8 flex flex-col items-center gap-2.5 text-center md:block">
+          <div className="flex w-full justify-end md:absolute md:top-0 md:right-0 md:w-auto">
             <button
               type="button"
               onClick={() => (isAdmin ? handleLogoutAdmin() : setPinModalOpen(true))}
@@ -298,14 +298,14 @@ export function PhotoOrderList() {
             </button>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.26em] text-[#9C762C] uppercase">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.26em] text-[#9C762C] uppercase md:mb-2 md:tracking-[0.3em]">
             <Camera className="h-3.5 w-3.5" />
             <span>Royal Photo Queue Ledger</span>
           </div>
           <h2 className="gold-text-shimmer font-serif text-3xl font-semibold tracking-wide sm:text-4xl">
             Thlalak Dan Tur
           </h2>
-          <p className="mx-auto max-w-md text-xs leading-relaxed text-[#5C5549] sm:text-sm">
+          <p className="mx-auto max-w-md text-xs leading-relaxed text-[#5C5549] sm:text-sm md:mt-2">
             Find your group number and tap the star to save your turn to the top of the ledger.
           </p>
         </div>
