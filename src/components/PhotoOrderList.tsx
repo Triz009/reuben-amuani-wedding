@@ -279,31 +279,33 @@ export function PhotoOrderList() {
       className="champagne-silk-section cv-section scroll-mt-24 px-4 py-16 sm:px-6 sm:py-22"
     >
       <div className="mx-auto max-w-3xl">
-        {/* Header with subtle Admin Lock icon in top-right */}
-        <div className="relative mb-8 text-center">
-          <button
-            type="button"
-            onClick={() => (isAdmin ? handleLogoutAdmin() : setPinModalOpen(true))}
-            aria-label={isAdmin ? 'Admin mode unlocked' : 'Admin login'}
-            title={isAdmin ? 'Admin unlocked (click to lock)' : 'Admin'}
-            className={`absolute top-0 right-0 inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase transition-colors ${
-              isAdmin
-                ? 'border border-[#0D261E] bg-[#0D261E] text-[#F3E2A9]'
-                : 'border border-[#C5A059]/25 bg-transparent text-[#8C734B]/70 hover:border-[#C5A059]/60 hover:text-[#5C4827]'
-            }`}
-          >
-            {isAdmin ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-            <span>Admin</span>
-          </button>
+        {/* Header with dedicated Admin pill cleanly separated from kicker */}
+        <div className="mb-8 flex flex-col items-center gap-2.5 text-center">
+          <div className="flex w-full justify-end">
+            <button
+              type="button"
+              onClick={() => (isAdmin ? handleLogoutAdmin() : setPinModalOpen(true))}
+              aria-label={isAdmin ? 'Admin mode unlocked' : 'Admin login'}
+              title={isAdmin ? 'Admin unlocked (click to lock)' : 'Admin'}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[10px] font-semibold tracking-wider uppercase transition-colors ${
+                isAdmin
+                  ? 'border border-[#0D261E] bg-[#0D261E] text-[#F3E2A9]'
+                  : 'border border-[#C5A059]/30 bg-transparent text-[#8C734B]/75 hover:border-[#C5A059]/60 hover:text-[#5C4827]'
+              }`}
+            >
+              {isAdmin ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+              <span>Admin</span>
+            </button>
+          </div>
 
-          <div className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.3em] text-[#9C762C] uppercase">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.26em] text-[#9C762C] uppercase">
             <Camera className="h-3.5 w-3.5" />
             <span>Royal Photo Queue Ledger</span>
           </div>
           <h2 className="gold-text-shimmer font-serif text-3xl font-semibold tracking-wide sm:text-4xl">
             Thlalak Dan Tur
           </h2>
-          <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#5C5549] sm:text-sm">
+          <p className="mx-auto max-w-md text-xs leading-relaxed text-[#5C5549] sm:text-sm">
             Find your group number and tap the star to save your turn to the top of the ledger.
           </p>
         </div>
@@ -436,7 +438,7 @@ export function PhotoOrderList() {
                   return (
                     <div
                       key={group.order}
-                      className={`flex items-center justify-between gap-2.5 border-b border-[#C5A059]/25 py-3 transition-colors duration-150 ${
+                      className={`flex min-h-[52px] items-center justify-between gap-2.5 border-b border-[#C5A059]/25 py-3 transition-colors duration-150 ${
                         isPinned ? 'rounded-lg bg-[#FAF3E1]/65 px-2 -mx-2' : 'hover:bg-[#FAF6EE]/70'
                       }`}
                     >
