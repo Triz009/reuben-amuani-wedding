@@ -441,7 +441,7 @@ export function App() {
   const snowPausedRef = useRef(false);
   const musicRef = useRef<MusicPlayerHandle | null>(null);
   const [showNavDock, setShowNavDock] = useState(false);
-  const [isNearBottom, setIsNearBottom] = useState(false);
+  const [isAtBottom, setIsAtBottom] = useState(false);
   const [coupleImgFailed, setCoupleImgFailed] = useState(false);
   const [countdown, setCountdown] = useState<CountdownState>(getCountdown);
   const [cardModalOpen, setCardModalOpen] = useState(false);
@@ -462,13 +462,13 @@ export function App() {
     let ticking = false;
     const updateScrollState = () => {
       const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-      const clientHeight = document.documentElement.clientHeight || window.innerHeight;
-      const scrollHeight = document.documentElement.scrollHeight;
       const cardEl = document.getElementById('card');
-      const cardTop = cardEl ? cardEl.getBoundingClientRect().top : Infinity;
+      const cardVisible = cardEl ? cardEl.getBoundingClientRect().top <= window.innerHeight * 0.35 : false;
+      const docBottom =
+        Math.ceil(window.innerHeight + scrollTop) >= document.documentElement.scrollHeight - 60;
 
       setShowNavDock(scrollTop >= 140);
-      setIsNearBottom(cardTop <= 120 || scrollHeight - scrollTop - clientHeight <= 80);
+      setIsAtBottom(cardVisible || docBottom);
       ticking = false;
     };
     const onScroll = () => {
@@ -487,27 +487,42 @@ export function App() {
     };
   }, []);
 
-  const handleMobileSmartScroll = () => {
-    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-    const clientHeight = document.documentElement.clientHeight || window.innerHeight;
-    const scrollHeight = document.documentElement.scrollHeight;
-    const cardEl = document.getElementById('card');
-    const cardTop = cardEl ? cardEl.getBoundingClientRect().top : Infinity;
-
-    if (isNearBottom || cardTop <= 120 || scrollHeight - scrollTop - clientHeight <= 80) {
+  const handleMobileScroll = () => {
+    if (isAtBottom) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
     const sectionIds = ['sawmna', 'programme', 'moments', 'thlalak-order', 'card'];
+
+    // 2. If currently visible section is taller than the screen, step through it (75% viewport)
     for (const id of sectionIds) {
       const el = document.getElementById(id);
-      if (el && el.getBoundingClientRect().top > 40) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= 120 && rect.bottom > window.innerHeight + 120) {
+          window.scrollBy({ top: Math.round(window.innerHeight * 0.75), behavior: 'smooth' });
+          return;
+        }
       }
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // 3. Advance to the next section below the upper third of the screen (> 28% down)
+    const threshold = window.innerHeight * 0.28;
+    for (const id of sectionIds) {
+      const el = document.getElementById(id);
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top > threshold) {
+          const targetY = window.scrollY + rect.top - 16;
+          window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
+          return;
+        }
+      }
+    }
+
+    // 4. Fallback: guaranteed forward movement
+    window.scrollBy({ top: Math.round(window.innerHeight * 0.75), behavior: 'smooth' });
   };
 
   const handleCurtainStart = () => {
@@ -612,13 +627,13 @@ export function App() {
       {isGateOpen && (
         <button
           type="button"
-          onClick={handleMobileSmartScroll}
+          onClick={handleMobileScroll}
           aria-label="Scroll page"
           className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 flex h-11 w-11 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-[#C8A45D]/60 bg-[#14261E]/90 text-[#F3E2A9] shadow-[0_8px_22px_rgba(12,35,27,0.35)] transition-transform duration-200 hover:scale-105 active:scale-95 md:hidden"
         >
           <ChevronDown
             className={`h-5 w-5 text-[#D4AF37] transition-transform duration-300 ${
-              isNearBottom ? 'rotate-180' : 'rotate-0'
+              isAtBottom ? 'rotate-180' : 'rotate-0'
             }`}
           />
         </button>
