@@ -133,7 +133,7 @@
   justify-content: flex-start;
   width: max-content;
   padding-left: 16px;
-  animation: marqueeLeftToRight 32s linear infinite;
+  animation: marqueeLeftToRight 58s linear infinite;
   will-change: transform;
 }
 

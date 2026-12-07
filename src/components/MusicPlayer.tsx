@@ -364,7 +364,7 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(
         type="button"
         onClick={toggleMusic}
         aria-label="Toggle music"
-        className="fixed top-4 right-4 z-50 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#D4AF37]/80 bg-[#0F241D]/95 text-[#F3E2A9] shadow-[0_6px_18px_rgba(15,36,29,0.3)] transition-transform duration-200 hover:scale-105 active:scale-95"
+        className="fixed top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-50 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#D4AF37]/80 bg-[#0F241D]/95 text-[#F3E2A9] shadow-[0_6px_18px_rgba(15,36,29,0.3)] transition-transform duration-200 hover:scale-105 active:scale-95"
       >
         {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="ml-0.5 h-4 w-4" />}
       </button>

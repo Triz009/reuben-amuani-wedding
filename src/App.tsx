@@ -322,7 +322,7 @@ async function downloadInvitationCardPng() {
 
 function PrintedCardArtwork() {
   return (
-    <div className="relative mx-auto aspect-[9/16] w-full max-w-md overflow-hidden rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.42)]">
+    <div className="relative mx-auto aspect-[9/16] w-full max-w-[340px] overflow-hidden rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.42)] sm:max-w-md">
       <img
         src="./invitation-card-bg.jpg"
         alt="Reubena and Amuani Botanical Wedding Invitation Card"
@@ -330,28 +330,28 @@ function PrintedCardArtwork() {
       />
 
       {/* Top-Left Ivory Circle Safe Zone (x: 4%..55%, y: 19%..56%) */}
-      <div className="absolute top-[19%] left-[4%] z-10 flex w-[51%] flex-col items-center text-center">
-        <p className="font-serif text-[9px] leading-relaxed font-semibold tracking-[0.18em] text-[#4A4E45] uppercase sm:text-[10.5px]">
+      <div className="absolute top-[19%] left-[4%] z-10 flex w-[51%] flex-col items-center px-1 text-center">
+        <p className="font-serif text-[8px] leading-relaxed font-semibold tracking-[0.15em] text-[#4A4E45] uppercase sm:text-[10.5px] sm:tracking-[0.18em]">
           TOGETHER WITH THEIR FAMILIES
         </p>
 
-        <div className="mt-2.5 flex flex-col items-center text-[#2F332E]">
-          <p className="whitespace-nowrap font-serif text-[11px] font-semibold tracking-[0.06em] uppercase sm:text-[13px]">
+        <div className="mt-2 flex flex-col items-center text-[#2F332E]">
+          <p className="font-serif text-[10px] font-semibold tracking-[0.04em] uppercase sm:whitespace-nowrap sm:text-[13px] sm:tracking-[0.06em]">
             <span
               style={{ fontFamily: '"Great Vibes", cursive' }}
-              className="mr-0.5 text-[24px] font-normal normal-case text-[#A68341] sm:text-[28px]"
+              className="mr-0.5 text-[22px] font-normal normal-case text-[#A68341] sm:text-[28px]"
             >
               R
             </span>
             EUBEN LALDINTHARA
           </p>
-          <p className="my-1 font-serif text-[18px] italic font-semibold text-[#A68341] sm:text-[22px]">
+          <p className="my-0.5 font-serif text-[16px] italic font-semibold text-[#A68341] sm:my-1 sm:text-[22px]">
             &amp;
           </p>
-          <p className="whitespace-nowrap font-serif text-[11px] font-semibold tracking-[0.06em] uppercase sm:text-[13px]">
+          <p className="font-serif text-[10px] font-semibold tracking-[0.04em] uppercase sm:whitespace-nowrap sm:text-[13px] sm:tracking-[0.06em]">
             <span
               style={{ fontFamily: '"Great Vibes", cursive' }}
-              className="mr-0.5 text-[24px] font-normal normal-case text-[#A68341] sm:text-[28px]"
+              className="mr-0.5 text-[22px] font-normal normal-case text-[#A68341] sm:text-[28px]"
             >
               K
             </span>
@@ -359,21 +359,21 @@ function PrintedCardArtwork() {
           </p>
         </div>
 
-        <p className="mt-3 font-serif text-[8.5px] leading-relaxed font-semibold tracking-[0.16em] text-[#4A4E45] uppercase sm:text-[10px]">
+        <p className="mt-2.5 font-serif text-[8px] leading-relaxed font-semibold tracking-[0.13em] text-[#4A4E45] uppercase sm:mt-3 sm:text-[10px] sm:tracking-[0.16em]">
           INVITE YOU TO THEIR WEDDING CELEBRATION
         </p>
       </div>
 
       {/* Bottom-Right Ivory Circle Safe Zone (raised to top-[43%] bottom-[13%]) */}
-      <div className="absolute top-[43%] right-[3%] bottom-[13%] left-[54%] z-10 flex flex-col items-center justify-center text-center">
-        <CalendarClock className="mb-2 h-6 w-6 text-[#A68341]" />
-        <p className="font-serif text-[10px] font-semibold tracking-[0.14em] text-[#3E4239] uppercase sm:text-[11.5px]">
+      <div className="absolute top-[43%] right-[3%] bottom-[13%] left-[54%] z-10 flex flex-col items-center justify-center px-1 text-center">
+        <CalendarClock className="mb-1.5 h-5 w-5 text-[#A68341] sm:mb-2 sm:h-6 sm:w-6" />
+        <p className="font-serif text-[9.5px] font-semibold tracking-[0.12em] text-[#3E4239] uppercase sm:text-[11.5px] sm:tracking-[0.14em]">
           THAWHLEHNI,
         </p>
-        <p className="mt-0.5 font-serif text-[10px] font-semibold tracking-[0.10em] text-[#3E4239] uppercase sm:text-[11.5px]">
+        <p className="mt-0.5 font-serif text-[9.5px] font-semibold tracking-[0.08em] text-[#3E4239] uppercase sm:text-[11.5px] sm:tracking-[0.10em]">
           22ND DECEMBER 2026
         </p>
-        <p className="mt-1 text-[7.5px] leading-snug tracking-[0.12em] text-[#5C6156] uppercase sm:text-[8.5px]">
+        <p className="mt-1 text-[7px] leading-snug tracking-[0.1em] text-[#5C6156] uppercase sm:text-[8.5px] sm:tracking-[0.12em]">
           AT ONE O&apos;CLOCK IN THE AFTERNOON
         </p>
 
@@ -384,16 +384,16 @@ function PrintedCardArtwork() {
           referrerPolicy="no-referrer"
           title="Open exact location in Google Maps"
           onClick={(e) => e.stopPropagation()}
-          className="mt-5 flex flex-col items-center transition-transform duration-200 hover:scale-[1.03]"
+          className="mt-4 flex flex-col items-center transition-transform duration-200 hover:scale-[1.03] sm:mt-5"
         >
-          <MapPin className="mb-2 h-6 w-6 text-[#A68341]" />
-          <p className="font-serif text-[10px] font-semibold tracking-[0.12em] text-[#3E4239] uppercase sm:text-[11.5px]">
+          <MapPin className="mb-1.5 h-5 w-5 text-[#A68341] sm:mb-2 sm:h-6 sm:w-6" />
+          <p className="font-serif text-[9.5px] font-semibold tracking-[0.1em] text-[#3E4239] uppercase sm:text-[11.5px] sm:tracking-[0.12em]">
             ARMED VENG SOUTH
           </p>
-          <p className="mt-0.5 text-[7.5px] leading-snug tracking-[0.10em] text-[#5C6156] uppercase sm:text-[8.5px]">
+          <p className="mt-0.5 text-[7px] leading-snug tracking-[0.08em] text-[#5C6156] uppercase sm:text-[8.5px] sm:tracking-[0.10em]">
             PRESBYTERIAN KOHHRAN CENTENARY HALL
           </p>
-          <p className="mt-0.5 text-[7.5px] tracking-[0.14em] text-[#5C6156] uppercase sm:text-[8.5px]">
+          <p className="mt-0.5 text-[7px] tracking-[0.12em] text-[#5C6156] uppercase sm:text-[8.5px] sm:tracking-[0.14em]">
             AIZAWL, MIZORAM
           </p>
         </a>
@@ -410,35 +410,33 @@ const NAV_LINKS = [
   { href: '#card', label: 'Card' },
 ];
 
-const GALLERY_PORTRAITS = [
-  {
-    src: './couple-hero.jpg',
-    alt: 'Reubena & Amuani holding hands with winter bouquet',
-    caption: 'I · The Promise',
-    arched: true,
-  },
-  {
-    src: './couple-2.jpg',
-    alt: 'Reubena & Amuani sharing a candid smile',
-    caption: 'II · Together',
-    arched: false,
-  },
-  {
-    src: './couple-3.jpg',
-    alt: 'Reubena & Amuani seated portrait',
-    caption: 'III · Forever',
-    arched: true,
-  },
-  {
-    src: './couple-4.jpg',
-    alt: 'Reubena & Amuani winter portrait with tulips',
-    caption: 'IV · Grace',
-    arched: false,
-  },
-];
+const ROMAN_NUMERALS = [
+  'I',
+  'II',
+  'III',
+  'IV',
+  'V',
+  'VI',
+  'VII',
+  'VIII',
+  'IX',
+  'X',
+  'XI',
+  'XII',
+  'XIII',
+  'XIV',
+] as const;
+
+const GALLERY_PORTRAITS = Array.from({ length: 14 }, (_, i) => ({
+  src: `./${i + 1}.jpeg`,
+  alt: `Reubena & Amuani portrait ${i + 1}`,
+  caption: `${ROMAN_NUMERALS[i]} · Our Moments`,
+  arched: i % 2 === 0,
+}));
 
 export function App() {
   const [isGateOpen, setIsGateOpen] = useState(false);
+  const [isRevealing, setIsRevealing] = useState(false);
   const snowPausedRef = useRef(false);
   const musicRef = useRef<MusicPlayerHandle | null>(null);
   const [showNavDock, setShowNavDock] = useState(false);
@@ -477,10 +475,9 @@ export function App() {
   }, []);
 
   const handleCurtainStart = () => {
-    snowPausedRef.current = true;
-    window.setTimeout(() => {
-      musicRef.current?.startWithFade();
-    }, 160);
+    snowPausedRef.current = false;
+    setIsRevealing(true);
+    musicRef.current?.startWithFade();
   };
 
   const handleCurtainComplete = () => {
@@ -516,15 +513,10 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const marqueeItems = [
-    ...GALLERY_PORTRAITS,
-    ...GALLERY_PORTRAITS,
-    ...GALLERY_PORTRAITS,
-    ...GALLERY_PORTRAITS,
-  ];
+  const marqueeItems = [...GALLERY_PORTRAITS, ...GALLERY_PORTRAITS];
 
   return (
-    <div className="relative min-h-screen bg-[#FAF6EE] text-[#1C1B18]">
+    <div className="relative min-h-screen overflow-x-hidden bg-[#FAF6EE] text-[#1C1B18]">
       {/* Always-Falling Offscreen-Sprite 60fps Crystalline Snowfall (paused only during 2.6s curtain glide) */}
       <SnowCanvas pausedRef={snowPausedRef} />
 
@@ -535,7 +527,7 @@ export function App() {
       />
 
       {/* Minimal Top-Right Play/Pause Icon Button */}
-      <MusicPlayer ref={musicRef} visible={isGateOpen} />
+      <MusicPlayer ref={musicRef} visible={isRevealing} />
 
       {/* Celebratory Blessing Shower Overlay */}
       <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden="true">
@@ -613,29 +605,37 @@ export function App() {
           id="sawmna"
           className="champagne-silk-section relative scroll-mt-8 overflow-hidden px-4 sm:px-6"
         >
-          {/* Full-Viewport First Screen: Only Sawmna Hero visible on open */}
-          <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-2xl flex-col justify-center pt-8 pb-16 text-center">
+          {/* Full-Viewport First Screen: gently fades/scales in during second half of 8.5s curtain reveal */}
+          <div
+            style={{
+              willChange: 'transform, opacity',
+              opacity: isRevealing ? 1 : 0.25,
+              transform: isRevealing ? 'scale(1)' : 'scale(0.97)',
+              transition: 'opacity 4.5s ease-out 2.5s, transform 4.5s ease-out 2.5s',
+            }}
+            className="relative z-10 mx-auto flex min-h-[100dvh] max-w-2xl flex-col justify-center pt-10 pb-14 text-center"
+          >
             <div className="mb-3">
               <BotanicalDivider />
             </div>
 
-            <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#C5A059]/50 bg-[#FFFDF9] px-4 py-1.5 shadow-xs">
-              <Sparkles className="h-3 w-3 text-[#C5A059]" />
-              <span className="text-[10px] font-semibold tracking-[0.22em] text-[#0F241D] uppercase sm:text-[11px]">
+            <div className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-[#C5A059]/50 bg-[#FFFDF9] px-3.5 py-1.5 shadow-xs sm:gap-2 sm:px-4">
+              <Sparkles className="h-3 w-3 shrink-0 text-[#C5A059]" />
+              <span className="text-[9.5px] font-semibold tracking-[0.18em] text-[#0F241D] uppercase sm:text-[11px] sm:tracking-[0.22em]">
                 {WEDDING_INFO.kicker}
               </span>
-              <Sparkles className="h-3 w-3 text-[#C5A059]" />
+              <Sparkles className="h-3 w-3 shrink-0 text-[#C5A059]" />
             </div>
 
-            <h1 className="gold-text-shimmer mt-4 pb-1 font-serif text-5xl leading-[1.02] font-semibold tracking-tight sm:text-7xl">
+            <h1 className="gold-text-shimmer mt-4 pb-1 font-serif text-4xl leading-tight font-semibold tracking-tight sm:text-5xl md:text-7xl">
               Reubena <span className="italic font-normal">&amp;</span> Amuani
             </h1>
 
-            <p className="mt-2 font-serif text-lg tracking-wide text-[#5C5549] sm:text-2xl">
+            <p className="mt-1.5 font-serif text-base tracking-wide text-[#5C5549] sm:text-xl md:text-2xl">
               {WEDDING_INFO.groomFull} &amp; {WEDDING_INFO.brideFull}
             </p>
 
-            <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-[#5C5549] sm:text-sm">
+            <p className="mx-auto mt-3 max-w-md px-2 text-xs leading-relaxed text-[#5C5549] sm:text-sm">
               Pathian khawngaihna zarah kan inneihna ni min hmanpui tura kan sawm che u hi min tihlimin kan lawm takzet a ni.
             </p>
 
@@ -705,9 +705,9 @@ export function App() {
               </div>
               <p className="mt-2.5 text-[11px] text-[#5C5549]/80">Tap or hover cards to flip</p>
 
-              <div className="mx-auto mt-7 max-w-lg rounded-3xl border border-[#C5A059]/45 bg-[#FFFDF9] px-4 py-5 shadow-sm sm:px-8">
+              <div className="mx-auto mt-7 max-w-sm rounded-3xl border border-[#C5A059]/45 bg-[#FFFDF9] px-3 py-4 shadow-sm sm:max-w-lg sm:px-8 sm:py-5">
                 {countdown.isPast ? (
-                  <p className="font-serif text-2xl italic text-[#0F241D]">
+                  <p className="font-serif text-xl italic text-[#0F241D] sm:text-2xl">
                     Vawiin hi kan inneih ni a ni e · Today is the Wedding Day
                   </p>
                 ) : (
@@ -720,12 +720,12 @@ export function App() {
                     ].map((unit) => (
                       <div
                         key={unit.label}
-                        className="rounded-2xl border border-[#C5A059]/30 bg-[#FAF6EE] py-3"
+                        className="rounded-2xl border border-[#C5A059]/30 bg-[#FAF6EE] py-2.5 sm:py-3"
                       >
-                        <span className="block font-serif text-2xl font-bold text-[#0F241D] sm:text-3xl">
+                        <span className="block font-serif text-xl font-bold text-[#0F241D] sm:text-3xl">
                           {String(unit.value).padStart(2, '0')}
                         </span>
-                        <span className="mt-0.5 block text-[10px] font-semibold tracking-[0.2em] text-[#C5A059] uppercase">
+                        <span className="mt-0.5 block text-[9px] font-semibold tracking-[0.16em] text-[#C5A059] uppercase sm:text-[10px] sm:tracking-[0.2em]">
                           {unit.label}
                         </span>
                       </div>
@@ -764,16 +764,16 @@ export function App() {
               </div>
 
               {/* Restored Clean Original Official Ceremony Card + Exact Google Maps Link */}
-              <div className="relative mt-6 overflow-hidden rounded-3xl border border-[#C5A059]/55 bg-[#FFFDF9] p-7 shadow-sm sm:p-9">
+              <div className="relative mt-6 overflow-hidden rounded-3xl border border-[#C5A059]/55 bg-[#FFFDF9] p-5 shadow-sm sm:p-8">
                 <CardCornerOrnament className="absolute top-2.5 left-2.5" />
                 <CardCornerOrnament className="absolute top-2.5 right-2.5 rotate-90" />
                 <CardCornerOrnament className="absolute bottom-2.5 left-2.5 -rotate-90" />
                 <CardCornerOrnament className="absolute right-2.5 bottom-2.5 rotate-180" />
 
-                <p className="text-xs font-semibold tracking-[0.16em] text-[#0F241D] uppercase sm:text-sm">
+                <p className="text-xs font-semibold tracking-[0.14em] text-[#0F241D] uppercase sm:text-sm sm:tracking-[0.16em]">
                   {WEDDING_INFO.dateLong}
                 </p>
-                <h3 className="mt-3 font-serif text-2xl font-semibold leading-snug text-[#1C1B18] sm:text-3xl">
+                <h3 className="mt-3 font-serif text-xl font-semibold leading-snug text-[#1C1B18] sm:text-3xl">
                   {WEDDING_INFO.venueName}
                 </h3>
                 <p className="mt-1 text-sm text-[#5C5549]">{WEDDING_INFO.venueCity}</p>
@@ -788,7 +788,7 @@ export function App() {
                       const win = window.open(WEDDING_INFO.mapsUrl, '_blank', 'noopener,noreferrer');
                       if (win) e.preventDefault();
                     }}
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[#0F241D] bg-[#0F241D] px-6 py-2.5 text-xs font-semibold tracking-wider text-[#FAF7F2] uppercase transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
+                    className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[#0F241D] bg-[#0F241D] px-6 py-3 text-xs font-semibold tracking-wider text-[#FAF7F2] uppercase transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] sm:w-auto"
                   >
                     <MapPin className="h-3.5 w-3.5 text-[#D4AF37]" />
                     <span>📍 Open Location in Google Maps</span>
@@ -797,7 +797,7 @@ export function App() {
                   <button
                     type="button"
                     onClick={downloadWeddingIcs}
-                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#C5A059]/70 bg-[#FAF6EE] px-6 py-2.5 text-xs font-semibold tracking-wider text-[#1C1B18] uppercase transition-colors hover:border-[#C5A059] hover:bg-white"
+                    className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#C5A059]/70 bg-[#FAF6EE] px-6 py-3 text-xs font-semibold tracking-wider text-[#1C1B18] uppercase transition-colors hover:border-[#C5A059] hover:bg-white sm:w-auto"
                   >
                     <CalendarPlus className="h-3.5 w-3.5 text-[#C5A059]" />
                     <span>Add to Calendar</span>
@@ -843,15 +843,15 @@ export function App() {
                     type="button"
                     onClick={() => setLightboxIndex(realIdx)}
                     aria-label={`View ${photo.alt} full screen`}
-                    className={`group w-56 shrink-0 cursor-pointer text-left focus:outline-none sm:w-64 ${floatClass}`}
+                    className={`group w-44 shrink-0 cursor-pointer text-left focus:outline-none sm:w-56 ${floatClass}`}
                   >
                     <div
-                      className={`border border-[#D4AF37]/70 bg-[#0A1813] p-2 shadow-[0_14px_32px_rgba(0,0,0,0.4)] transition-transform duration-300 group-hover:scale-[1.03] ${
+                      className={`border border-[#D4AF37]/70 bg-[#0A1813] p-1.5 shadow-[0_12px_28px_rgba(0,0,0,0.4)] transition-transform duration-300 group-hover:scale-[1.03] sm:p-2 ${
                         photo.arched ? 'rounded-t-full rounded-b-xl' : 'rounded-2xl'
                       }`}
                     >
                       <div
-                        className={`relative aspect-[3/4] overflow-hidden border border-[#C5A059]/40 bg-[#071712] ${
+                        className={`relative h-60 w-full overflow-hidden border border-[#C5A059]/40 bg-[#071712] sm:h-72 ${
                           photo.arched ? 'rounded-t-full rounded-b-lg' : 'rounded-xl'
                         }`}
                       >
@@ -935,14 +935,14 @@ export function App() {
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <div className="mx-auto mt-6 flex w-full max-w-sm flex-col items-stretch justify-center gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center">
                 <button
                   type="button"
                   onClick={() => {
                     setCardZoom(1);
                     setCardModalOpen(true);
                   }}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#D4AF37]/60 bg-[#0A1813] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#FAF7F2] uppercase transition-colors hover:bg-[#153027]"
+                  className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D4AF37]/60 bg-[#0A1813] px-5 py-3 text-xs font-semibold tracking-wider text-[#FAF7F2] uppercase transition-colors hover:bg-[#153027]"
                 >
                   <Maximize2 className="h-3.5 w-3.5 text-[#D4AF37]" />
                   <span>Preview Card</span>
@@ -951,7 +951,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={downloadInvitationCardPng}
-                  className="btn-gold-shimmer inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-2.5 text-xs font-semibold tracking-wider text-[#0F241D] uppercase shadow-md transition-transform duration-200 hover:scale-[1.02]"
+                  className="btn-gold-shimmer inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-xs font-semibold tracking-wider text-[#0F241D] uppercase shadow-md transition-transform duration-200 hover:scale-[1.02]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Download Invitation Card</span>
@@ -962,7 +962,7 @@ export function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                   referrerPolicy="no-referrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/60 bg-[#0A1813] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#F3E2A9] uppercase transition-colors hover:bg-[#153027]"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[#D4AF37]/60 bg-[#0A1813] px-5 py-3 text-xs font-semibold tracking-wider text-[#F3E2A9] uppercase transition-colors hover:bg-[#153027]"
                 >
                   <span>📍 Venue Location</span>
                 </a>

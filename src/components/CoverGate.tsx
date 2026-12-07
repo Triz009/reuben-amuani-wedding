@@ -128,7 +128,7 @@ export function CoverGate({ onCurtainStart, onCurtainComplete }: CoverGateProps)
     window.setTimeout(() => {
       onCurtainComplete();
       setUnmounted(true);
-    }, 5300);
+    }, 8600);
   };
 
   if (unmounted) return null;
@@ -144,7 +144,7 @@ export function CoverGate({ onCurtainStart, onCurtainComplete }: CoverGateProps)
   return (
     <div
       ref={rootRef}
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
+      className="fixed inset-0 z-50 flex h-[100dvh] min-h-[100dvh] items-center justify-center overflow-hidden"
       role="dialog"
       aria-modal="true"
       aria-label="Wedding Invitation Cover"
@@ -156,7 +156,7 @@ export function CoverGate({ onCurtainStart, onCurtainComplete }: CoverGateProps)
           willChange: 'transform',
           backfaceVisibility: 'hidden',
           transform: 'translate3d(0, 0, 0)',
-          transition: 'transform 5.2s cubic-bezier(0.22, 1, 0.36, 1)',
+          transition: 'transform 8.5s cubic-bezier(0.22, 1, 0.36, 1)',
         }}
         className="absolute inset-y-0 left-0 m-0 w-[calc(50%+1px)] overflow-hidden border-none bg-[#0C231B] p-0"
       >
@@ -175,7 +175,7 @@ export function CoverGate({ onCurtainStart, onCurtainComplete }: CoverGateProps)
           willChange: 'transform',
           backfaceVisibility: 'hidden',
           transform: 'translate3d(0, 0, 0)',
-          transition: 'transform 5.2s cubic-bezier(0.22, 1, 0.36, 1)',
+          transition: 'transform 8.5s cubic-bezier(0.22, 1, 0.36, 1)',
         }}
         className="absolute inset-y-0 right-0 m-0 w-[calc(50%+1px)] overflow-hidden border-none bg-[#0C231B] p-0"
       >
@@ -190,15 +190,15 @@ export function CoverGate({ onCurtainStart, onCurtainComplete }: CoverGateProps)
       {/* Center Typography Inside the Sunlit Cream-Marble Arch */}
       <div
         ref={centerRef}
-        className="relative z-30 flex h-full w-full flex-col items-center justify-between overflow-visible px-4 pt-16 pb-8 text-center sm:pt-24 sm:pb-10"
+        className="relative z-30 flex h-full w-full flex-col items-center justify-between overflow-visible px-5 pt-14 pb-12 text-center sm:pt-24 sm:pb-10"
       >
-        <div className="my-auto flex flex-col items-center overflow-visible pt-6 sm:pt-10">
+        <div className="my-auto flex flex-col items-center overflow-visible pt-4 sm:pt-10">
           <FiligreeScrollwork />
 
           <h1 className="mt-2 flex flex-col items-center overflow-visible select-none">
             <span
               style={goldScriptStyle}
-              className="overflow-visible px-5 pt-4 pb-1 text-5xl leading-[1.35] sm:text-6xl"
+              className="overflow-visible px-4 pt-4 pb-1 text-[2.75rem] leading-[1.35] sm:px-5 sm:text-6xl"
             >
               Reubena
             </span>
@@ -215,7 +215,7 @@ export function CoverGate({ onCurtainStart, onCurtainComplete }: CoverGateProps)
             </span>
             <span
               style={goldScriptStyle}
-              className="overflow-visible px-5 pt-3 pb-2 text-5xl leading-[1.35] sm:text-6xl"
+              className="overflow-visible px-4 pt-3 pb-2 text-[2.75rem] leading-[1.35] sm:px-5 sm:text-6xl"
             >
               Amuani
             </span>
@@ -229,7 +229,7 @@ export function CoverGate({ onCurtainStart, onCurtainComplete }: CoverGateProps)
         <button
           type="button"
           onClick={handleOpenClick}
-          className="inline-flex cursor-pointer items-center justify-center rounded-full border border-[#D8AF5A] bg-[#0C231B]/95 px-10 py-3.5 text-xs font-bold tracking-[0.24em] text-[#F3E2A9] uppercase shadow-[0_10px_26px_rgba(12,35,27,0.38)] transition-transform duration-200 hover:scale-[1.04] hover:bg-[#133529] active:scale-[0.97]"
+          className="inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-full border border-[#D8AF5A] bg-[#0C231B]/95 px-10 py-3.5 text-xs font-bold tracking-[0.24em] text-[#F3E2A9] uppercase shadow-[0_0_24px_rgba(216,175,90,0.35)] transition-transform duration-200 hover:scale-[1.04] hover:bg-[#133529] active:scale-[0.97]"
         >
           Hmet Rawh
         </button>
