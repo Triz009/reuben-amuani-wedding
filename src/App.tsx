@@ -461,10 +461,14 @@ export function App() {
   useEffect(() => {
     let ticking = false;
     const updateScrollState = () => {
-      const y = window.scrollY;
-      setShowNavDock(y >= 140);
-      const docHeight = document.documentElement.scrollHeight;
-      setIsNearBottom(y + window.innerHeight >= docHeight - 280);
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      const clientHeight = document.documentElement.clientHeight || window.innerHeight;
+      const scrollHeight = document.documentElement.scrollHeight;
+      const cardEl = document.getElementById('card');
+      const cardTop = cardEl ? cardEl.getBoundingClientRect().top : Infinity;
+
+      setShowNavDock(scrollTop >= 140);
+      setIsNearBottom(cardTop <= 120 || scrollHeight - scrollTop - clientHeight <= 80);
       ticking = false;
     };
     const onScroll = () => {
@@ -476,27 +480,34 @@ export function App() {
 
     updateScrollState();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
 
   const handleMobileSmartScroll = () => {
-    if (isNearBottom) {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    const clientHeight = document.documentElement.clientHeight || window.innerHeight;
+    const scrollHeight = document.documentElement.scrollHeight;
+    const cardEl = document.getElementById('card');
+    const cardTop = cardEl ? cardEl.getBoundingClientRect().top : Infinity;
+
+    if (isNearBottom || cardTop <= 120 || scrollHeight - scrollTop - clientHeight <= 80) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
-    const sectionIds = ['programme', 'moments', 'thlalak-order', 'card'];
+    const sectionIds = ['sawmna', 'programme', 'moments', 'thlalak-order', 'card'];
     for (const id of sectionIds) {
       const el = document.getElementById(id);
-      if (el) {
-        const rect = el.getBoundingClientRect();
-        if (rect.top > 90) {
-          el.scrollIntoView({ behavior: 'smooth' });
-          return;
-        }
+      if (el && el.getBoundingClientRect().top > 40) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
       }
     }
-    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleCurtainStart = () => {
@@ -602,8 +613,8 @@ export function App() {
         <button
           type="button"
           onClick={handleMobileSmartScroll}
-          aria-label={isNearBottom ? 'Scroll back to top' : 'Scroll to next section'}
-          className="fixed right-4 bottom-20 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#C8A45D]/60 bg-[#14261E]/90 text-[#F3E2A9] shadow-[0_8px_22px_rgba(12,35,27,0.35)] transition-transform duration-200 hover:scale-105 active:scale-95 md:hidden"
+          aria-label="Scroll page"
+          className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 flex h-11 w-11 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-[#C8A45D]/60 bg-[#14261E]/90 text-[#F3E2A9] shadow-[0_8px_22px_rgba(12,35,27,0.35)] transition-transform duration-200 hover:scale-105 active:scale-95 md:hidden"
         >
           <ChevronDown
             className={`h-5 w-5 text-[#D4AF37] transition-transform duration-300 ${
