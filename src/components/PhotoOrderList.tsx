@@ -4,6 +4,7 @@ import {
   ArrowUp,
   Camera,
   Check,
+  Cloud,
   Copy,
   Lock,
   LogOut,
@@ -28,6 +29,7 @@ const ADMIN_PIN = '221226';
 const ADMIN_SESSION_KEY = 'ra_admin_unlocked_v1';
 const GROUPS_STORAGE_KEY = 'ra_thlalak_dan_tur_v1';
 const PINNED_STORAGE_KEY = 'ra-wedding-pinned-photo-orders';
+const CLOUD_SYNC_URL = 'https://cnc-9d935-default-rtdb.firebaseio.com/thlalakDanTur.json';
 
 const DEFAULT_CATEGORIES = ['Chhungkua', 'AVS', 'Thiante & Welfare'] as const;
 
@@ -80,12 +82,66 @@ export function PhotoOrderList() {
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState(false);
   const [copiedFeedback, setCopiedFeedback] = useState(false);
+  const [cloudStatus, setCloudStatus] = useState<'idle' | 'syncing' | 'synced' | 'setup-needed'>('idle');
 
   // Add / Edit modal state
   const [editorMode, setEditorMode] = useState<'add' | 'edit' | null>(null);
   const [editingOrder, setEditingOrder] = useState<number | null>(null);
   const [formName, setFormName] = useState('');
   const [formNumber, setFormNumber] = useState('');
+
+  // Load latest shared list from Firebase Realtime Database on mount (so all phones & PCs see Admin edits)
+  useEffect(() => {
+    let cancelled = false;
+    fetch(CLOUD_SYNC_URL, { cache: 'no-store' })
+      .then(async (res) => {
+        if (!res.ok) {
+          if (res.status === 404 || res.status === 401 || res.status === 403) {
+            if (!cancelled) setCloudStatus('setup-needed');
+          }
+          return null;
+        }
+        return res.json();
+      })
+      .then((data) => {
+        if (cancelled) return;
+        if (Array.isArray(data) && data.length > 0) {
+          const normalized = reindexGroups(data);
+          setGroups(normalized);
+          try {
+            localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(normalized));
+          } catch {
+            // Ignore
+          }
+          setCloudStatus('synced');
+        }
+      })
+      .catch(() => {
+        // Offline or network error: keep localStorage / default list
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const pushToCloud = (nextGroups: PhotoOrderGroup[]) => {
+    setCloudStatus('syncing');
+    fetch(CLOUD_SYNC_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(nextGroups),
+    })
+      .then((res) => {
+        if (res.ok) {
+          setCloudStatus('synced');
+        } else {
+          setCloudStatus('setup-needed');
+        }
+      })
+      .catch(() => {
+        setCloudStatus('setup-needed');
+      });
+  };
 
   useEffect(() => {
     try {
@@ -188,7 +244,9 @@ export function PhotoOrderList() {
         name: trimmedName,
         categories: [],
       });
-      setGroups(reindexGroups(next));
+      const updated = reindexGroups(next);
+      setGroups(updated);
+      pushToCloud(updated);
     } else if (editorMode === 'edit' && editingOrder !== null) {
       const idx = groups.findIndex((g) => g.order === editingOrder);
       if (idx !== -1) {
@@ -198,7 +256,9 @@ export function PhotoOrderList() {
           ...removed,
           name: trimmedName,
         });
-        setGroups(reindexGroups(next));
+        const updated = reindexGroups(next);
+        setGroups(updated);
+        pushToCloud(updated);
       }
     }
 
@@ -212,12 +272,16 @@ export function PhotoOrderList() {
     const next = [...groups];
     const [moved] = next.splice(idx, 1);
     next.splice(targetIdx, 0, moved);
-    setGroups(reindexGroups(next));
+    const updated = reindexGroups(next);
+    setGroups(updated);
+    pushToCloud(updated);
   };
 
   const handleDelete = (order: number) => {
     const next = groups.filter((g) => g.order !== order);
-    setGroups(reindexGroups(next));
+    const updated = reindexGroups(next);
+    setGroups(updated);
+    pushToCloud(updated);
     setPinnedOrders((prev) => prev.filter((p) => p !== order));
   };
 
@@ -296,44 +360,76 @@ export function PhotoOrderList() {
 
         {/* Admin Toolbar (visible only when unlocked) */}
         {isAdmin && (
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#0D261E]/30 bg-[#0D261E] px-4 py-3 text-xs text-[#FAF7F2] shadow-sm">
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={openAddModal}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#D4AF37] px-3.5 py-1.5 font-bold text-[#0D261E] transition-transform hover:scale-[1.02]"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>+ Add Group</span>
-              </button>
+          <div className="mb-4 space-y-2 rounded-2xl border border-[#0D261E]/30 bg-[#0D261E] px-4 py-3 text-xs text-[#FAF7F2] shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={openAddModal}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#D4AF37] px-3.5 py-1.5 font-bold text-[#0D261E] transition-transform hover:scale-[1.02]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>+ Add Group</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => pushToCloud(groups)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#16382D] px-3.5 py-1.5 font-semibold text-[#F3E2A9] hover:bg-[#1E4A3C]"
+                >
+                  <Cloud className="h-3.5 w-3.5 text-[#D4AF37]" />
+                  <span>
+                    {cloudStatus === 'syncing'
+                      ? 'Syncing...'
+                      : cloudStatus === 'synced'
+                        ? 'Synced to All Devices ✓'
+                        : 'Sync to Cloud'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleCopyList}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#16382D] px-3.5 py-1.5 font-semibold text-[#F3E2A9] hover:bg-[#1E4A3C]"
+                >
+                  {copiedFeedback ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-[#D4AF37]" />
+                      <span>Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5 text-[#D4AF37]" />
+                      <span>Copy List</span>
+                    </>
+                  )}
+                </button>
+              </div>
 
               <button
                 type="button"
-                onClick={handleCopyList}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#16382D] px-3.5 py-1.5 font-semibold text-[#F3E2A9] hover:bg-[#1E4A3C]"
+                onClick={handleLogoutAdmin}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/20 px-3 py-1.5 text-[11px] font-semibold text-[#FAF7F2]/85 hover:bg-white/10"
               >
-                {copiedFeedback ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-[#D4AF37]" />
-                    <span>Copied!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5 text-[#D4AF37]" />
-                    <span>Copy Updated List</span>
-                  </>
-                )}
+                <LogOut className="h-3 w-3" />
+                <span>Logout Admin</span>
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={handleLogoutAdmin}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/20 px-3 py-1.5 text-[11px] font-semibold text-[#FAF7F2]/85 hover:bg-white/10"
-            >
-              <LogOut className="h-3 w-3" />
-              <span>Logout Admin</span>
-            </button>
+            {cloudStatus === 'setup-needed' && (
+              <p className="text-[11px] leading-relaxed text-[#F3E2A9]/90">
+                To share edits live across all phones &amp; PCs, enable{' '}
+                <a
+                  href="https://console.firebase.google.com/project/cnc-9d935/database"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-[#D4AF37] underline"
+                >
+                  Firebase Realtime Database (Test Mode)
+                </a>{' '}
+                for project <code className="text-[#FAF7F2]">cnc-9d935</code>, then tap &ldquo;Sync to Cloud&rdquo;.
+              </p>
+            )}
           </div>
         )}
 
