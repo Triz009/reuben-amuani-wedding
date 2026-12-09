@@ -23,7 +23,7 @@ import { OwnerPortal } from './components/OwnerPortal';
 import { PhotoOrderList } from './components/PhotoOrderList';
 import { ProgrammeTabs } from './components/ProgrammeTabs';
 import { SnowCanvas } from './components/SnowCanvas';
-import { WEDDING_INFO, WEDDING_PARTY } from './data/weddingData';
+import { WEDDING_INFO } from './data/weddingData';
 import { checkAndActivateOwnerDevice, recordSiteVisit } from './utils/visitorTracker';
 
 interface CountdownState {
@@ -805,45 +805,46 @@ export function App() {
               </div>
             </div>
 
-            {/* Wedding Party (4 Portraits: Reubena, Amuani, Best Man & Maid of Honor) & Ceremony Venue */}
+            {/* Wedding Party (An Thiante: Best Man & Maid of Honor with photo beside name) & Ceremony Venue */}
             <div className="mt-12 text-center">
-              <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.26em] text-[#C5A059] uppercase sm:tracking-[0.3em]">
+              <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.3em] text-[#C5A059] uppercase">
                 <Crown className="h-3.5 w-3.5" />
-                <span>Reubena &amp; Amuani · Best Man &amp; Maid of Honor</span>
+                <span>An thiante · Wedding Party</span>
               </p>
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-                {WEDDING_PARTY.map((member) => (
-                  <div
-                    key={member.id}
-                    className="group relative overflow-hidden rounded-2xl border border-[#C5A059]/55 bg-[#FFFDF9] p-2.5 shadow-sm transition-transform duration-300 hover:-translate-y-0.5 sm:p-3"
-                  >
-                    <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-[#C5A059]/25" />
-                    <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl border border-[#C5A059]/40 bg-[#F4EFE4]">
-                      {member.photo ? (
-                        <img
-                          src={member.photo}
-                          alt={`${member.role} — ${member.name}`}
-                          className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#FAF6EE] to-[#EFE8D8] px-3 text-center">
-                          <Crown className="h-7 w-7 text-[#C5A059]/70" />
-                          <span className="mt-2 text-[10px] font-semibold tracking-[0.2em] text-[#9A855C] uppercase">
-                            Portrait Coming Soon
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                    <div className="relative z-10 px-1 pt-3 pb-1 text-center">
-                      <p className="text-[10px] font-semibold tracking-[0.22em] text-[#C5A059] uppercase">
-                        {member.role}
-                      </p>
-                      <p className="mt-0.5 font-serif text-base font-semibold leading-snug text-[#0F241D] sm:text-lg">
-                        {member.name}
-                      </p>
-                    </div>
+              <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="relative flex items-center gap-4 overflow-hidden rounded-2xl border border-[#C5A059]/55 bg-[#FFFDF9] p-4 text-left shadow-sm">
+                  <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-[#C5A059]/25" />
+                  <img
+                    src="./best-man-1.jpg"
+                    alt={`Best Man — ${WEDDING_INFO.bestMan}`}
+                    className="relative z-10 h-20 w-20 shrink-0 rounded-xl border border-[#C5A059]/55 object-cover object-top shadow-sm sm:h-24 sm:w-24"
+                  />
+                  <div className="relative z-10 min-w-0 flex-1">
+                    <p className="text-[10px] font-semibold tracking-[0.26em] text-[#C5A059] uppercase">
+                      Best Man
+                    </p>
+                    <p className="mt-1 font-serif text-xl font-semibold leading-snug text-[#0F241D] sm:text-2xl">
+                      {WEDDING_INFO.bestMan}
+                    </p>
                   </div>
-                ))}
+                </div>
+
+                <div className="relative flex items-center gap-4 overflow-hidden rounded-2xl border border-[#C5A059]/55 bg-[#FFFDF9] p-4 text-left shadow-sm">
+                  <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-[#C5A059]/25" />
+                  <img
+                    src="./maid-of-honor-1.jpg"
+                    alt={`Maid of Honor — ${WEDDING_INFO.maidOfHonor}`}
+                    className="relative z-10 h-20 w-20 shrink-0 rounded-xl border border-[#C5A059]/55 object-cover object-top shadow-sm sm:h-24 sm:w-24"
+                  />
+                  <div className="relative z-10 min-w-0 flex-1">
+                    <p className="text-[10px] font-semibold tracking-[0.26em] text-[#C5A059] uppercase">
+                      Maid of Honor
+                    </p>
+                    <p className="mt-1 font-serif text-xl font-semibold leading-snug text-[#0F241D] sm:text-2xl">
+                      {WEDDING_INFO.maidOfHonor}
+                    </p>
+                  </div>
+                </div>
               </div>
 
               {/* Restored Clean Original Official Ceremony Card + Exact Google Maps Link */}
