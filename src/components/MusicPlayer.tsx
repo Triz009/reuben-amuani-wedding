@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, forwardRef } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { Pause, Play, SkipForward } from 'lucide-react';
 
 export interface MusicPlayerHandle {
   startWithFade: () => void;
@@ -134,9 +134,13 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(
     const wetBusRef = useRef<GainNode | null>(null);
     const timerRef = useRef<number | null>(null);
     const stepCounterRef = useRef(0);
+    const aveMariaLoopsRef = useRef(0);
     const isPlayingRef = useRef(false);
+    const trackRef = useRef<'ave-maria' | 'song'>('ave-maria');
+    const audioElRef = useRef<HTMLAudioElement | null>(null);
 
     const [isPlaying, setIsPlaying] = useState(false);
+    const [track, setTrack] = useState<'ave-maria' | 'song'>('ave-maria');
 
     const ensureAudioGraph = useCallback(() => {
       if (ctxRef.current) return ctxRef.current;
@@ -301,20 +305,38 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(
         }
       }
 
-      stepCounterRef.current = (totalStep + 1) % (AVE_MARIA_SCORE.length * 12);
+      const nextStep = (totalStep + 1) % (AVE_MARIA_SCORE.length * 12);
+      stepCounterRef.current = nextStep;
+
+      if (nextStep === 0) {
+        aveMariaLoopsRef.current += 1;
+        if (aveMariaLoopsRef.current >= 2 && audioElRef.current) {
+          aveMariaLoopsRef.current = 0;
+          trackRef.current = 'song';
+          setTrack('song');
+          const audioEl = audioElRef.current;
+          audioEl.currentTime = 0;
+          audioEl.volume = 0.85;
+          void audioEl.play().catch(() => {
+            // If browser blocks background switch, stay on Ave Maria
+            trackRef.current = 'ave-maria';
+            setTrack('ave-maria');
+          });
+          if (trackRef.current === 'song') {
+            return;
+          }
+        }
+      }
+
       const rubato = subStep >= 8 ? (bar.rubatoMs ?? 0) : 0;
       timerRef.current = window.setTimeout(scheduleNextStep, BASE_TRIPLET_MS + rubato);
     }, [playGrandPianoNote]);
 
     const startPlayback = useCallback(
-      (fadeSeconds: number) => {
-        const ctx = ensureAudioGraph();
-        const masterGain = masterGainRef.current;
-        if (!masterGain) return;
-
-        if (ctx.state === 'suspended') {
-          void ctx.resume();
-        }
+      (fadeSeconds: number, targetTrack?: 'ave-maria' | 'song') => {
+        const activeTrack = targetTrack ?? trackRef.current;
+        trackRef.current = activeTrack;
+        setTrack(activeTrack);
 
         if (timerRef.current !== null) {
           window.clearTimeout(timerRef.current);
@@ -323,6 +345,39 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(
 
         isPlayingRef.current = true;
         setIsPlaying(true);
+
+        if (activeTrack === 'song') {
+          const ctx = ctxRef.current;
+          const masterGain = masterGainRef.current;
+          if (ctx && masterGain) {
+            const now = ctx.currentTime;
+            masterGain.gain.cancelScheduledValues(now);
+            masterGain.gain.setValueAtTime(0.0001, now);
+          }
+          const audioEl = audioElRef.current;
+          if (audioEl) {
+            audioEl.volume = 0.85;
+            void audioEl.play().catch(() => {
+              // Fallback to Ave Maria if audio element cannot play
+              trackRef.current = 'ave-maria';
+              setTrack('ave-maria');
+              startPlayback(fadeSeconds, 'ave-maria');
+            });
+          }
+          return;
+        }
+
+        if (audioElRef.current && !audioElRef.current.paused) {
+          audioElRef.current.pause();
+        }
+
+        const ctx = ensureAudioGraph();
+        const masterGain = masterGainRef.current;
+        if (!masterGain) return;
+
+        if (ctx.state === 'suspended') {
+          void ctx.resume();
+        }
 
         const now = ctx.currentTime;
         masterGain.gain.cancelScheduledValues(now);
@@ -344,6 +399,10 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
         timerRef.current = null;
+      }
+
+      if (audioElRef.current && !audioElRef.current.paused) {
+        audioElRef.current.pause();
       }
 
       if (ctx && masterGain) {
@@ -387,15 +446,50 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(
       }
     };
 
+    const switchTrack = () => {
+      const nextTrack: 'ave-maria' | 'song' = trackRef.current === 'ave-maria' ? 'song' : 'ave-maria';
+      aveMariaLoopsRef.current = 0;
+      if (nextTrack === 'song' && audioElRef.current) {
+        audioElRef.current.currentTime = 0;
+      }
+      startPlayback(0.8, nextTrack);
+    };
+
     return (
-      <button
-        type="button"
-        onClick={toggleMusic}
-        aria-label="Toggle music"
-        className="fixed top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-50 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#D4AF37]/80 bg-[#0F241D]/95 text-[#F3E2A9] shadow-[0_6px_18px_rgba(15,36,29,0.3)] transition-transform duration-200 hover:scale-105 active:scale-95"
-      >
-        {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="ml-0.5 h-4 w-4" />}
-      </button>
+      <>
+        <audio
+          ref={audioElRef}
+          src="./wedding-song.mp3"
+          preload="auto"
+          playsInline
+          onEnded={() => {
+            if (isPlayingRef.current) {
+              aveMariaLoopsRef.current = 0;
+              startPlayback(1.2, 'ave-maria');
+            }
+          }}
+        />
+        <div className="fixed top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-50 flex items-center gap-1.5 rounded-full border border-[#D4AF37]/80 bg-[#0F241D]/95 p-1 text-[#F3E2A9] shadow-[0_6px_18px_rgba(15,36,29,0.3)]">
+          <button
+            type="button"
+            onClick={toggleMusic}
+            aria-label="Toggle music"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-transform duration-200 hover:scale-105 active:scale-95"
+          >
+            {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="ml-0.5 h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={switchTrack}
+            title={track === 'ave-maria' ? 'Switch to Wedding Song (Track II)' : 'Switch to Ave Maria Piano (Track I)'}
+            aria-label="Switch music track"
+            className="flex h-8 cursor-pointer items-center gap-1 rounded-full border border-[#D4AF37]/35 bg-[#16342A] px-2.5 text-[10px] font-semibold tracking-wider text-[#F3E2A9] uppercase transition-colors hover:bg-[#1E4638]"
+          >
+            <span>{track === 'ave-maria' ? 'I' : 'II'}</span>
+            <SkipForward className="h-3 w-3" />
+          </button>
+        </div>
+      </>
     );
   }
 );

@@ -43,6 +43,38 @@ export const WEDDING_INFO = {
   invitationPdfPath: './Reubena-Amuani-Invitation.pdf',
 } as const;
 
+export interface WeddingPartyMember {
+  id: string;
+  role: string;
+  name: string;
+  photo?: string;
+}
+
+export const WEDDING_PARTY: WeddingPartyMember[] = [
+  {
+    id: 'best-man-1',
+    role: 'Best Man',
+    name: 'PC Vanlalpeka',
+    photo: './best-man-1.jpg',
+  },
+  {
+    id: 'maid-of-honor-1',
+    role: 'Maid of Honor',
+    name: 'Zoremsiami Chhakchhuak',
+    photo: './maid-of-honor-1.jpg',
+  },
+  {
+    id: 'best-man-2',
+    role: 'Best Man',
+    name: 'Best Man II',
+  },
+  {
+    id: 'maid-of-honor-2',
+    role: 'Maid of Honor',
+    name: 'Maid of Honor II',
+  },
+];
+
 export const PROGRAMME_TABS: ProgrammeTab[] = [
   {
     id: 'inneih',
