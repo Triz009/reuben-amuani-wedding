@@ -211,108 +211,114 @@ async function downloadInvitationCardPng() {
 
   ctx.drawImage(bgImg, 0, 0, w, h);
 
-  // Top-Left Ivory Circle Typography (centered at centerX = 315, starting y = 390)
-  const tlCenterX = 315;
+  // Top Header: High-contrast Deep Emerald "INNEIH SAWMNA"
   ctx.textAlign = 'center';
+  ctx.fillStyle = '#0F241D';
+  ctx.font = '700 62px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('INNEIH SAWMNA', w / 2, 118);
 
-  ctx.fillStyle = '#4A4E45';
-  ctx.font = '600 22px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('TOGETHER WITH THEIR', tlCenterX, 390);
-  ctx.fillText('FAMILIES', tlCenterX, 420);
+  // Gold ornament line under header
+  ctx.strokeStyle = '#9C7323';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(w / 2 - 200, 142);
+  ctx.lineTo(w / 2 - 16, 142);
+  ctx.moveTo(w / 2 + 16, 142);
+  ctx.lineTo(w / 2 + 200, 142);
+  ctx.stroke();
+  ctx.fillStyle = '#9C7323';
+  ctx.save();
+  ctx.translate(w / 2, 142);
+  ctx.rotate(Math.PI / 4);
+  ctx.fillRect(-5, -5, 10, 10);
+  ctx.restore();
 
-  // Centered "R" + "EUBEN LALDINTHARA"
-  ctx.font = '400 72px "Great Vibes", cursive';
-  const rW = ctx.measureText('R').width;
-  ctx.font = '600 32px "Cormorant Garamond", Georgia, serif';
-  const reubenRestW = ctx.measureText('EUBEN LALDINTHARA').width;
-  const reubenStartX = tlCenterX - (rW + reubenRestW - 4) / 2;
-
+  // Upper-Left Ivory Curve: Exact Mizo Invitation Text (Large & Crisp)
+  const leftX = 48;
+  let y = 290;
+  const lineGap = 56;
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#A68341';
-  ctx.font = '400 72px "Great Vibes", cursive';
-  ctx.fillText('R', reubenStartX, 520);
-  ctx.fillStyle = '#2F332E';
-  ctx.font = '600 32px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('EUBEN LALDINTHARA', reubenStartX + rW - 4, 515);
+  ctx.fillStyle = '#151411';
 
-  // Brushed-gold "&"
+  const bodyLines: Array<{ text: string; italic?: boolean; mixed?: Array<{ text: string; italic: boolean }> }> = [
+    { text: 'Ni 22 December, 2026' },
+    { text: '(Thawhlehni) Dar 1:00 pm hian' },
+    { text: 'kan Fapa Reuben Laldinthara' },
+    {
+      text: '',
+      mixed: [
+        { text: 'leh ', italic: false },
+        { text: 'K. Lalmuanawmi d/o', italic: true },
+      ],
+    },
+    { text: 'K. Lalrokima, Armed Veng South', italic: true },
+    {
+      text: '',
+      mixed: [
+        { text: 'te', italic: true },
+        { text: ', Kohhran Centenary Hall', italic: false },
+      ],
+    },
+    { text: 'Presbyterian Kohhran Armed' },
+    { text: 'Veng South-ah an innei dawn a,' },
+    { text: 'an inneih min hriatpui a min' },
+    { text: 'lawmpui tur leh Mo lawmna ruai' },
+    { text: 'kan in lama min kilpui turin' },
+    { text: 'kan sawm a che u.' },
+  ];
+
+  for (const line of bodyLines) {
+    if (line.mixed) {
+      let curX = leftX;
+      for (const seg of line.mixed) {
+        ctx.font = `${seg.italic ? 'italic ' : ''}600 34px "Cormorant Garamond", Georgia, serif`;
+        ctx.fillText(seg.text, curX, y);
+        curX += ctx.measureText(seg.text).width;
+      }
+    } else {
+      ctx.font = `${line.italic ? 'italic ' : ''}600 34px "Cormorant Garamond", Georgia, serif`;
+      ctx.fillText(line.text, leftX, y);
+    }
+    y += lineGap;
+  }
+
+  // Horizontal Divider
+  y += 14;
+  ctx.strokeStyle = 'rgba(47, 44, 38, 0.72)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(leftX, y);
+  ctx.lineTo(leftX + 490, y);
+  ctx.stroke();
+
+  // Signature Block
+  const sigCenterX = leftX + 245;
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#A68341';
-  ctx.font = 'italic 600 44px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('&', tlCenterX, 584);
+  y += 58;
+  ctx.font = '600 34px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('H. Thanghnuna', sigCenterX, y);
+  y += 50;
+  ctx.fillText('&', sigCenterX, y);
+  y += 50;
+  ctx.fillText('Lalthakimi te nupa,', sigCenterX, y);
+  y += 50;
+  ctx.font = 'italic 600 34px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('Armed Veng South', sigCenterX, y);
 
-  // Centered "K" + ". LALMUANAWMI"
-  ctx.font = '400 72px "Great Vibes", cursive';
-  const kW = ctx.measureText('K').width;
-  ctx.font = '600 32px "Cormorant Garamond", Georgia, serif';
-  const amuaniRestW = ctx.measureText('. LALMUANAWMI').width;
-  const amuaniStartX = tlCenterX - (kW + amuaniRestW - 4) / 2;
-
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#A68341';
-  ctx.font = '400 72px "Great Vibes", cursive';
-  ctx.fillText('K', amuaniStartX, 668);
-  ctx.fillStyle = '#2F332E';
-  ctx.font = '600 32px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('. LALMUANAWMI', amuaniStartX + kW - 4, 663);
-
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#4A4E45';
-  ctx.font = '600 21px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('INVITE YOU TO THEIR', tlCenterX, 742);
-  ctx.fillText('WEDDING CELEBRATION', tlCenterX, 772);
-
-  // Bottom-Right Ivory Circle Typography (centerX = 815, maxWidth = 420, starting y = 880)
+  // Lower-Right Ivory Curve: Reubena & Amuani Gold Calligraphy
   const brCenterX = 815;
-  const brMaxW = 420;
+  const goldGrad = ctx.createLinearGradient(0, 1020, 0, 1520);
+  goldGrad.addColorStop(0, '#D7B052');
+  goldGrad.addColorStop(0.5, '#A97820');
+  goldGrad.addColorStop(1, '#7D5410');
+  ctx.fillStyle = goldGrad;
   ctx.textAlign = 'center';
-
-  // Calendar-Clock Outline Icon (#A68341)
-  ctx.strokeStyle = '#A68341';
-  ctx.lineWidth = 3;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.strokeRect(brCenterX - 24, 888, 48, 44);
-  ctx.beginPath();
-  ctx.moveTo(brCenterX - 24, 904);
-  ctx.lineTo(brCenterX + 24, 904);
-  ctx.moveTo(brCenterX - 12, 880);
-  ctx.lineTo(brCenterX - 12, 892);
-  ctx.moveTo(brCenterX + 12, 880);
-  ctx.lineTo(brCenterX + 12, 892);
-  ctx.stroke();
-
-  ctx.fillStyle = '#3E4239';
-  ctx.font = '600 28px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('THAWHLEHNI,', brCenterX, 986, brMaxW);
-  ctx.fillText('22ND DECEMBER 2026', brCenterX, 1026, brMaxW);
-
-  ctx.fillStyle = '#5C6156';
-  ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText("AT ONE O'CLOCK IN", brCenterX, 1068, brMaxW);
-  ctx.fillText('THE AFTERNOON', brCenterX, 1094, brMaxW);
-
-  // Map-Pin Outline Icon (#A68341)
-  ctx.strokeStyle = '#A68341';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(brCenterX, 1196, 16, Math.PI, 0, false);
-  ctx.lineTo(brCenterX, 1234);
-  ctx.closePath();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(brCenterX, 1196, 5.5, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.fillStyle = '#3E4239';
-  ctx.font = '600 28px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('ARMED VENG SOUTH', brCenterX, 1292, brMaxW);
-
-  ctx.fillStyle = '#5C6156';
-  ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('PRESBYTERIAN KOHHRAN', brCenterX, 1330, brMaxW);
-  ctx.fillText('CENTENARY HALL', brCenterX, 1356, brMaxW);
-  ctx.fillText('AIZAWL, MIZORAM', brCenterX, 1392, brMaxW);
+  ctx.font = '400 108px "Great Vibes", cursive';
+  ctx.fillText('Reubena', brCenterX, 1185);
+  ctx.font = '400 94px "Great Vibes", cursive';
+  ctx.fillText('&', brCenterX, 1305);
+  ctx.font = '400 108px "Great Vibes", cursive';
+  ctx.fillText('Amuani', brCenterX, 1435);
 
   const link = document.createElement('a');
   link.download = 'Reubena-Amuani-Invitation-Card.png';
@@ -324,47 +330,39 @@ async function downloadInvitationCardPng() {
 
 function PrintedCardArtwork() {
   return (
-    <div className="relative mx-auto aspect-[9/16] w-full max-w-[380px] overflow-hidden rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.42)] sm:max-w-[460px] md:max-w-[540px]">
+    <div className="relative mx-auto aspect-[9/16] w-full max-w-full overflow-hidden rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.42)] sm:max-w-[520px] md:max-w-[600px]">
       <img
         src="./invitation-card-bg.jpg"
         alt="Inneih Sawmna — Reubena & Amuani Wedding Invitation Card"
         className="pointer-events-none h-full w-full object-cover"
       />
 
-      {/* Top Ornate Gold Header */}
+      {/* Top High-Contrast Header */}
       <div className="absolute inset-x-3 top-[2.5%] z-10 text-center">
-        <h3
-          className="font-serif text-[22px] font-semibold tracking-[0.06em] uppercase sm:text-[28px] md:text-[32px]"
-          style={{
-            background: 'linear-gradient(180deg, #E7C66E 0%, #B8872C 52%, #8C6218 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            filter: 'drop-shadow(0 1px 1px rgba(60, 40, 8, 0.25))',
-          }}
-        >
+        <h3 className="font-serif text-[23px] font-bold tracking-[0.08em] text-[#0F241D] uppercase drop-shadow-[0_1px_0_rgba(255,255,255,0.5)] sm:text-[30px] md:text-[34px]">
           Inneih Sawmna
         </h3>
         <div className="mx-auto mt-0.5 flex w-48 items-center justify-center gap-1.5 sm:w-64">
-          <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-[#B8872C]/75" />
-          <span className="h-1.5 w-1.5 rotate-45 bg-[#B8872C]" />
-          <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[#B8872C]/75" />
+          <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-[#9C7323]/85" />
+          <span className="h-1.5 w-1.5 rotate-45 bg-[#9C7323]" />
+          <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[#9C7323]/85" />
         </div>
       </div>
 
-      {/* Upper-Left Ivory Curve: Exact Mizo Invitation Text & Signature (enlarged for crisp readability) */}
-      <div className="absolute top-[11.5%] left-[3%] z-10 w-[61%] px-2 text-left text-[#151411] sm:px-3">
-        <p className="font-serif text-[11px] leading-[1.44] font-semibold sm:text-[14px] sm:leading-[1.52] md:text-[15.5px] md:leading-[1.55]">
+      {/* Upper-Left Ivory Curve: Larger, Crisp Mizo Invitation Text */}
+      <div className="absolute top-[11%] left-[2.5%] z-10 w-[63%] px-1.5 text-left text-[#151411] sm:px-3">
+        <p className="font-serif text-[13px] leading-[1.4] font-semibold sm:text-[16.5px] sm:leading-[1.48] md:text-[18.5px] md:leading-[1.5]">
           Ni 22 December, 2026
           <br />
           (Thawhlehni) Dar 1:00 pm hian
           <br />
           kan Fapa Reuben Laldinthara
           <br />
-          leh K. Lalmuanawmi d/o
+          leh <span className="italic">K. Lalmuanawmi d/o</span>
           <br />
-          K. Lalrokima, Armed Veng South
+          <span className="italic">K. Lalrokima, Armed Veng South</span>
           <br />
-          te, Kohhran Centenary Hall
+          <span className="italic">te</span>, Kohhran Centenary Hall
           <br />
           Presbyterian Kohhran Armed
           <br />
@@ -379,9 +377,9 @@ function PrintedCardArtwork() {
           kan sawm a che u.
         </p>
 
-        <div className="my-2.5 h-[1.5px] w-4/5 bg-[#2F2C26]/70 sm:my-3.5" />
+        <div className="my-2 h-[1.5px] w-4/5 bg-[#2F2C26]/70 sm:my-3" />
 
-        <div className="w-4/5 text-center font-serif text-[11px] leading-[1.45] font-semibold text-[#151411] sm:text-[14px] md:text-[15.5px]">
+        <div className="w-4/5 text-center font-serif text-[13px] leading-[1.4] font-semibold text-[#151411] sm:text-[16.5px] md:text-[18.5px]">
           <p>H. Thanghnuna</p>
           <p>&amp;</p>
           <p>Lalthakimi te nupa,</p>
@@ -390,7 +388,7 @@ function PrintedCardArtwork() {
       </div>
 
       {/* Lower-Right Ivory Curve: Reubena & Amuani Gold Calligraphy */}
-      <div className="absolute top-[48%] right-[2%] bottom-[10%] left-[53%] z-10 flex flex-col items-center justify-center px-1 text-center">
+      <div className="absolute top-[48%] right-[2%] bottom-[10%] left-[54%] z-10 flex flex-col items-center justify-center px-1 text-center">
         <p
           style={{
             fontFamily: '"Great Vibes", cursive',
@@ -399,7 +397,7 @@ function PrintedCardArtwork() {
             WebkitTextFillColor: 'transparent',
             filter: 'drop-shadow(0 1px 1px rgba(60, 40, 8, 0.22))',
           }}
-          className="px-1 text-[34px] leading-[1.1] font-normal sm:text-[44px] md:text-[50px]"
+          className="px-1 text-[34px] leading-[1.1] font-normal sm:text-[46px] md:text-[52px]"
         >
           Reubena
         </p>
@@ -411,7 +409,7 @@ function PrintedCardArtwork() {
             WebkitTextFillColor: 'transparent',
             filter: 'drop-shadow(0 1px 1px rgba(60, 40, 8, 0.22))',
           }}
-          className="my-0.5 text-[30px] leading-none font-normal sm:my-1 sm:text-[38px] md:text-[44px]"
+          className="my-0.5 text-[30px] leading-none font-normal sm:my-1 sm:text-[40px] md:text-[46px]"
         >
           &amp;
         </p>
@@ -423,7 +421,7 @@ function PrintedCardArtwork() {
             WebkitTextFillColor: 'transparent',
             filter: 'drop-shadow(0 1px 1px rgba(60, 40, 8, 0.22))',
           }}
-          className="px-1 text-[34px] leading-[1.1] font-normal sm:text-[44px] md:text-[50px]"
+          className="px-1 text-[34px] leading-[1.1] font-normal sm:text-[46px] md:text-[52px]"
         >
           Amuani
         </p>
