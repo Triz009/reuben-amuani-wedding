@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowUp,
-  CalendarClock,
   CalendarPlus,
   ChevronDown,
   ChevronLeft,
@@ -328,78 +327,106 @@ function PrintedCardArtwork() {
     <div className="relative mx-auto aspect-[9/16] w-full max-w-[350px] overflow-hidden rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.42)] md:max-w-md">
       <img
         src="./invitation-card-bg.jpg"
-        alt="Reubena and Amuani Botanical Wedding Invitation Card"
+        alt="Inneih Sawmna — Reubena & Amuani Wedding Invitation Card"
         className="pointer-events-none h-full w-full object-cover"
       />
 
-      {/* Top-Left Ivory Circle Safe Zone (x: 4%..55%, y: 19%..56%) */}
-      <div className="absolute top-[19%] left-[4%] z-10 flex w-[51%] flex-col items-center px-1 text-center">
-        <p className="font-serif text-[8px] leading-relaxed font-semibold tracking-[0.15em] text-[#4A4E45] uppercase sm:text-[10.5px] sm:tracking-[0.18em]">
-          TOGETHER WITH THEIR FAMILIES
-        </p>
-
-        <div className="mt-2 flex flex-col items-center text-[#2F332E]">
-          <p className="font-serif text-[10px] font-semibold tracking-[0.04em] uppercase sm:whitespace-nowrap sm:text-[13px] sm:tracking-[0.06em]">
-            <span
-              style={{ fontFamily: '"Great Vibes", cursive' }}
-              className="mr-0.5 text-[22px] font-normal normal-case text-[#A68341] sm:text-[28px]"
-            >
-              R
-            </span>
-            EUBEN LALDINTHARA
-          </p>
-          <p className="my-0.5 font-serif text-[16px] italic font-semibold text-[#A68341] sm:my-1 sm:text-[22px]">
-            &amp;
-          </p>
-          <p className="font-serif text-[10px] font-semibold tracking-[0.04em] uppercase sm:whitespace-nowrap sm:text-[13px] sm:tracking-[0.06em]">
-            <span
-              style={{ fontFamily: '"Great Vibes", cursive' }}
-              className="mr-0.5 text-[22px] font-normal normal-case text-[#A68341] sm:text-[28px]"
-            >
-              K
-            </span>
-            . LALMUANAWMI
-          </p>
+      {/* Top Ornate Gold Header */}
+      <div className="absolute inset-x-3 top-[3%] z-10 text-center">
+        <h3
+          className="font-serif text-[20px] font-semibold tracking-[0.06em] uppercase sm:text-[26px]"
+          style={{
+            background: 'linear-gradient(180deg, #E7C66E 0%, #B8872C 52%, #8C6218 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            filter: 'drop-shadow(0 1px 1px rgba(60, 40, 8, 0.25))',
+          }}
+        >
+          Inneih Sawmna
+        </h3>
+        <div className="mx-auto mt-0.5 flex w-44 items-center justify-center gap-1.5 sm:w-56">
+          <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-[#B8872C]/75" />
+          <span className="h-1.5 w-1.5 rotate-45 bg-[#B8872C]" />
+          <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[#B8872C]/75" />
         </div>
-
-        <p className="mt-2.5 font-serif text-[8px] leading-relaxed font-semibold tracking-[0.13em] text-[#4A4E45] uppercase sm:mt-3 sm:text-[10px] sm:tracking-[0.16em]">
-          INVITE YOU TO THEIR WEDDING CELEBRATION
-        </p>
       </div>
 
-      {/* Bottom-Right Ivory Circle Safe Zone (raised to top-[43%] bottom-[13%]) */}
-      <div className="absolute top-[43%] right-[3%] bottom-[13%] left-[54%] z-10 flex flex-col items-center justify-center px-1 text-center">
-        <CalendarClock className="mb-1.5 h-5 w-5 text-[#A68341] sm:mb-2 sm:h-6 sm:w-6" />
-        <p className="font-serif text-[9.5px] font-semibold tracking-[0.12em] text-[#3E4239] uppercase sm:text-[11.5px] sm:tracking-[0.14em]">
-          THAWHLEHNI,
-        </p>
-        <p className="mt-0.5 font-serif text-[9.5px] font-semibold tracking-[0.08em] text-[#3E4239] uppercase sm:text-[11.5px] sm:tracking-[0.10em]">
-          22ND DECEMBER 2026
-        </p>
-        <p className="mt-1 text-[7px] leading-snug tracking-[0.1em] text-[#5C6156] uppercase sm:text-[8.5px] sm:tracking-[0.12em]">
-          AT ONE O&apos;CLOCK IN THE AFTERNOON
+      {/* Upper-Left Ivory Curve: Exact Mizo Invitation Text & Signature */}
+      <div className="absolute top-[13.5%] left-[3%] z-10 w-[56%] px-1.5 text-left text-[#1B1A17] sm:px-2">
+        <p className="font-serif text-[9.5px] leading-[1.46] font-medium sm:text-[12px] sm:leading-[1.52]">
+          Ni 22 December, 2026
+          <br />
+          (Thawhlehni) Dar 1:00 pm hian
+          <br />
+          kan Fapa Reuben Laldinthara
+          <br />
+          leh K. Lalmuanawmi d/o
+          <br />
+          K. Lalrokima, Armed Veng South
+          <br />
+          te, Kohhran Centenary Hall
+          <br />
+          Presbyterian Kohhran Armed
+          <br />
+          Veng South-ah an innei dawn a,
+          <br />
+          an inneih min hriatpui a min
+          <br />
+          lawmpui tur leh Mo lawmna ruai
+          <br />
+          kan in lama min kilpui turin
+          <br />
+          kan sawm a che u.
         </p>
 
-        <a
-          href={WEDDING_INFO.mapsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          referrerPolicy="no-referrer"
-          title="Open exact location in Google Maps"
-          onClick={(e) => e.stopPropagation()}
-          className="mt-4 flex flex-col items-center transition-transform duration-200 hover:scale-[1.03] sm:mt-5"
+        <div className="my-2.5 h-[1px] w-4/5 bg-[#3D3A33]/65 sm:my-3.5" />
+
+        <div className="w-4/5 text-center font-serif text-[9.5px] leading-[1.45] font-medium text-[#1B1A17] sm:text-[12px]">
+          <p>H. Thanghnuna</p>
+          <p>&amp;</p>
+          <p>Lalthakimi te nupa,</p>
+          <p className="italic">Armed Veng South</p>
+        </div>
+      </div>
+
+      {/* Lower-Right Ivory Curve: Reubena & Amuani Gold Calligraphy */}
+      <div className="absolute top-[47%] right-[2.5%] bottom-[11%] left-[52%] z-10 flex flex-col items-center justify-center px-1 text-center">
+        <p
+          style={{
+            fontFamily: '"Great Vibes", cursive',
+            background: 'linear-gradient(180deg, #DFBC62 0%, #AD7D24 55%, #845B13 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            filter: 'drop-shadow(0 1px 1px rgba(60, 40, 8, 0.22))',
+          }}
+          className="px-1 text-[31px] leading-[1.1] font-normal sm:text-[40px]"
         >
-          <MapPin className="mb-1.5 h-5 w-5 text-[#A68341] sm:mb-2 sm:h-6 sm:w-6" />
-          <p className="font-serif text-[9.5px] font-semibold tracking-[0.1em] text-[#3E4239] uppercase sm:text-[11.5px] sm:tracking-[0.12em]">
-            ARMED VENG SOUTH
-          </p>
-          <p className="mt-0.5 text-[7px] leading-snug tracking-[0.08em] text-[#5C6156] uppercase sm:text-[8.5px] sm:tracking-[0.10em]">
-            PRESBYTERIAN KOHHRAN CENTENARY HALL
-          </p>
-          <p className="mt-0.5 text-[7px] tracking-[0.12em] text-[#5C6156] uppercase sm:text-[8.5px] sm:tracking-[0.14em]">
-            AIZAWL, MIZORAM
-          </p>
-        </a>
+          Reubena
+        </p>
+        <p
+          style={{
+            fontFamily: '"Great Vibes", cursive',
+            background: 'linear-gradient(180deg, #DFBC62 0%, #AD7D24 55%, #845B13 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            filter: 'drop-shadow(0 1px 1px rgba(60, 40, 8, 0.22))',
+          }}
+          className="my-0.5 text-[28px] leading-none font-normal sm:my-1 sm:text-[36px]"
+        >
+          &amp;
+        </p>
+        <p
+          style={{
+            fontFamily: '"Great Vibes", cursive',
+            background: 'linear-gradient(180deg, #DFBC62 0%, #AD7D24 55%, #845B13 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            filter: 'drop-shadow(0 1px 1px rgba(60, 40, 8, 0.22))',
+          }}
+          className="px-1 text-[31px] leading-[1.1] font-normal sm:text-[40px]"
+        >
+          Amuani
+        </p>
       </div>
     </div>
   );
@@ -639,9 +666,8 @@ export function App() {
           className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 flex h-11 w-11 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-[#C8A45D]/60 bg-[#14261E]/90 text-[#F3E2A9] shadow-[0_8px_22px_rgba(12,35,27,0.35)] transition-transform duration-200 hover:scale-105 active:scale-95 md:hidden"
         >
           <ChevronDown
-            className={`h-5 w-5 text-[#D4AF37] transition-transform duration-300 ${
-              isAtBottom ? 'rotate-180' : 'rotate-0'
-            }`}
+            className={`h-5 w-5 text-[#D4AF37] transition-transform duration-300 ${isAtBottom ? 'rotate-180' : 'rotate-0'
+              }`}
           />
         </button>
       )}
@@ -930,14 +956,12 @@ export function App() {
                     className={`group w-44 shrink-0 cursor-pointer text-left focus:outline-none md:w-56 ${floatClass}`}
                   >
                     <div
-                      className={`border border-[#D4AF37]/70 bg-[#0A1813] p-1.5 shadow-[0_12px_28px_rgba(0,0,0,0.4)] transition-transform duration-300 group-hover:scale-[1.03] md:p-2 ${
-                        photo.arched ? 'rounded-t-full rounded-b-xl' : 'rounded-2xl'
-                      }`}
+                      className={`border border-[#D4AF37]/70 bg-[#0A1813] p-1.5 shadow-[0_12px_28px_rgba(0,0,0,0.4)] transition-transform duration-300 group-hover:scale-[1.03] md:p-2 ${photo.arched ? 'rounded-t-full rounded-b-xl' : 'rounded-2xl'
+                        }`}
                     >
                       <div
-                        className={`relative h-64 w-full overflow-hidden border border-[#C5A059]/40 bg-[#071712] md:h-72 ${
-                          photo.arched ? 'rounded-t-full rounded-b-lg' : 'rounded-xl'
-                        }`}
+                        className={`relative h-64 w-full overflow-hidden border border-[#C5A059]/40 bg-[#071712] md:h-72 ${photo.arched ? 'rounded-t-full rounded-b-lg' : 'rounded-xl'
+                          }`}
                       >
                         <img
                           src={photo.src}
