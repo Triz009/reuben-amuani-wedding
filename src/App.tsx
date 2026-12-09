@@ -324,7 +324,7 @@ async function downloadInvitationCardPng() {
 
 function PrintedCardArtwork() {
   return (
-    <div className="relative mx-auto aspect-[9/16] w-full max-w-[350px] overflow-hidden rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.42)] md:max-w-md">
+    <div className="relative mx-auto aspect-[9/16] w-full max-w-[380px] overflow-hidden rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.42)] sm:max-w-[460px] md:max-w-[540px]">
       <img
         src="./invitation-card-bg.jpg"
         alt="Inneih Sawmna — Reubena & Amuani Wedding Invitation Card"
@@ -332,9 +332,9 @@ function PrintedCardArtwork() {
       />
 
       {/* Top Ornate Gold Header */}
-      <div className="absolute inset-x-3 top-[3%] z-10 text-center">
+      <div className="absolute inset-x-3 top-[2.5%] z-10 text-center">
         <h3
-          className="font-serif text-[20px] font-semibold tracking-[0.06em] uppercase sm:text-[26px]"
+          className="font-serif text-[22px] font-semibold tracking-[0.06em] uppercase sm:text-[28px] md:text-[32px]"
           style={{
             background: 'linear-gradient(180deg, #E7C66E 0%, #B8872C 52%, #8C6218 100%)',
             WebkitBackgroundClip: 'text',
@@ -344,16 +344,16 @@ function PrintedCardArtwork() {
         >
           Inneih Sawmna
         </h3>
-        <div className="mx-auto mt-0.5 flex w-44 items-center justify-center gap-1.5 sm:w-56">
+        <div className="mx-auto mt-0.5 flex w-48 items-center justify-center gap-1.5 sm:w-64">
           <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-[#B8872C]/75" />
           <span className="h-1.5 w-1.5 rotate-45 bg-[#B8872C]" />
           <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[#B8872C]/75" />
         </div>
       </div>
 
-      {/* Upper-Left Ivory Curve: Exact Mizo Invitation Text & Signature */}
-      <div className="absolute top-[13.5%] left-[3%] z-10 w-[56%] px-1.5 text-left text-[#1B1A17] sm:px-2">
-        <p className="font-serif text-[9.5px] leading-[1.46] font-medium sm:text-[12px] sm:leading-[1.52]">
+      {/* Upper-Left Ivory Curve: Exact Mizo Invitation Text & Signature (enlarged for crisp readability) */}
+      <div className="absolute top-[11.5%] left-[3%] z-10 w-[61%] px-2 text-left text-[#151411] sm:px-3">
+        <p className="font-serif text-[11px] leading-[1.44] font-semibold sm:text-[14px] sm:leading-[1.52] md:text-[15.5px] md:leading-[1.55]">
           Ni 22 December, 2026
           <br />
           (Thawhlehni) Dar 1:00 pm hian
@@ -379,9 +379,9 @@ function PrintedCardArtwork() {
           kan sawm a che u.
         </p>
 
-        <div className="my-2.5 h-[1px] w-4/5 bg-[#3D3A33]/65 sm:my-3.5" />
+        <div className="my-2.5 h-[1.5px] w-4/5 bg-[#2F2C26]/70 sm:my-3.5" />
 
-        <div className="w-4/5 text-center font-serif text-[9.5px] leading-[1.45] font-medium text-[#1B1A17] sm:text-[12px]">
+        <div className="w-4/5 text-center font-serif text-[11px] leading-[1.45] font-semibold text-[#151411] sm:text-[14px] md:text-[15.5px]">
           <p>H. Thanghnuna</p>
           <p>&amp;</p>
           <p>Lalthakimi te nupa,</p>
@@ -390,7 +390,7 @@ function PrintedCardArtwork() {
       </div>
 
       {/* Lower-Right Ivory Curve: Reubena & Amuani Gold Calligraphy */}
-      <div className="absolute top-[47%] right-[2.5%] bottom-[11%] left-[52%] z-10 flex flex-col items-center justify-center px-1 text-center">
+      <div className="absolute top-[48%] right-[2%] bottom-[10%] left-[53%] z-10 flex flex-col items-center justify-center px-1 text-center">
         <p
           style={{
             fontFamily: '"Great Vibes", cursive',
@@ -399,7 +399,7 @@ function PrintedCardArtwork() {
             WebkitTextFillColor: 'transparent',
             filter: 'drop-shadow(0 1px 1px rgba(60, 40, 8, 0.22))',
           }}
-          className="px-1 text-[31px] leading-[1.1] font-normal sm:text-[40px]"
+          className="px-1 text-[34px] leading-[1.1] font-normal sm:text-[44px] md:text-[50px]"
         >
           Reubena
         </p>
@@ -411,7 +411,7 @@ function PrintedCardArtwork() {
             WebkitTextFillColor: 'transparent',
             filter: 'drop-shadow(0 1px 1px rgba(60, 40, 8, 0.22))',
           }}
-          className="my-0.5 text-[28px] leading-none font-normal sm:my-1 sm:text-[36px]"
+          className="my-0.5 text-[30px] leading-none font-normal sm:my-1 sm:text-[38px] md:text-[44px]"
         >
           &amp;
         </p>
@@ -423,7 +423,7 @@ function PrintedCardArtwork() {
             WebkitTextFillColor: 'transparent',
             filter: 'drop-shadow(0 1px 1px rgba(60, 40, 8, 0.22))',
           }}
-          className="px-1 text-[31px] leading-[1.1] font-normal sm:text-[40px]"
+          className="px-1 text-[34px] leading-[1.1] font-normal sm:text-[44px] md:text-[50px]"
         >
           Amuani
         </p>
@@ -782,8 +782,33 @@ export function App() {
             </div>
           </div>
 
-          {/* Below-the-fold: Save The Date, Countdown, An Thiante & Original Ceremony Card */}
-          <div className="relative z-10 mx-auto max-w-2xl pb-16 text-center sm:pb-22">
+          {/* Below-the-fold: Save The Date, Countdown, An Thiante & Ceremony Card with Flanking Side Portraits */}
+          <div className="relative z-10 mx-auto max-w-6xl pb-16 text-center sm:pb-22 lg:grid lg:grid-cols-[200px_minmax(0,42rem)_200px] lg:items-center lg:justify-center lg:gap-8 xl:grid-cols-[240px_minmax(0,42rem)_240px]">
+
+            {/* Left Side Portrait (Desktop): Best Man */}
+            <div className="hidden lg:flex lg:flex-col lg:items-center">
+              <div className="relative w-full overflow-hidden rounded-3xl border-2 border-[#D4AF37]/65 bg-[#FFFDF9] p-2.5 shadow-[0_18px_42px_rgba(15,36,29,0.14)]">
+                <div className="pointer-events-none absolute inset-1.5 rounded-2xl border border-[#C5A059]/30" />
+                <div className="aspect-[3/4] w-full overflow-hidden rounded-2xl border border-[#C5A059]/40">
+                  <img
+                    src="./best-man-1.jpg"
+                    alt={`Best Man — ${WEDDING_INFO.bestMan}`}
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+                <div className="pt-3 pb-1 text-center">
+                  <p className="text-[10px] font-semibold tracking-[0.26em] text-[#C5A059] uppercase">
+                    Best Man
+                  </p>
+                  <p className="mt-0.5 font-serif text-base font-semibold text-[#0F241D]">
+                    {WEDDING_INFO.bestMan}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Center Column */}
+            <div className="mx-auto w-full max-w-2xl">
 
             {/* Date Flip Cards & Countdown */}
             <div className="pt-4">
@@ -831,44 +856,52 @@ export function App() {
               </div>
             </div>
 
-            {/* Wedding Party (An Thiante: Best Man & Maid of Honor with photo beside name) & Ceremony Venue */}
+            {/* Wedding Party (An Thiante: Clean Name Cards like before) & Ceremony Venue */}
             <div className="mt-12 text-center">
               <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.3em] text-[#C5A059] uppercase">
                 <Crown className="h-3.5 w-3.5" />
                 <span>An thiante · Wedding Party</span>
               </p>
               <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="relative flex items-center gap-4 overflow-hidden rounded-2xl border border-[#C5A059]/55 bg-[#FFFDF9] p-4 text-left shadow-sm">
+                <div className="relative overflow-hidden rounded-2xl border border-[#C5A059]/55 bg-[#FFFDF9] px-6 py-4 shadow-sm">
                   <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-[#C5A059]/25" />
-                  <img
-                    src="./best-man-1.jpg"
-                    alt={`Best Man — ${WEDDING_INFO.bestMan}`}
-                    className="relative z-10 h-20 w-20 shrink-0 rounded-xl border border-[#C5A059]/55 object-cover object-top shadow-sm sm:h-24 sm:w-24"
-                  />
-                  <div className="relative z-10 min-w-0 flex-1">
-                    <p className="text-[10px] font-semibold tracking-[0.26em] text-[#C5A059] uppercase">
-                      Best Man
-                    </p>
-                    <p className="mt-1 font-serif text-xl font-semibold leading-snug text-[#0F241D] sm:text-2xl">
-                      {WEDDING_INFO.bestMan}
-                    </p>
-                  </div>
+                  <p className="text-[10px] font-semibold tracking-[0.26em] text-[#C5A059] uppercase">
+                    Best Man
+                  </p>
+                  <p className="mt-1 font-serif text-2xl font-semibold text-[#0F241D]">
+                    {WEDDING_INFO.bestMan}
+                  </p>
                 </div>
 
-                <div className="relative flex items-center gap-4 overflow-hidden rounded-2xl border border-[#C5A059]/55 bg-[#FFFDF9] p-4 text-left shadow-sm">
+                <div className="relative overflow-hidden rounded-2xl border border-[#C5A059]/55 bg-[#FFFDF9] px-6 py-4 shadow-sm">
                   <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-[#C5A059]/25" />
-                  <img
-                    src="./maid-of-honor-1.jpg"
-                    alt={`Maid of Honor — ${WEDDING_INFO.maidOfHonor}`}
-                    className="relative z-10 h-20 w-20 shrink-0 rounded-xl border border-[#C5A059]/55 object-cover object-top shadow-sm sm:h-24 sm:w-24"
-                  />
-                  <div className="relative z-10 min-w-0 flex-1">
-                    <p className="text-[10px] font-semibold tracking-[0.26em] text-[#C5A059] uppercase">
-                      Maid of Honor
-                    </p>
-                    <p className="mt-1 font-serif text-xl font-semibold leading-snug text-[#0F241D] sm:text-2xl">
-                      {WEDDING_INFO.maidOfHonor}
-                    </p>
+                  <p className="text-[10px] font-semibold tracking-[0.26em] text-[#C5A059] uppercase">
+                    Maid of Honor
+                  </p>
+                  <p className="mt-1 font-serif text-2xl font-semibold text-[#0F241D]">
+                    {WEDDING_INFO.maidOfHonor}
+                  </p>
+                </div>
+              </div>
+
+              {/* Mobile-only side-by-side portraits below the name cards */}
+              <div className="mt-4 grid grid-cols-2 gap-3 lg:hidden">
+                <div className="overflow-hidden rounded-2xl border border-[#C5A059]/55 bg-[#FFFDF9] p-2 shadow-sm">
+                  <div className="aspect-[3/4] w-full overflow-hidden rounded-xl border border-[#C5A059]/35">
+                    <img
+                      src="./best-man-1.jpg"
+                      alt={`Best Man — ${WEDDING_INFO.bestMan}`}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                </div>
+                <div className="overflow-hidden rounded-2xl border border-[#C5A059]/55 bg-[#FFFDF9] p-2 shadow-sm">
+                  <div className="aspect-[3/4] w-full overflow-hidden rounded-xl border border-[#C5A059]/35">
+                    <img
+                      src="./maid-of-honor-1.jpg"
+                      alt={`Maid of Honor — ${WEDDING_INFO.maidOfHonor}`}
+                      className="h-full w-full object-cover object-top"
+                    />
                   </div>
                 </div>
               </div>
@@ -912,6 +945,29 @@ export function App() {
                     <CalendarPlus className="h-3.5 w-3.5 text-[#C5A059]" />
                     <span>Add to Calendar</span>
                   </button>
+                </div>
+              </div>
+            </div>
+            </div>
+
+            {/* Right Side Portrait (Desktop): Maid of Honor */}
+            <div className="hidden lg:flex lg:flex-col lg:items-center">
+              <div className="relative w-full overflow-hidden rounded-3xl border-2 border-[#D4AF37]/65 bg-[#FFFDF9] p-2.5 shadow-[0_18px_42px_rgba(15,36,29,0.14)]">
+                <div className="pointer-events-none absolute inset-1.5 rounded-2xl border border-[#C5A059]/30" />
+                <div className="aspect-[3/4] w-full overflow-hidden rounded-2xl border border-[#C5A059]/40">
+                  <img
+                    src="./maid-of-honor-1.jpg"
+                    alt={`Maid of Honor — ${WEDDING_INFO.maidOfHonor}`}
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+                <div className="pt-3 pb-1 text-center">
+                  <p className="text-[10px] font-semibold tracking-[0.26em] text-[#C5A059] uppercase">
+                    Maid of Honor
+                  </p>
+                  <p className="mt-0.5 font-serif text-base font-semibold text-[#0F241D]">
+                    {WEDDING_INFO.maidOfHonor}
+                  </p>
                 </div>
               </div>
             </div>
