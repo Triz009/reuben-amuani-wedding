@@ -52,26 +52,28 @@ export interface WeddingPartyMember {
 
 export const WEDDING_PARTY: WeddingPartyMember[] = [
   {
-    id: 'best-man-1',
+    id: 'groom',
+    role: 'Groom',
+    name: 'Reuben Laldinthara',
+    photo: './couple-hero.jpg',
+  },
+  {
+    id: 'bride',
+    role: 'Bride',
+    name: 'K. Lalmuanawmi',
+    photo: './couple-2.jpg',
+  },
+  {
+    id: 'best-man',
     role: 'Best Man',
     name: 'PC Vanlalpeka',
     photo: './best-man-1.jpg',
   },
   {
-    id: 'maid-of-honor-1',
+    id: 'maid-of-honor',
     role: 'Maid of Honor',
     name: 'Zoremsiami Chhakchhuak',
     photo: './maid-of-honor-1.jpg',
-  },
-  {
-    id: 'best-man-2',
-    role: 'Best Man',
-    name: 'Best Man II',
-  },
-  {
-    id: 'maid-of-honor-2',
-    role: 'Maid of Honor',
-    name: 'Maid of Honor II',
   },
 ];
 

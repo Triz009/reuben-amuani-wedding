@@ -19,10 +19,12 @@ import {
 } from 'lucide-react';
 import { CoverGate } from './components/CoverGate';
 import { MusicPlayer, type MusicPlayerHandle } from './components/MusicPlayer';
+import { OwnerPortal } from './components/OwnerPortal';
 import { PhotoOrderList } from './components/PhotoOrderList';
 import { ProgrammeTabs } from './components/ProgrammeTabs';
 import { SnowCanvas } from './components/SnowCanvas';
 import { WEDDING_INFO, WEDDING_PARTY } from './data/weddingData';
+import { checkAndActivateOwnerDevice, recordSiteVisit } from './utils/visitorTracker';
 
 interface CountdownState {
   days: number;
@@ -449,6 +451,11 @@ export function App() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [blessingParticles, setBlessingParticles] = useState<BlessingParticle[]>([]);
   const [blessingToast, setBlessingToast] = useState(false);
+  const [ownerAuthorized, setOwnerAuthorized] = useState<boolean>(() => checkAndActivateOwnerDevice());
+
+  useEffect(() => {
+    void recordSiteVisit();
+  }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -798,11 +805,11 @@ export function App() {
               </div>
             </div>
 
-            {/* Wedding Party (An Thiante — 4 Portraits: Best Man & Maid of Honor) & Ceremony Venue */}
+            {/* Wedding Party (4 Portraits: Reubena, Amuani, Best Man & Maid of Honor) & Ceremony Venue */}
             <div className="mt-12 text-center">
-              <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.3em] text-[#C5A059] uppercase">
+              <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.26em] text-[#C5A059] uppercase sm:tracking-[0.3em]">
                 <Crown className="h-3.5 w-3.5" />
-                <span>An thiante · Best Man &amp; Maid of Honor</span>
+                <span>Reubena &amp; Amuani · Best Man &amp; Maid of Honor</span>
               </p>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                 {WEDDING_PARTY.map((member) => (
@@ -1065,6 +1072,12 @@ export function App() {
           <ArrowUp className="h-3.5 w-3.5 text-[#D4AF37]" />
         </button>
       </footer>
+
+      {/* Private Owner Visitor Portal (only visible on this authorized computer) */}
+      <OwnerPortal
+        authorized={ownerAuthorized}
+        onRevoke={() => setOwnerAuthorized(false)}
+      />
 
       {/* Full-Screen Zoomable Card Modal Viewer */}
       <AnimatePresence>
