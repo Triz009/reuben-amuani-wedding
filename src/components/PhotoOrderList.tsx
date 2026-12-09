@@ -138,7 +138,7 @@ export function PhotoOrderList() {
       id="thlalak-order"
       className="champagne-silk-section cv-section scroll-mt-24 px-4 py-16 sm:px-6 sm:py-22"
     >
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-4xl">
         <div className="mb-8 text-center">
           <div className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.26em] text-[#9C762C] uppercase sm:tracking-[0.3em]">
             <Camera className="h-3.5 w-3.5" />
@@ -201,7 +201,7 @@ export function PhotoOrderList() {
             </div>
           </div>
 
-          {/* Numbered Queue List */}
+          {/* Numbered Queue List (Two-Column & Internally Scrollable) */}
           <div className="relative z-10 mt-5">
             {filteredGroups.length === 0 ? (
               <div className="rounded-2xl border border-[#C5A059]/30 bg-[#FAF6EE] px-4 py-10 text-center">
@@ -213,16 +213,24 @@ export function PhotoOrderList() {
                 </p>
               </div>
             ) : (
-              <ul className="divide-y divide-[#C5A059]/25">
-                {filteredGroups.map((group) => {
-                  const isPinned = pinnedSet.has(group.order);
-                  return (
-                    <li
-                      key={`${group.order}-${group.name}`}
-                      className={`flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-3 transition-colors sm:px-3.5 ${
-                        isPinned ? 'bg-[#FAF3E1]/75' : 'hover:bg-[#FAF6EE]/70'
-                      }`}
-                    >
+              <>
+                <div className="mb-2 flex items-center justify-between px-1 text-[11px] font-medium text-[#5C5549]/80">
+                  <span>Showing {filteredGroups.length} groups</span>
+                  <span>Scroll inside list</span>
+                </div>
+                <div className="max-h-[420px] overflow-y-auto overscroll-contain pr-1 sm:max-h-[480px] sm:pr-2">
+                  <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-2.5">
+                    {filteredGroups.map((group) => {
+                      const isPinned = pinnedSet.has(group.order);
+                      return (
+                        <li
+                          key={`${group.order}-${group.name}`}
+                          className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2.5 transition-colors sm:px-3 ${
+                            isPinned
+                              ? 'border-[#C5A059]/60 bg-[#FAF3E1]/85'
+                              : 'border-[#C5A059]/20 bg-[#FAF6EE]/45 hover:border-[#C5A059]/45 hover:bg-[#FAF6EE]/85'
+                          }`}
+                        >
                       <div className="flex min-w-0 flex-1 items-center gap-3">
                         <span
                           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-serif text-xs font-bold ${
@@ -275,7 +283,9 @@ export function PhotoOrderList() {
                     </li>
                   );
                 })}
-              </ul>
+                  </ul>
+                </div>
+              </>
             )}
           </div>
         </div>
